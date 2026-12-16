@@ -42,9 +42,14 @@ workflows:
             TARGET="--project ios/App/App.xcodeproj"
           fi
           xcode-project build-ipa $TARGET --scheme App \
-            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1))"
+            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1))" || {
+              echo "===== ERRORS ====="
+              grep -h -i -A3 "error:" /tmp/xcodebuild_logs/*.log | head -60
+              exit 65
+            }
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         auth: integration
