@@ -36,7 +36,7 @@ workflows:
       - name: Build
         script: |
           BN=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
-          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App \
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App \
             --archive-flags="CURRENT_PROJECT_VERSION=$((BN+1))"
     artifacts:
       - build/ios/ipa/*.ipa
