@@ -1,0 +1,42 @@
+workflows:
+  ios-release:
+    name: Jumlati kr iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: jumlati_key
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.myompany.jumlatikr
+      vars:
+        APP_STORE_APPLE_ID: 6756788058
+      node: 20
+      xcode: latest
+    scripts:
+      - name: Prepare www
+        script: |
+          mkdir -p www
+          for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
+            if [ -f "$f" ]; then mv "$f" www/; fi
+          done
+      - name: Install
+        script: npm install
+      - name: Add iOS
+        script: |
+          npx cap add ios
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'نستخدم الكاميرا لقراءة الباركود و QR'" ios/App/App/Info.plist
+          npx cap sync ios
+      - name: Signing
+        script: xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Build
+        script: |
+          BN=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App \
+            --archive-flags="CURRENT_PROJECT_VERSION=$((BN+1))"
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
