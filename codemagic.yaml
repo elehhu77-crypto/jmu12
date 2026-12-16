@@ -26,6 +26,9 @@ workflows:
         script: |
           npx cap add ios
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'نستخدم الكاميرا لقراءة الباركود و QR'" ios/App/App/Info.plist
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" ios/App/App.xcodeproj/project.pbxproj
+          perl -pi -e "s/assertDeploymentTarget\(installer\)/assertDeploymentTarget(installer)\n  installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' } }/" ios/App/Podfile
           npx cap sync ios
       - name: Set up signing
         script: |
@@ -36,13 +39,8 @@ workflows:
       - name: Build
         script: |
           BN=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
-          if [ -d ios/App/App.xcworkspace ]; then
-            TARGET="--workspace ios/App/App.xcworkspace"
-          else
-            TARGET="--project ios/App/App.xcodeproj"
-          fi
-          xcode-project build-ipa $TARGET --scheme App \
-            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1))" || {
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App \
+            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1)) MARKETING_VERSION=1.0.5" || {
               echo "===== ERRORS ====="
               grep -h -i -A3 "error:" /tmp/xcodebuild_logs/*.log | head -60
               exit 65
