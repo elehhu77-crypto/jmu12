@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "جملتي kr",
+  "short_name": "جملتي kr",
+  "description": "سوق الجملة بالدينار الليبي",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F6F2F0",
+  "theme_color": "#D93627",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
