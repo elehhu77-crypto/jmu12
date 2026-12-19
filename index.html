@@ -16547,17 +16547,20 @@ return `<article class="shop"><div class="cover" style="background:${G[i%4]}"><s
 <div class="sb"><span class="lg" style="background:${G[i%4]}">${jkLG(t)}</span><div class="nm"><b>${t.n}</b><small>${t.city} · ${cn(i)}</small></div></div>
 <div class="tags">${t.city==city?'<span class="tag" style="color:var(--ok);border-color:var(--ok)">في مدينتك</span>':""}<span class="tag">${ic("truck")}${window.jkShipLbl(i,t.d)}</span>${window.jkShipCities(i)?`<span class="tag">يوصل: ${window.jkShipCities(i)}</span>`:""}<span class="tag">حد أدنى ${t.min} د.ل</span><span class="tag">${ps.length} منتجات</span></div>
 <button class="visit" data-s="${i}">تصفح المتجر</button></article>`}
+/* بطاقات تحميل (هيكل) بدل رسالة "لا توجد متاجر" عندما لم تصل بيانات المتاجر من السيرفر بعد */
+window.jkSkShops=function(n){var B=function(w,h,x){return '<i class="jk-b" style="width:'+w+';height:'+h+(x||"")+'"></i>'},o="";n=n||3;
+for(var k=0;k<n;k++)o+='<article class="shop v6" aria-hidden="true"><div class="sh"><span class="lg" style="background:none;box-shadow:none;border:0;padding:0">'+B("100%","100%",";border-radius:18px")+'</span><div class="nm" style="display:flex;flex-direction:column;gap:9px">'+B("60%","16px")+B("38%","12px")+'</div>'+B("74px","30px",";border-radius:99px;flex:none")+'</div><div class="stats" style="gap:10px">'+B("26%","46px",";border-radius:12px")+B("26%","46px",";border-radius:12px")+B("26%","46px",";border-radius:12px")+'</div><div class="ft">'+B("100%","46px",";border-radius:16px")+'</div></article>';return o};
 function home(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
-${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?L.map(({t,i})=>shop(t,i)).join(""):!T.length?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function catStores(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||window.jkPers()||t.k==kf)&&(kf=="all"||window.jkPers()||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
 const pcH=window.jkPers()?`<div class="chips kfw sfw" role="group" aria-label="القسم">${cs.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]}</button>`).join("")}</div>`:"";
 return `${pcH}${kfH()}${sfH()}
-${L.length?L.map(({t,i})=>shop(t,i)).join(""):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?L.map(({t,i})=>shop(t,i)).join(""):!T.length?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>!(T[p.t]&&T[p.t].sus)&&(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
@@ -16645,12 +16648,14 @@ return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.
 <div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
+/* لو لم تُحمَّل المتاجر (اتصال ضعيف/فشل): نعيد المحاولة تلقائياً كل 5 ثوانٍ وتبقى بطاقات التحميل ظاهرة حتى تصل البيانات */
+(function(){var busy=0;function tick(){if(T.length||busy||!window.jkReloadCatalog||navigator.onLine===false)return;busy=1;try{window.jkReloadCatalog()}catch(e){}setTimeout(function(){busy=0},4000)}setInterval(tick,5000);window.addEventListener("online",function(){setTimeout(tick,300)})})();
 
 /* صفحة البحث عن متجر */
 (function(){var q0=$("#q");if(q0)q0.setAttribute("readonly","readonly");
 const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>window.jkOrd(a.t.dor,b.t.dor)||b.t.r-a.t.r);
-if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
+if(!L.length&&!T.length)return window.jkSkShops(2);if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
 return L.map(({t,i})=>'<button type="button" class="spr" data-s="'+i+'"><span class="spl-g">'+jkLG(t)+'</span><span class="spl-n"><b>'+esc(t.n)+'</b><small>'+esc(t.city)+' · '+cn(i)+'</small></span><span class="spl-r">★ '+esc(t.r)+'</span></button>').join("")}
 const HK="jk_search_hist";
 function hist(){try{const a=JSON.parse(localStorage.getItem(HK));return Array.isArray(a)?a:[]}catch(e){return []}}
