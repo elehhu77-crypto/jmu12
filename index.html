@@ -12288,7 +12288,7 @@ body.cs1 .logo,body.cs1 #loc{display:none}
 .nx-h,.nx-i,.nx-f{display:flex;align-items:center;gap:10px}.nx-h{padding-bottom:10px}
 .nx i{font-style:normal}.nx-av,.nx-i>i{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
 .nx-av{background:linear-gradient(135deg,var(--red),var(--red2));color:var(--yel);font-size:19px;font-weight:800}
-.nx-i>i{background:var(--tc);color:var(--red)}.nx-i>i.f{background:var(--tf);color:#A8281B}.nx-i svg{width:22px;height:22px}
+.nx-i>i{background:var(--tc);color:var(--red)}.nx-i>i.has-img{padding:0;overflow:hidden;background:var(--bg)}.nx-i>i .pimg{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}.nx-i>i.f{background:var(--tf);color:#A8281B}.nx-i svg{width:22px;height:22px}
 .nx-t{flex:1;min-width:0;display:flex;flex-direction:column}.nx-t b{font-size:14px;display:flex;align-items:center;gap:4px}.nx-t b svg{width:15px;height:15px;color:var(--ok)}
 .nx small{font-size:12px;color:var(--mut)}.nx-h em{font-style:normal;font-size:12px;font-weight:700;background:var(--bg);padding:4px 10px;border-radius:99px}
 .nx-i{padding:8px 0;border-top:1px dashed var(--line)}.nx-i strong{font-size:14px}
@@ -12853,6 +12853,7 @@ main article.shop:active{transform:scale(.965);transition:transform .08s ease-ou
 /* redesigned order cards */
 .od2{padding:0;overflow:hidden;border-radius:26px;border:0;box-shadow:0 8px 24px rgba(120,40,30,.12);margin-bottom:16px}
 .od2 .hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
+.od2 .av2.has-lg{background:transparent!important;overflow:hidden;box-shadow:none!important}.od2 .av2 .lgi{width:100%;height:100%;object-fit:contain;padding:5%;box-sizing:border-box;border-radius:inherit}
 .od2 .av2{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,var(--red),var(--red2));color:var(--yel);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;box-shadow:0 6px 14px rgba(168,40,27,.28)}
 .od2 .tt{flex:1;min-width:0}
 .od2 .tt b .jk-un{display:inline-block;width:10px;height:10px;border-radius:50%;background:#F79009;box-shadow:0 0 0 3px rgba(247,144,9,.25);margin-inline-end:7px;vertical-align:middle}
@@ -14457,7 +14458,7 @@ body:has(#v .pg-w) #nv#nv#nv,body:has(#v .bz.mgq) #nv#nv#nv{display:none!importa
 body .lg.lg,body .av.av,body .csl.csl,body .sv-lg.sv-lg,body .nx-av.nx-av,body .qz-av.qz-av{
 background:linear-gradient(145deg,var(--red),var(--red2))!important;color:var(--yel)!important;overflow:hidden;
 display:grid;place-items:center;aspect-ratio:1/1;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 5.5px rgba(214,51,35,.16)}
-body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:#fff!important;box-shadow:0 0 0 3px var(--card),0 0 0 5.5px rgba(214,51,35,.16)}
+body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av)>.lgi{width:100%;height:100%;object-fit:contain;padding:5%;box-sizing:border-box;background:transparent;border-radius:inherit}
 </style><style id="ut-css">
 #apg[hidden],#epg[hidden],#apmw[hidden],#apqw[hidden],#epqw[hidden],#epmw[hidden]{display:none!important}
@@ -16699,7 +16700,7 @@ const _r2=render;render=()=>{_r2();headBrand()};
 const nxp=new Set();const nawaqis=()=>{const ids=Object.keys(cart),by={};ids.forEach(i=>{const p=P.find(x=>x.id==i);(by[p.t]=by[p.t]||[]).push(p)});
 const grp=Object.keys(by).map(si=>{const t=T[si],its=by[si],n=its.reduce((a,p)=>a+cart[p.id],0),sum=its.reduce((a,p)=>a+jkLine(p),0),min=t.min*1000,left=Math.max(0,min-sum),open=nxp.has(si);
 return `<button class="nx" data-cs="${si}"><span class="nx-h"><i class="nx-av">${jkLG(t)}</i><span class="nx-t"><b>${t.n}${ic("ok")}</b><small>${t.city}</small></span><em>${jkNI(its.length)}</em></span>
-${its.slice(0,open?99:2).map(p=>`<span class="nx-i"><i class="${p.c=="f"?"f":""}">${ic(p.k)}</i><span class="nx-t"><b>${p.n}</b><small>${cart[p.id]}${jkIP(p)?" قطعة":""} × ${f(jkPrice(p))}</small></span><strong>${f(jkLine(p))}</strong></span>`).join("")}
+${its.slice(0,open?99:2).map(p=>`<span class="nx-i"><i class="${p.c=="f"?"f":""}${p.img?" has-img":""}">${window.phi?window.phi(p):ic(p.k)}</i><span class="nx-t"><b>${p.n}</b><small>${cart[p.id]}${jkIP(p)?" قطعة":""} × ${f(jkPrice(p))}</small></span><strong>${f(jkLine(p))}</strong></span>`).join("")}
 ${its.length>2?`<span class="nx-m" data-more="${si}">${open?"عرض أقل":"عرض المزيد ("+(its.length-2)+")"}</span>`:""}
 <span class="nx-f"><span><small>المجموع</small><b>${f(sum)}</b></span><span class="nx-go">متابعة الطلب ‹</span></span></button>`}).join("");
 return `<div class="nx-sum"><span><small>إجمالي نواقصي</small><b>${f(tot())}</b></span><em>${Object.keys(by).length} متاجر · ${jkNI(Object.keys(cart).length)}</em></div>${grp}`};
@@ -17206,7 +17207,8 @@ ordersV=function(){if(!orders.length)return _o();
 return '<div style="height:14px"></div>'+orders.map(function(o){
 var pk=o.d=="pickup",S2=pk?STP:ST,dn=o.s>=3,st=o.st!=null?T[o.st]:null,ini=st?st.n.trim().charAt(0):"ج";
 var w=(o.s/(S2.length-1))*75;
-return '<div class="card od2"><div class="hd"><div class="av2">'+ini+'</div><div class="tt"><b>'+((o._pending&&!o._sv)?'<i class="jk-un" title="غير مرسل بعد — بانتظار الاتصال بالإنترنت" aria-label="غير مرسل بعد"></i>':'')+(st?st.n:"طلب جملة")+'</b><small>طلب #'+o.id+(st?' · '+st.city:'')+'</small><small class="dt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+fdt(o.dt)+'</small></div><span class="pill '+(dn?"dn":"")+'">'+S2[o.s]+'</span></div>'
+var _lg=st&&window.jkLogos&&window.jkLogos[st.no];
+return '<div class="card od2"><div class="hd"><div class="av2'+(_lg?' has-lg':'')+'">'+(_lg?window.jkLG(st):ini)+'</div><div class="tt"><b>'+((o._pending&&!o._sv)?'<i class="jk-un" title="غير مرسل بعد — بانتظار الاتصال بالإنترنت" aria-label="غير مرسل بعد"></i>':'')+(st?st.n:"طلب جملة")+'</b><small>طلب #'+o.id+(st?' · '+st.city:'')+'</small><small class="dt"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'+fdt(o.dt)+'</small></div><span class="pill '+(dn?"dn":"")+'">'+S2[o.s]+'</span></div>'
 +'<div class="chips"><span class="chip">'+ic("box")+jkOQ(o)+'</span><span class="chip">'+ic(pk?"store":"truck")+(pk?"استلام من المتجر":"توصيل")+'</span>'+(pk&&o.tm?'<span class="chip">'+TM.find(function(x){return x[0]==o.tm})[1]+'</span>':'')+'</div>'
 +(pk&&o.s>=2&&!dn&&o.code?'<div class="tk"><small>رمز الاستلام</small><b>'+o.code+'</b></div>':'')
 +(dn?'':'<div class="stp"><i style="width:'+w+'%"></i>'+S2.map(function(s,i){return '<div class="sx '+(i<=o.s?"on":"")+' '+(i==o.s?"cur":"")+'"><span>'+(i<=o.s?CK:"")+'</span>'+s+'</div>'}).join("")+'</div>')
