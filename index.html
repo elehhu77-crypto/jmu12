@@ -16641,7 +16641,7 @@ const mt=(t,s)=>t.n.includes(s)||(/^\d+$/.test(qn(s))&&t.no.includes(qn(s)));
 const pubL=n=>n==0?"لا منتجات منشورة":n==1?"منتج منشور":n==2?"منتجان منشوران":n<=10?"منتجات منشورة":"منتجاً منشوراً";
 const cntL=k=>{const n=P.filter(p=>k=="all"||p.c==k).length;return n};
 function shop(t,i){const ps=P.filter(p=>p.t==i),near=t.city==city;
-return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city} · ${cn(i)}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
+return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
 <div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
