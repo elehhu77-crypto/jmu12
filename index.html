@@ -17535,7 +17535,7 @@ var sales=os.reduce(function(a,o){return a+o.t},0),act=os.filter(function(o){ret
 var SN=["تم الاستلام","قيد التجهيز","بالطريق","مكتمل"];
 var list=mgt=="p"?(ps.length?ps.map(function(p){return '<div class="mg-pr"><span class="bz-i"><b>'+p.n+'</b><small>'+f(p.p)+' / '+jkUL(p)+' \u00b7 '+(jkCat(p.c))+' \u00b7 '+window.jkPV(p.id)+' مشاهدة</small></span><button class="mg-x" data-ep="'+p.id+'">السعر</button>'+(p.id>=1000?'<button class="mg-x" data-dp="'+p.id+'">حذف</button>':'')+'</div>'}).join(""):'<div class="mg-em">لم تضف أي منتجات بعد.</div>')
 :(vs.length?vs.slice().sort(function(a,b){return (window.moNew(b)?1:0)-(window.moNew(a)?1:0)}).map(function(o){return '<div class="'+(window.moNew(o)?'dk-o mo-new':'dk-o')+'"'+(o.mi?' data-minv="'+o.id+'" style="cursor:pointer"':' data-mo="'+o.id+'" style="cursor:pointer"')+'><span class="bz-i"><b>'+(o.mi?'فاتورة #':'طلب #')+(o.mi&&o.no?o.no:o.id)+'</b><small>'+(o.mi?o.cu.name+' \u00b7 ':'')+jkOQ(o)+' \u00b7 '+f(o.t)+'</small></span><span class="dk-s'+(window.moNew(o)?' nw':(o.rj?' x':(o.s>=3?' d':'')))+'">'+(window.moNew(o)?'<i></i>جديد':(o.rj?'مرفوض':SN[o.s]))+'</span>'+(window.moNew(o)?'<div class="mo-q"><button class="mo-qa" data-moa="'+o.id+'" data-q="1">قبول الطلب</button><button class="mo-qr" data-mor="'+o.id+'" data-q="1">رفض</button></div>':'')+'</div>'}).join(""):'<div class="mg-em">لا توجد طلبات جارية حالياً.</div>');
-var sub=!!pkCur(mgi);var pkAl=(window.jkNeedLoc&&window.jkNeedLoc(mgi))?'<div class="pk-al"><span class="pk-ai">!</span><div><b>موقع المتجر غير محدد</b><small>لا يمكن نشر متجرك للزبائن قبل تحديد موقعه على الخريطة.</small></div><button data-jkloc="1">حدد الموقع</button></div>':(sub?'':'<div class="pk-al"><span class="pk-ai">!</span><div><b>متجرك لا يظهر في قائمة المتاجر</b><small>يجب الاشتراك في باقة ليظهر متجرك للتجار.</small></div><button data-pk="1">اشترك الآن</button></div>');
+var sub=!!pkCur(mgi);var pkAl=(sub?'':'<div class="pk-al"><span class="pk-ai">!</span><div><b>متجرك لا يظهر في قائمة المتاجر</b><small>يجب الاشتراك في باقة ليظهر متجرك للتجار.</small></div><button data-pk="1">اشترك الآن</button></div>');
 return '<div class="bz"><div class="mg-top"><button class="mg-bk" data-n="tools" aria-label="رجوع">'+ic("back")+'</button><b>لوحة التحكم</b><button class="mg-bk mg-mn" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>'+pkAl
 +'<div class="mg-hd" style="flex-wrap:wrap"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></span><span class="bz-bd'+(sub&&op?'':' dk-cl')+'">'+(!sub?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span>'
 +'<button class="dk-sw" data-ot="1"'+(sub?'':' disabled')+' style="width:100%;text-align:start'+(sub?'':';opacity:.55')+'"><span>استقبال الطلبات<small>'+(!sub?'المتجر غير مفعّل':(op?'المتجر ظاهر للتجار ويستقبل الطلبات':'المتجر مغلق مؤقتاً'))+'</small></span><span class="dk-tg'+(sub&&op?' on':'')+'"></span></button></div>'
@@ -17878,8 +17878,7 @@ function pkDue(pl){var i=window.mgiGet(),c=window.pkCurG(i),cp=c&&c!=pl.id?windo
 window.pkSuccess=function(q,paid,refund){var bal=window.WALLET_BAL?window.WALLET_BAL():0;
 window.__pkOk={id:q.id,at:new Date().toISOString(),bal:bal,paid:paid,refund:refund||0};
 if(tab!="pkg"){go("pkg")}else{render()}window.scrollTo(0,0);
-/* بعد نجاح الاشتراك: إن لم يُحدد موقع المتجر تظهر شاشة اختيار الموقع من الخريطة */
-try{var _mi=window.mgiGet();setTimeout(function(){try{if(window.jkNeedLoc&&window.jkNeedLoc(_mi)&&window.jkAskLoc)window.jkAskLoc(_mi,true)}catch(e){}},1800)}catch(e){}};
+};
 (function(){var st=document.createElement("style");st.textContent=['.pg-kind-intro{margin:12px 14px 16px;padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:var(--card);display:flex;flex-direction:column;gap:5px}.pg-kind-intro b{font-size:16px;font-weight:850;color:var(--ink)}.pg-kind-intro span{font-size:12.5px;line-height:1.7;color:var(--mut)}.pg-soon{display:flex;align-items:flex-start;gap:7px;color:var(--mut)!important}.pg-soon-tag{flex:none;border-radius:99px;padding:2px 7px;background:rgba(148,163,184,.16);color:var(--mut);font-size:10px;font-weight:800}',
 ".ok-w .mg-top{display:none}.ok-w{position:relative;overflow:hidden;min-height:78vh}",
 ".ok-top{text-align:center;padding:calc(7vh + 70px) 0 20px}",
@@ -20421,13 +20420,7 @@ function done(i,t,loc){
 }
 window.jkAskLoc=function(i,force){var t=T[+i];if(!t)return;ask(+i,t,true,force)};
 /* متجر بلا موقع: تُفتح لوحة التحكم ويظهر فوقها مباشرة بطاقة تحديد الموقع الإجبارية (خلفية شفافة) */
-document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mg]");if(!b)return;var i=+b.getAttribute("data-mg");
- if(!(window.jkNeedLoc&&window.jkNeedLoc(i)))return;
- /* قبل إظهار البطاقة: تحقق من الخادم؛ ربما الموقع محفوظ لكن الكاش القديم رجع بدون إحداثيات */
- setTimeout(function(){if(!(window.jkNeedLoc&&window.jkNeedLoc(i)))return;
-  var t=T[i],ask1=function(){if(window.jkNeedLoc(i))window.jkAskLoc(i,true)};
-  var g=window.jkGetStoreGeo?window.jkGetStoreGeo(i):Promise.resolve(null);
-  g.then(function(r){if(r&&t){t.lat=r.lat;t.lng=r.lng;lwrT(t,r.lat,r.lng);try{render()}catch(e){}return}ask1()},ask1)},90)},true);
+/* تم إلغاء الفتح التلقائي لبطاقة الموقع عند دخول إدارة المتجر: تظهر بعد الاشتراك فقط، مع علامة التنبيه في الإعدادات */
 function ask(i,t,again,force){
  var d=box();
  d.innerHTML='<div class="sd-c">'+(again?'<div class="sd-i" style="background:var(--tc,#FCEAE6);color:var(--red,#D63323)">'+PIN+'</div><h2>حدد موقع متجرك أولاً</h2><p class="sd-n">'+esc(t.n)+'</p><p class="sd-w">'+(force?'يجب تحديد موقع المتجر على الخريطة قبل إدارته.':'لا يمكن نشر المتجر للزبائن قبل تحديد موقعه على الخريطة.')+'</p>':
