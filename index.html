@@ -14481,10 +14481,6 @@ body body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av,.bz-av,.mx-av,.av2,.sq-av)>.lgi{
 :not(#za):not(#zb):not(#zc):not(#zd) .sv-cov .sv-share{display:none!important}
 :not(#za):not(#zb):not(#zc):not(#zd) #pd .pdh .ph{height:calc(300px + var(--sat,env(safe-area-inset-top,0px)))!important;background:#fff!important}
 :not(#za):not(#zb):not(#zc):not(#zd) #pd .pdh .ph .pimg{inset:auto!important;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 66px)!important;left:28px!important;right:auto!important;width:calc(100% - 56px)!important;height:calc(100% - var(--sat,env(safe-area-inset-top,0px)) - 66px - 56px)!important;object-fit:contain!important}
-:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap .sv-sub{display:block;margin-top:4px;font-size:13px;font-weight:500;color:var(--mut)}
-:not(#za):not(#zb):not(#zc):not(#zd) .shop .stats>.sx-c{display:flex!important;flex-direction:column-reverse;justify-content:center;align-items:center;gap:4px;text-align:center;min-width:0}
-:not(#za):not(#zb):not(#zc):not(#zd) .shop .stats>.sx-c b{font-size:14.5px!important;font-weight:800!important;color:var(--ink)!important;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
-:not(#za):not(#zb):not(#zc):not(#zd) .shop .stats>.sx-c small{font-size:12px!important;color:var(--mut)!important;font-weight:500!important}
 </style><style id="sv-final">
 /* ===== صفحة المتجر: رأس أبيض نظيف بدل الغلاف الأحمر ===== */
 @media screen{
@@ -16646,7 +16642,7 @@ const pubL=n=>n==0?"لا منتجات منشورة":n==1?"منتج منشور":n
 const cntL=k=>{const n=P.filter(p=>k=="all"||p.c==k).length;return n};
 function shop(t,i){const ps=P.filter(p=>p.t==i),near=t.city==city;
 return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.o))?" closed":""}"><div class="sh"><span class="lg">${jkLG(t)}</span><div class="nm"><b>${t.n}${ic("ok")}</b><small>${ic("pin")}${t.city} · ${cn(i)}</small></div><span class="tag st ${(t.op===false||(t.op!==true&&!t.o))?"off":"on"}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div>
-<div class="stats"><div class="sx-c"><b>${cn(i)}</b><small>قسم المتجر</small></div><div class="sx-c"><b>${window.jkKindT(t)}</b><small>تصنيف</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
+<div class="stats"><div class="rate"><b>★ ${t.r}</b><small>التقييم</small></div><div><b>${ps.length}</b><small>${pubL(ps.length)}</small></div><div class="sqr"><span class="sqi" data-q="jumlati-store-${t.no}">${window.qrSvg?qrSvg("jumlati-store-"+t.no):""}</span><small>رمز المتجر</small></div></div>
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
 
@@ -16726,7 +16722,7 @@ function sgrid(){const q=sq.trim(),L=P.filter(p=>p.t==sv&&(skc=="all"||p.cat==sk
 return L.length?L.map(card).join(""):`<div class="empty" style="grid-column:1/-1">${ic("search")}<p>ما لقينا منتجات.</p></div>`}
 function storeV(){const t=T[sv],ps=P.filter(p=>p.t==sv),cs=window.jkCats?window.jkCats(sv):[];if(cs.indexOf(skc)<0)skc="all";
 return `<div class="sv-wrap"><section><div class="sv-cov"><button class="sv-back" data-bk="1" aria-label="رجوع">${ic("back")}</button><button class="sv-back sv-share" data-shr="${t.n}" aria-label="مشاركة المتجر"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="sv-back sv-menu" id="svm" aria-label="القائمة" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="sv-mn" id="svmn" hidden><button type="button" data-lat="${t.lat==null?'':t.lat}" data-lng="${t.lng==null?'':t.lng}" data-nm="${encodeURIComponent(t.n||'')}" data-loc="${encodeURIComponent(t.n+' '+(t.adr||'')+' '+t.city)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>موقع المتجر</span></button>${t.k=="w"?`<button type="button" data-dl="${sv}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg><span>الوكلاء والموزعون</span></button>`:""}<button data-shr="${t.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>مشاركة المتجر</span></button><button data-cpl="${t.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>نسخ الرابط</span></button></div></div>
-<div class="sv-info"><div class="sv-lg">${jkLG(t)}</div><div class="sv-t"><h1>${t.n}${ic("ok")}</h1><small class="sv-sub">${t.city} · ${cn(sv)}</small></div></div></section>
+<div class="sv-info"><div class="sv-lg">${jkLG(t)}</div><div class="sv-t"><h1>${t.n}${ic("ok")}</h1></div></div></section>
 <div class="sv-body"><div class="sv-stats"><div><small>الحد الأدنى</small><b>لا يوجد</b></div><div><small>التوصيل</small><b>${window.jkShipLbl(sv,t.d)}</b></div><div><small>${pubL(ps.length)}</small><b>${ps.length}</b></div></div>
 
 <div class="sv-ship">${window.jkShip(sv).dl?'<span>'+ic("truck")+'توصيل'+'</span>':''}${window.jkShip(sv).pk?'<span>'+ic("store")+'استلام من المتجر'+'</span>':''}</div>
@@ -20631,29 +20627,6 @@ tm=setInterval(tick,60);tick();
   },2000);
 })();
 </script>
-<style id="jk-compact-cards">
-/* بطاقة المتجر المدمجة: شعار + اسم + نقطة حالة، ثم تصنيف + QR + نجمة + زر تصفح */
-main article.shop.v6{display:grid;grid-template-columns:1fr auto;grid-template-areas:"sh sh" "st ft";gap:10px 8px;align-items:center;padding:12px 14px!important;border-radius:18px!important;margin-bottom:10px!important;box-shadow:0 2px 10px rgba(80,30,20,.06)!important}
-main article.shop.v6 .sh{grid-area:sh;gap:12px}
-main article.shop.v6 .sh .lg{width:46px!important;height:46px!important;border-radius:14px!important;box-shadow:none!important}
-main article.shop.v6 .nm b{font-size:15.5px!important}
-main article.shop.v6 .nm small{margin-top:2px!important;font-size:12px!important}
-main article.shop.v6 .sh .tag.st{font-size:0!important;padding:0!important;background:none!important;gap:0!important;align-self:center!important}
-main article.shop.v6 .sh .tag.st i{width:10px;height:10px}
-main article.shop.v6 .stats{grid-area:st;display:flex!important;align-items:center;gap:10px;margin:0!important;padding:0!important;background:none!important;border-radius:0!important}
-main article.shop.v6 .stats>div{border:0!important;padding:0!important;align-self:center!important}
-main article.shop.v6 .stats>.sx-c:first-child{display:none!important}
-main article.shop.v6 .stats>.sx-c:nth-child(2){flex-direction:row!important;background:var(--bg);border-radius:99px;padding:6px 12px!important}
-main article.shop.v6 .stats>.sx-c small,main article.shop.v6 .stats .sqr small{display:none!important}
-main article.shop.v6 .stats>.sx-c b{font-size:12.5px!important;white-space:nowrap}
-main article.shop.v6 .stats .sqr .sqi{width:34px;height:34px;margin:0;border-radius:8px}
-main article.shop.v6 .ft{grid-area:ft;margin:0!important;padding:0!important;border:0!important;gap:8px!important}
-main article.shop.v6 .ft::before{content:none!important}
-main article.shop.v6 .ft .fb{gap:8px}
-main article.shop.v6 .ft .flw{width:38px!important;height:38px!important;border-radius:12px!important}
-main article.shop.v6 .ft .flw svg{width:18px;height:18px}
-main article.shop.v6 .ft .visit{height:38px!important;padding:0 18px!important;border-radius:12px!important;font-size:13.5px!important}
-</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
@@ -20943,26 +20916,6 @@ html,body{overflow-x:hidden;overscroll-behavior-x:none}
 #invs#invs#invs#invs#invs#invs#invs#invs .iv_qr small{font-size:11.5px!important;color:var(--mut)!important}
 #invs#invs#invs#invs#invs#invs#invs#invs .iv_qr b{font-size:13px!important;font-weight:600!important;color:var(--ink)!important;direction:ltr}
 #invs#invs#invs#invs#invs#invs#invs#invs .iv_paper>.iv_note{order:10!important;font-size:11.5px!important;line-height:1.7;text-align:center;color:var(--mut)!important;background:none!important;border:0!important;padding:0 8px!important}
-/* تغميق النصوص لتطابق بقية الصفحات */
-#invs#invs#invs#invs#invs#invs#invs#invs {--ink:#1F1514;--mut:#5C4A45}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #invs#invs#invs#invs#invs#invs#invs#invs {--ink:#FFF1EC;--mut:#D6BFB8}}
-:root[data-theme="dark"] #invs#invs#invs#invs#invs#invs#invs#invs {--ink:#FFF1EC;--mut:#D6BFB8}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_root,#invs#invs#invs#invs#invs#invs#invs#invs .iv_root *{-webkit-font-smoothing:antialiased}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_bar b{font-weight:800!important;color:var(--ink)!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_head .iv_brand b,#invs#invs#invs#invs#invs#invs#invs#invs .iv_head .iv_no b{font-weight:800!important;color:var(--ink)!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_ttl h1{font-weight:800!important;color:var(--ink)!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_sec{font-weight:800!important;color:var(--ink)!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_stp small{font-weight:600!important;color:var(--mut)!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_stp.cur small{font-weight:800!important;color:var(--ink)!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_m small{font-weight:500!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_m b{font-weight:700!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_r>span.iv_nm{font-weight:700!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_r>span.iv_t{font-weight:800!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_tg,#invs#invs#invs#invs#invs#invs#invs#invs .iv_r>span.iv_q,#invs#invs#invs#invs#invs#invs#invs#invs .iv_r>span.iv_u{font-weight:500!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_tot>div span{font-weight:500!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_tot>div b{font-weight:700!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_tot>div.iv_gt span{font-weight:800!important}
-#invs#invs#invs#invs#invs#invs#invs#invs .iv_note{font-weight:500!important}
 }
 </style>
 <script id="jk-btprinter">
