@@ -20365,15 +20365,18 @@ function ok(){try{return typeof window.jkShakeErr==="function"}catch(e){return f
 var LK="jk_locdone";
 function lrd(){try{return JSON.parse(localStorage.getItem(LK))||{}}catch(e){return {}}}
 function lwr(k,lat,lng){if(k==null)return;try{var o=lrd();o[k]={lat:lat,lng:lng};localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
+/* مفاتيح التذكّر: رقم المتجر + معرّفه في القاعدة (حتى لا يضيع الموقع لو تغيّر أحدهما أو غاب) */
+function lkeys(t){var a=[];if(t.no!=null&&t.no!=="")a.push(String(t.no));if(t.sid!=null&&String(t.sid).indexOf("tmp")!==0)a.push("id:"+t.sid);return a}
+function lwrT(t,lat,lng){if(!t||!isFinite(+lat)||!isFinite(+lng))return;lkeys(t).forEach(function(k){lwr(k,+lat,+lng)})}
 var _sv=window.jkSaveStoreLoc;
-if(typeof _sv==="function")window.jkSaveStoreLoc=function(i,lat,lng){try{var t=T[+i];if(t)lwr(t.no,+lat,+lng)}catch(e){}return _sv.apply(this,arguments)};
-function lrestore(t){try{var m=lrd()[t.no];if(m&&isFinite(+m.lat)&&isFinite(+m.lng)){t.lat=+m.lat;t.lng=+m.lng;return true}}catch(e){}return false}
+if(typeof _sv==="function")window.jkSaveStoreLoc=function(i,lat,lng){try{var t=T[+i];if(t)lwrT(t,+lat,+lng)}catch(e){}return _sv.apply(this,arguments)};
+function lrestore(t){try{var o=lrd(),ks=lkeys(t);for(var j=0;j<ks.length;j++){var m=o[ks[j]];if(m&&isFinite(+m.lat)&&isFinite(+m.lng)){t.lat=+m.lat;t.lng=+m.lng;return true}}}catch(e){}return false}
 window.jkNeedLoc=function(i){try{var t=T[+i];if(!t)return false;if((t.lat==null||t.lng==null||!isFinite(+t.lat)||!isFinite(+t.lng))&&lrestore(t))return false;var s=window.jkCanManageStore?window.jkCanManageStore(+i):true;return s&&(t.lat==null||t.lng==null||!isFinite(+t.lat)||!isFinite(+t.lng))}catch(e){return false}};
 function pick(i,t){
  if(!window.jkPickStoreLocation){close();return}
  window.jkPickStoreLocation(function(loc){
   if(!loc||!isFinite(loc.lat)||!isFinite(loc.lng))return;
-  t.lat=loc.lat;t.lng=loc.lng;lwr(t.no,+loc.lat,+loc.lng);if(loc.address)t.adr=String(loc.address).replace(/[<>&"]/g,"");
+  t.lat=loc.lat;t.lng=loc.lng;lwrT(t,+loc.lat,+loc.lng);if(loc.address)t.adr=String(loc.address).replace(/[<>&"]/g,"");
   try{window.jkSaveStoreLoc(i,loc.lat,loc.lng)}catch(e){console.error(e)}
   close();try{render()}catch(e){}
  },t.city);
@@ -20388,7 +20391,11 @@ window.jkAskLoc=function(i,force){var t=T[+i];if(!t)return;ask(+i,t,true,force)}
 /* متجر بلا موقع: تُفتح لوحة التحكم ويظهر فوقها مباشرة بطاقة تحديد الموقع الإجبارية (خلفية شفافة) */
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-mg]");if(!b)return;var i=+b.getAttribute("data-mg");
  if(!(window.jkNeedLoc&&window.jkNeedLoc(i)))return;
- setTimeout(function(){if(window.jkNeedLoc&&window.jkNeedLoc(i))window.jkAskLoc(i,true)},90)},true);
+ /* قبل إظهار البطاقة: تحقق من الخادم؛ ربما الموقع محفوظ لكن الكاش القديم رجع بدون إحداثيات */
+ setTimeout(function(){if(!(window.jkNeedLoc&&window.jkNeedLoc(i)))return;
+  var t=T[i],ask1=function(){if(window.jkNeedLoc(i))window.jkAskLoc(i,true)};
+  var g=window.jkGetStoreGeo?window.jkGetStoreGeo(i):Promise.resolve(null);
+  g.then(function(r){if(r&&t){t.lat=r.lat;t.lng=r.lng;lwrT(t,r.lat,r.lng);try{render()}catch(e){}return}ask1()},ask1)},90)},true);
 function ask(i,t,again,force){
  var d=box();
  d.innerHTML='<div class="sd-c">'+(again?'<div class="sd-i" style="background:var(--tc,#FCEAE6);color:var(--red,#D63323)">'+PIN+'</div><h2>حدد موقع متجرك أولاً</h2><p class="sd-n">'+esc(t.n)+'</p><p class="sd-w">'+(force?'يجب تحديد موقع المتجر على الخريطة قبل إدارته.':'لا يمكن نشر المتجر للزبائن قبل تحديد موقعه على الخريطة.')+'</p>':
