@@ -12783,7 +12783,8 @@ body:has(#v>.chips.kfw:not(.sfw):first-child) #v{padding-top:10px!important}
 #spg .spi:focus-within{border-color:var(--red);box-shadow:0 0 0 3px rgba(214,51,35,.12)}
 #spg .spi svg{width:19px;height:19px;flex:none}
 #spg .spi input{flex:1;min-width:0;border:0;background:none;outline:0;font:inherit;font-size:16px;color:var(--ink);height:100%}
-#spg .spl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(16px + var(--sab,env(safe-area-inset-bottom,0px)))}
+#spg .spl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(16px + var(--nvh,0px))}
+body:has(#spg) nav#nv{z-index:121!important}
 #spg .spr{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px}
 #spg .spr .spl-g{flex:none;width:46px;height:46px;border-radius:14px;background:var(--tc);color:var(--red);display:grid;place-items:center;font-weight:800;font-size:18px;overflow:hidden}
 #spg .spr .spl-g img{width:100%;height:100%;object-fit:cover}
@@ -14471,6 +14472,9 @@ background:linear-gradient(145deg,var(--red),var(--red2))!important;color:var(--
 display:grid;place-items:center;aspect-ratio:1/1;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 5.5px transparent}
 body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important}
 body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av)>.lgi{width:100%;height:100%;object-fit:contain;padding:5%;box-sizing:border-box;background:transparent;border-radius:inherit}
+/* شعار المتجر: مربع واضح بإطار خفيف وخلفية بيضاء، والشعار كاملاً بداخله بدون قص */
+body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av,.bz-av,.mx-av,.av2):has(>.lgi){background:#fff!important;border:1px solid var(--line,#EDE6DF)!important;border-radius:16px!important;aspect-ratio:1/1;overflow:hidden;box-shadow:0 2px 8px rgba(120,40,30,.08)!important}
+body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av,.bz-av,.mx-av,.av2)>.lgi{object-fit:contain;padding:6%;border-radius:0}
 </style><style id="ut-css">
 #apg[hidden],#epg[hidden],#apmw[hidden],#apqw[hidden],#epqw[hidden],#epmw[hidden]{display:none!important}
 .ut{display:inline-flex;gap:2px;margin-top:8px;padding:2px;border:1.5px solid var(--line);border-radius:99px;background:var(--card)}
@@ -16262,6 +16266,7 @@ html body[data-tab="home"]:not(.cs1) .top #qb::after{content:none!important;disp
 #jkcp .jkcp-f{padding:12px 20px calc(18px + var(--sab,env(safe-area-inset-bottom,0px)));border-top:1px solid var(--line,#E6DCD9);background:var(--card,#fff);display:flex;flex-direction:column;gap:10px}
 #jkcp .jkcp-s{height:48px;border:1.5px solid var(--red,#D63323);border-radius:16px;background:none;color:var(--red,#D63323);font:inherit;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
 #jkcp .jkcp-s svg{width:18px;height:18px}
+#jkcp .jkcp-s[hidden]{display:none!important}
 #jkcp .jkcp-b{width:100%;height:56px;border:0;border-radius:16px;background:linear-gradient(160deg,var(--red,#D63323),var(--red2,#A8281B) 160%);color:#fff;font:inherit;font-size:17px;font-weight:800;box-shadow:0 10px 24px rgba(168,40,27,.28)}
 #jkcp .jkcp-b:active{transform:scale(.98)}
 
@@ -16632,7 +16637,8 @@ return '<div class="sph2"><span>عمليات البحث السابقة</span><bu
 function shut(){const d=document.getElementById("spg");if(d)d.remove();document.documentElement.style.overflow=""}
 function open(){if(document.getElementById("spg"))return;const d=document.createElement("div");d.id="spg";
 d.innerHTML='<div class="sph"><button type="button" class="spb" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><label class="spi">'+ic("search")+'<input type="search" placeholder="ابحث عن متجر" aria-label="بحث عن متجر" autocomplete="off" enterkeyhint="search"></label></div><div class="spl"></div>';
-const nv=document.getElementById("nv");if(nv)d.style.bottom=Math.round(nv.getBoundingClientRect().height)+"px";
+/* اللوحة تغطي الشاشة كاملة (inset:0) فلا يظهر شيء من الصفحة الرئيسية تحتها؛ شريط التنقل يبقى فوقها، ونترك مساحة له أسفل القائمة */
+const nv=document.getElementById("nv");if(nv)d.style.setProperty("--nvh",Math.round(nv.getBoundingClientRect().height)+"px");
 document.body.appendChild(d);document.documentElement.style.overflow="hidden";
 const inp=d.querySelector("input"),list=d.querySelector(".spl");list.innerHTML=hview();
 const upd=()=>{const v=inp.value.trim();list.innerHTML=v?rows(v):hview()};
@@ -20215,8 +20221,8 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
     if(cs&&[].some.call(cs.options,function(o){return o.value===c||o.text===c})){cs.value=c;cs.dispatchEvent(new Event("change",{bubbles:true}))}
     else{try{render()}catch(e){}}}
   window.jkAddrCity=applyCity;
-  /* ---------- صفحة الأماكن المحفوظة (تظهر أيقونتها عند وجود أكثر من عنوان) ---------- */
-  function syncSaved(){var b=wrap.querySelector("#jkcps");if(b)b.hidden=!(window.jkAddrList&&window.jkAddrList().length>1)}
+  /* ---------- صفحة الأماكن المحفوظة (يظهر زرها عند وجود عنوان محفوظ واحد على الأقل، ويختفي إذا كان العدد صفر) ---------- */
+  function syncSaved(){var b=wrap.querySelector("#jkcps");if(b)b.hidden=!(window.jkAddrList&&window.jkAddrList().length>=1)}
   function closeSaved(){var p=document.getElementById("jksp");if(p)p.remove()}
   function paintSaved(){
     var p=document.getElementById("jksp");if(!p)return;
