@@ -2,6 +2,10 @@
   "appId": "com.myompany.jumlatikr",
   "appName": "جملتي kr",
   "webDir": "www",
-  "ios": { "contentInset": "always" },
-  "android": { "allowMixedContent": false }
+  "ios": {
+    "contentInset": "always"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
 }
