@@ -20631,6 +20631,29 @@ tm=setInterval(tick,60);tick();
   },2000);
 })();
 </script>
+<style id="jk-compact-cards">
+/* بطاقة المتجر المدمجة: شعار + اسم + نقطة حالة، ثم تصنيف + QR + نجمة + زر تصفح */
+main article.shop.v6{display:grid;grid-template-columns:1fr auto;grid-template-areas:"sh sh" "st ft";gap:10px 8px;align-items:center;padding:12px 14px!important;border-radius:18px!important;margin-bottom:10px!important;box-shadow:0 2px 10px rgba(80,30,20,.06)!important}
+main article.shop.v6 .sh{grid-area:sh;gap:12px}
+main article.shop.v6 .sh .lg{width:46px!important;height:46px!important;border-radius:14px!important;box-shadow:none!important}
+main article.shop.v6 .nm b{font-size:15.5px!important}
+main article.shop.v6 .nm small{margin-top:2px!important;font-size:12px!important}
+main article.shop.v6 .sh .tag.st{font-size:0!important;padding:0!important;background:none!important;gap:0!important;align-self:center!important}
+main article.shop.v6 .sh .tag.st i{width:10px;height:10px}
+main article.shop.v6 .stats{grid-area:st;display:flex!important;align-items:center;gap:10px;margin:0!important;padding:0!important;background:none!important;border-radius:0!important}
+main article.shop.v6 .stats>div{border:0!important;padding:0!important;align-self:center!important}
+main article.shop.v6 .stats>.sx-c:first-child{display:none!important}
+main article.shop.v6 .stats>.sx-c:nth-child(2){flex-direction:row!important;background:var(--bg);border-radius:99px;padding:6px 12px!important}
+main article.shop.v6 .stats>.sx-c small,main article.shop.v6 .stats .sqr small{display:none!important}
+main article.shop.v6 .stats>.sx-c b{font-size:12.5px!important;white-space:nowrap}
+main article.shop.v6 .stats .sqr .sqi{width:34px;height:34px;margin:0;border-radius:8px}
+main article.shop.v6 .ft{grid-area:ft;margin:0!important;padding:0!important;border:0!important;gap:8px!important}
+main article.shop.v6 .ft::before{content:none!important}
+main article.shop.v6 .ft .fb{gap:8px}
+main article.shop.v6 .ft .flw{width:38px!important;height:38px!important;border-radius:12px!important}
+main article.shop.v6 .ft .flw svg{width:18px;height:18px}
+main article.shop.v6 .ft .visit{height:38px!important;padding:0 18px!important;border-radius:12px!important;font-size:13.5px!important}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
