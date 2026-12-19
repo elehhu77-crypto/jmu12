@@ -12853,7 +12853,7 @@ main article.shop:active{transform:scale(.965);transition:transform .08s ease-ou
 /* redesigned order cards */
 .od2{padding:0;overflow:hidden;border-radius:26px;border:0;box-shadow:0 8px 24px rgba(120,40,30,.12);margin-bottom:16px}
 .od2 .hd{display:flex;align-items:center;gap:12px;padding:16px 16px 12px}
-.od2 .av2.has-lg{background:transparent!important;overflow:hidden;box-shadow:none!important}.od2 .av2 .lgi{width:100%;height:100%;object-fit:contain;padding:5%;box-sizing:border-box;border-radius:inherit}
+.od2 .av2.has-lg{background:linear-gradient(145deg,#FDE3DE,#F9C5BC)!important;overflow:hidden;box-shadow:none!important}.od2 .av2 .lgi{width:100%;height:100%;object-fit:contain;padding:5%;box-sizing:border-box;border-radius:inherit}
 .od2 .av2{width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,var(--red),var(--red2));color:var(--yel);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none;box-shadow:0 6px 14px rgba(168,40,27,.28)}
 .od2 .tt{flex:1;min-width:0}
 .od2 .tt b .jk-un{display:inline-block;width:10px;height:10px;border-radius:50%;background:#F79009;box-shadow:0 0 0 3px rgba(247,144,9,.25);margin-inline-end:7px;vertical-align:middle}
@@ -14458,7 +14458,9 @@ body:has(#v .pg-w) #nv#nv#nv,body:has(#v .bz.mgq) #nv#nv#nv{display:none!importa
 body .lg.lg,body .av.av,body .csl.csl,body .sv-lg.sv-lg,body .nx-av.nx-av,body .qz-av.qz-av{
 background:linear-gradient(145deg,var(--red),var(--red2))!important;color:var(--yel)!important;overflow:hidden;
 display:grid;place-items:center;aspect-ratio:1/1;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 5.5px rgba(214,51,35,.16)}
-body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:linear-gradient(145deg,#FDE3DE,#F9C5BC)!important;border-color:transparent!important;box-shadow:none!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:linear-gradient(145deg,#4A2420,#5E2C26)!important}}
+:root[data-theme="dark"] body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av):has(>.lgi){background:linear-gradient(145deg,#4A2420,#5E2C26)!important}
 body :is(.lg,.av,.csl,.sv-lg,.nx-av,.qz-av)>.lgi{width:100%;height:100%;object-fit:contain;padding:5%;box-sizing:border-box;background:transparent;border-radius:inherit}
 </style><style id="ut-css">
 #apg[hidden],#epg[hidden],#apmw[hidden],#apqw[hidden],#epqw[hidden],#epmw[hidden]{display:none!important}
@@ -16703,7 +16705,7 @@ return `<button class="nx" data-cs="${si}"><span class="nx-h"><i class="nx-av">$
 ${its.slice(0,open?99:2).map(p=>`<span class="nx-i"><i class="${p.c=="f"?"f":""}${p.img?" has-img":""}">${window.phi?window.phi(p):ic(p.k)}</i><span class="nx-t"><b>${p.n}</b><small>${cart[p.id]}${jkIP(p)?" قطعة":""} × ${f(jkPrice(p))}</small></span><strong>${f(jkLine(p))}</strong></span>`).join("")}
 ${its.length>2?`<span class="nx-m" data-more="${si}">${open?"عرض أقل":"عرض المزيد ("+(its.length-2)+")"}</span>`:""}
 <span class="nx-f"><span><small>المجموع</small><b>${f(sum)}</b></span><span class="nx-go">متابعة الطلب ‹</span></span></button>`}).join("");
-return `<div class="nx-sum"><span><small>إجمالي نواقصي</small><b>${f(tot())}</b></span><em>${Object.keys(by).length} متاجر · ${jkNI(Object.keys(cart).length)}</em></div>${grp}`};
+return `<div class="nx-sum"><span><small>إجمالي نواقصي</small><b>${f(tot())}</b></span><em>${Object.keys(by).length} متاجر</em></div>${grp}`};
 let cstore=null;
 const _c3=cartV;cartV=()=>{const h=_c3();if(!cnt())return h;
 if(cstore!=null)return h.replace('<h2 style="margin-top:4px">سلتي</h2>',`<button class="link" data-csb="1" style="margin-bottom:4px">\u203a كل نواقصي</button><h2 style="margin-top:4px">سلة ${T[cstore].n}</h2>`);
@@ -16837,7 +16839,7 @@ var tb=function(p){try{return window.phi&&p?phi(p):""}catch(x){return ""}};var i
 var mt=function(l,v){return '<div class="iv_m"><small>'+l+'</small><b>'+v+'</b></div>'};
 d.innerHTML='<div class="iv_root" role="dialog" aria-label="الفاتورة"><div class="iv_bar"><b>تفاصيل الطلب</b><button class="iv_x" aria-label="رجوع" data-invx="1"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>'
 +'<div class="iv_paper"><div class="iv_strip"></div>'
-+'<div class="iv_head"><img src="'+(lg?lg.src:'')+'" alt=""><div class="iv_brand"><b>جملتي kr</b><small>سوق الجملة بين يديك</small></div><div class="iv_no"><small>فاتورة رقم</small><b>#'+(o.no||o.id)+'</b></div></div>'
++'<div class="iv_head"><img src="'+((st&&window.jkLogos&&window.jkLogos[st.no])||(lg?lg.src:''))+'" alt=""><div class="iv_brand"><b>'+(st?st.n:"جملتي kr")+'</b><small>'+(st?(st.city||""):"سوق الجملة بين يديك")+'</small></div><div class="iv_no"><small>فاتورة رقم</small><b>#'+(o.no||o.id)+'</b></div></div>'
 +'<div class="iv_ttl"><h1>'+((pk?o.s>=2:o.s>=3)?'وصلنا لك طلبك 😎':(S2[o.s]||'طلبك'))+'</h1><p>الطلب '+(o.no||o.id)+'</p><div class="iv_sub">'+(pk&&o.code&&!dn?'<span>رمز الاستلام <b dir="ltr">'+o.code+'</b></span><i></i>':'')+'<span>'+fdt(o.dt)+'</span></div></div><div class="iv_fh" data-no="الطلب '+(o.no||o.id)+'">الفاتورة</div>'
 +(o.s>=0&&S2[o.s]?'<div class="iv_steps">'+S2.map(function(l,i){return '<div class="iv_stp'+(i<=o.s?' on':'')+(i==o.s?' cur':'')+'"><i></i><small>'+l+'</small></div>'}).join("")+'</div>':'')+(pk&&o.code&&!dn?'<div class="iv_code"><small>رمز الاستلام</small><b>'+o.code+'</b></div>':'')
 +'<div class="iv_meta">'+mt("تاريخ الإصدار",fdt(o.dt))+mt("الحالة",S2[o.s])+mt("طريقة الدفع",PAY.find(function(x){return x[0]==o.y})[1])+mt(pk?"الاستلام":"التوصيل",pk?"من المتجر"+(o.tm?" · "+TM.find(function(x){return x[0]==o.tm})[1]:""):"توصيل"+(o.ad?" · "+o.ad.l+(o.ad.a?" ("+o.ad.a+")":""):""))+'</div>'
