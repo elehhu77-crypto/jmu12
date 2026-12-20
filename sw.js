@@ -3,7 +3,7 @@
    - لا يلمس أبداً طلبات Supabase (rest / auth / functions): تبقى مباشرة على الشبكة.
    - عند تحديث index.html يصل التحديث تلقائياً عند توفر الإنترنت (الشبكة أولاً ثم النسخة المحفوظة).
    لإجبار تحديث الكاش بعد تعديل هذا الملف غيّر رقم VERSION. */
-const VERSION = 'v71';
+const VERSION = 'v73';
 const SHELL = 'jk-shell-' + VERSION;
 const RUNTIME = 'jk-rt-' + VERSION;
 const SHELL_URLS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];

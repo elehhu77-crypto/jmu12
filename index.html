@@ -19023,9 +19023,9 @@ else{var L2=pk?STL:STD;
  acts+=inv}
 return '<div class="dk-o ocd'+(nw?' mo-new':'')+(fin?' ocd-f':'')+'" data-sq="'+sq(o)+'" data-k="'+K(o)+'"'+(o.mi?' data-minv="'+o.id+'"':' data-mo="'+o.id+'"')+'>'
 +'<div class="mo-c1"><span class="mo-av">'+(nm.charAt(0)||"؟")+'</span><div class="mo-who"><b>'+nm+'</b><small>'+(o.mi?'فاتورة #'+(o.no||o.id):'#'+o.id)+' · '+ago(o.dt)+' · '+clk(o.dt)+'</small></div><div class="mo-am"><b>'+f(o.t)+'</b>'+st+'</div></div>'
-+'<div class="mo-c2">'+chips+'</div>'+(acts?'<div class="mo-c3">'+acts+'</div>':'')+'</div>'}).join(""):'<div class="mg-em">لا توجد طلبات على هذا المتجر بعد.</div>';
++(acts?'<div class="mo-c3">'+acts+'</div>':'')+'</div>'}).join(""):'<div class="mg-em">لا توجد طلبات على هذا المتجر بعد.</div>';
 var td=new Date().toDateString(),tod=os.filter(function(o){return o.dt&&!o.rj&&new Date(o.dt).toDateString()==td}),sales=tod.reduce(function(a,o){return a+(+o.t||0)},0),nA=os.filter(function(o){return !o.rj&&!o.mi&&o.s<3&&!window.moNew(o)}).length,nN=os.filter(function(o){return window.moNew(o)}).length;
-var kp=os.length?'<div class="mo-kp"><div class="mo-ks"><span><small>مبيعات اليوم</small><b>'+f(sales)+'</b></span><em>'+tod.length+' طلب اليوم</em></div><div class="mo-k2"><div class="'+(nN?'hot':'')+'"><small>جديد بانتظارك</small><b>'+nN+'</b></div><div><small>قيد التنفيذ</small><b>'+nA+'</b></div></div></div>':'';
+var kp=os.length?'<div class="mo-kp"><div class="mo-k2"><div class="'+(nN?'hot':'')+'"><small>جديد بانتظارك</small><b>'+nN+'</b></div><div><small>قيد التنفيذ</small><b>'+nA+'</b></div></div></div>':'';
 return '<div class="bz">'+top('الطلبات ('+os.length+')')+kp+(os.length?'<div class="mo-sb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="mgsq" type="search" enterkeyhint="search" autocomplete="off" placeholder="ابحث برقم الطلب"></div>':'')+fc+'<div class="ax-grp mo-lst">'+list+'</div><div class="mg-em mo-sn" style="display:none">لا توجد نتائج مطابقة.</div></div>'}
 window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;if(b.dataset.mgo=="o"){e.stopImmediatePropagation();go("mgo")}},true);
 var _r=render;
