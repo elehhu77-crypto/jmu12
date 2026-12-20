@@ -10992,14 +10992,24 @@ function prefetch(){
   });
   if(ME){
     storeTask=storeTask.then(function(){
-      return Promise.all([
-        directPrefetch("/rest/v1/stores?select=id,owner_id,is_active"),
-        directPrefetch("/rest/v1/stores?select=*&is_active=eq.false")
-      ]).then(function(a){
-        var meta={};(a[0]||[]).forEach(function(x){meta[String(x.id)]=x});
+      /* ملكية المتاجر: طلب مستقل مع إعادة محاولة، وآخر قائمة معروفة كاحتياط (لا نعتمد على نجاح طلب المتاجر غير النشطة) */
+      var ownKey="jk_own_v1:"+ME.uid;
+      var retry=function(path,n){var t=0;var run=function(){return directPrefetch(path).catch(function(e){if(++t>=n)throw e;return new Promise(function(r){setTimeout(r,700*t)}).then(run)})};return run()};
+      var metaTask=retry("/rest/v1/stores?select=id,owner_id,is_active",3).then(function(a){
+        var meta={},own=[];(a||[]).forEach(function(x){meta[String(x.id)]=x;if(String(x.owner_id)===String(ME.uid))own.push(x.id)});
         (PRE[ps.stores]||[]).forEach(function(x){var m=meta[String(x.id)];if(m){x.owner_id=m.owner_id;x.is_active=m.is_active}});
+        try{lset(ownKey,JSON.stringify(own))}catch(e){}
+        window.__jkOwnFail=0;
+      }).catch(function(e){
+        console.warn("[jkdb] store ownership",e);
+        var own=[];try{own=JSON.parse(lget(ownKey)||"[]")}catch(x){}
+        if(own.length){(PRE[ps.stores]||[]).forEach(function(x){if(own.some(function(i){return String(i)===String(x.id)}))x.owner_id=ME.uid});window.__jkOwnFail=0}
+        else window.__jkOwnFail=1;
+      });
+      var inactTask=directPrefetch("/rest/v1/stores?select=*&is_active=eq.false").then(function(r){return r||[]},function(e){console.warn("[jkdb] inactive stores",e);return[]});
+      return Promise.all([metaTask,inactTask]).then(function(a){
         PRE[ps.stores]=mergeRows(PRE[ps.stores]||[],a[1]||[]);
-      }).catch(function(e){console.warn("[jkdb] private store supplement",e)})
+      })
     });
     productTask=Promise.all([storeTask,productTask]).then(function(){
       var inactive=(PRE[ps.stores]||[]).filter(function(s){return s.is_active===false}).map(function(s){return +s.id}).filter(function(n){return Number.isFinite(n)});
@@ -17476,6 +17486,8 @@ return '<div class="ms-c'+(nw?' hn':'')+'">'
 +'<button class="ms-h" data-mg="'+i+'"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></span>'+(nw?'':'<em class="ms-st'+(sub&&op?'':' off')+'">'+(!sub?'غير مفعّل':(op?'مفتوح الآن':'مغلق'))+'</em>')+(nw?'<span class="mo-rb mo-nw">'+nw+' طلب جديد</span>':'')+'</button>'
 +'<div class="ms-s"><span><i class="sx a"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><b>'+np2+'</b><small>منتج</small></span><span><i class="sx b"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>'+pp+'</b><small>قيد التجهيز</small></span><span><i class="sx c"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></i><b'+(nw?' style="color:var(--red)"':'')+'>'+nw+'</b><small>طلب جديد</small></span></div>'
 +'<div class="ms-a"><button class="ms-p" data-mg="'+i+'"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>إدارة المتجر</button><button class="ms-q" data-s="'+i+'"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>معاينة</button></div></div>'}).join("");
+}else if(window.__jkOwnFail){
+body='<div class="em"><header class="em-bar"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+ic("back")+'</button><b>لوحة تحكم تاجر</b></header><section class="em-h"><h3>تعذّر تحميل متاجرك</h3><p>تحقق من الاتصال ثم أعد المحاولة.</p><button class="em-cta" onclick="location.reload()">إعادة المحاولة</button></section></div>';
 }else{
 body='<div class="em"><header class="em-bar"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+ic("back")+'</button><b>لوحة تحكم تاجر</b><button class="mg-bk em-mn" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header><section class="em-h"><div class="em-hi"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></div><h3>ابدأ تجارتك على جملتي</h3><p>أنشئ متجرك خلال دقيقة وابدأ البيع للتجار.</p><button class="em-cta" data-nst="1"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إنشاء متجر جديد</button></section><ol class="em-s"><li class="on"><span>1</span>أنشئ متجرك</li><li><span>2</span>أضف منتجاتك</li><li><span>3</span>استقبل أول طلب</li></ol><div class="em-t">لماذا تفتح متجراً؟</div><section class="em-c"><div class="em-f"><i><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><div><b>اعرض منتجاتك بسعر الجملة</b><small>أضف المنتجات وحدد الأسعار والحد الأدنى للطلب</small></div></div><div class="em-f"><i><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5h6M9 12h6M9 16h4"/></svg></i><div><b>استقبل الطلبات وتابعها</b><small>إشعار فوري بكل طلب جديد من التجار</small></div></div><div class="em-f"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></i><div><b>راقب المبيعات والمخزون</b><small>أرقام واضحة عن أداء متجرك في مكان واحد</small></div></div></section></div>';
 }
@@ -20640,6 +20652,52 @@ tm=setInterval(tick,60);tick();
       else if(!u&&cur){cur="";o.logout()}
     }catch(e){console.warn("[push]",e)}
   },2000);
+})();
+</script>
+<style id="jk-off-css">
+#jk-off{position:fixed;inset:0;z-index:2147483000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:24px 24px calc(24px + env(safe-area-inset-bottom,0px));padding-top:calc(24px + env(safe-area-inset-top,0px));background:var(--card,#fff);color:var(--ink,#1F1514);text-align:center;font-family:var(--font,"Cairo",Tahoma,Arial,sans-serif);direction:rtl}
+#jk-off.on{display:flex;animation:jkOffIn .25s ease}
+@keyframes jkOffIn{from{opacity:0}to{opacity:1}}
+#jk-off svg{width:132px;height:132px;margin-bottom:18px}
+#jk-off h2{margin:0 0 8px;font-size:22px;font-weight:800}
+#jk-off p{margin:0 0 28px;font-size:15px;color:var(--mut,#76635E);line-height:1.7}
+#jk-off button{width:100%;max-width:420px;border:0;border-radius:999px;padding:16px 20px;font:inherit;font-size:16px;font-weight:800;color:#fff;background:var(--red,#D63323);cursor:pointer;box-shadow:0 8px 20px -8px var(--red,#D63323)}
+#jk-off button:active{background:var(--red2,#A8281B)}
+#jk-off button[disabled]{opacity:.7}
+#jk-off .sp{display:none;width:18px;height:18px;margin-inline-start:8px;vertical-align:-3px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:jkSp .7s linear infinite}
+#jk-off button[disabled] .sp{display:inline-block}
+@keyframes jkSp{to{transform:rotate(360deg)}}
+</style>
+<div id="jk-off" role="alertdialog" aria-live="assertive" aria-labelledby="jk-off-t">
+<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="jkOffG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5503C"/><stop offset="1" stop-color="#B8301F"/></linearGradient></defs>
+<g fill="none" stroke="url(#jkOffG)" stroke-width="10" stroke-linecap="round"><path d="M14 52a62 62 0 0 1 56-18"/><path d="M30 70a38 38 0 0 1 52-8"/><path d="M47 87a15 15 0 0 1 26-2"/></g>
+<circle cx="60" cy="101" r="8" fill="#B8301F"/>
+<g stroke="#F7DC6F" stroke-width="11" stroke-linecap="round"><path d="M86 14l20 20M106 14L86 34"/></g></svg>
+<h2 id="jk-off-t">حدث خطأ في الاتصال!</h2>
+<p>يرجى التحقق من اتصالك بالإنترنت وإعادة المحاولة</p>
+<button type="button" id="jk-off-r"><span>إعادة المحاولة</span><i class="sp"></i></button>
+</div>
+<script id="jk-off-js">
+(function(){
+var el=document.getElementById("jk-off"),btn=document.getElementById("jk-off-r"),showT=null,pollT=null,busy=0;
+function show(){if(el.classList.contains("on"))return;el.classList.add("on");clearInterval(pollT);pollT=setInterval(function(){probe(true)},4000)}
+function hide(){clearTimeout(showT);showT=null;clearInterval(pollT);if(!el.classList.contains("on"))return;el.classList.remove("on");
+ try{if(window.JKDB&&JKDB.refresh)JKDB.refresh("catalog+me").then(function(){try{window.jkApplyScope&&jkApplyScope("catalog+me")}catch(e){}},function(){})}catch(e){}}
+/* فحص حقيقي للاتصال (navigator.onLine وحده غير موثوق) */
+function probe(silent){
+ if(busy)return Promise.resolve();busy=1;if(!silent){btn.disabled=true}
+ if(navigator.onLine===false){return new Promise(function(r){setTimeout(r,silent?0:600)}).then(function(){busy=0;btn.disabled=false})}
+ var c=window.AbortController?new AbortController():null,t=setTimeout(function(){c&&c.abort()},6000);
+ return fetch("https://www.gstatic.com/generate_204?_="+Date.now(),{method:"GET",mode:"no-cors",cache:"no-store",signal:c?c.signal:undefined})
+  .then(function(){hide()},function(){})
+  .then(function(){clearTimeout(t);busy=0;btn.disabled=false})}
+btn.addEventListener("click",function(){probe(false)});
+function lost(){if(showT||el.classList.contains("on"))return;showT=setTimeout(function(){showT=null;if(navigator.onLine===false)show()},1200)}
+window.addEventListener("offline",lost);
+window.addEventListener("online",function(){probe(true)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&navigator.onLine===false)lost()});
+if(navigator.onLine===false)lost();
+window.jkShowOffline=show;window.jkHideOffline=hide;
 })();
 </script>
 </body>
