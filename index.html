@@ -16605,37 +16605,6 @@ html body .sv-mn button:active{background:var(--tc)!important}
 .qv-c{display:block;margin-top:8px;font-size:11.5px;color:var(--mut)}
 </style>
 <style id="mo-all-css">.mo-all{display:block;width:100%;padding:14px 8px;margin:2px 0 0;background:none!important;border:0!important;box-shadow:none!important;color:var(--red);font-size:14.5px;font-weight:700;text-align:center;cursor:pointer}.mo-all:active{opacity:.6}</style>
-<style id="sv-hero">
-/* ===== صفحة المتجر: غلاف علوي + بطاقة معلومات متداخلة ===== */
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-cov{position:relative!important;height:auto!important;min-height:calc(176px + var(--sat,env(safe-area-inset-top,0px)))!important;background:linear-gradient(135deg,var(--red2),var(--red))!important;background-image:linear-gradient(135deg,var(--red2),var(--red))!important;border:0!important;box-shadow:none!important;overflow:visible!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-cov .sv-bg{position:absolute;inset:0;overflow:hidden;z-index:0}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-cov .sv-bg img{width:100%;height:100%;object-fit:cover;filter:blur(22px) saturate(1.25);transform:scale(1.4);opacity:.5}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-cov .sv-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),rgba(0,0,0,0) 45%,rgba(0,0,0,.14))}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-cov .sv-back{width:40px!important;height:40px!important;border-radius:50%!important;background:var(--card)!important;border:0!important;color:var(--ink)!important;box-shadow:0 2px 10px rgba(0,0,0,.22)!important;z-index:3}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-cov .sv-mn{top:calc(58px + var(--sat,env(safe-area-inset-top,0px)))!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-info{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;gap:12px!important;margin:-56px 14px 0!important;padding:14px 14px 0!important;background:var(--card)!important;border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:0 8px 26px rgba(60,20,15,.12)!important;position:relative;z-index:2;overflow:hidden}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-lg{width:72px!important;height:72px!important;border-radius:18px!important;flex:none}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-t{flex:1 1 0!important;min-width:0!important;width:auto!important;padding-top:0!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-t h1{font-size:19px!important;font-weight:800!important;line-height:1.35!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-t .sv-sub{font-size:13px!important;margin:4px 0 0!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-info .sv-stats{display:flex!important;flex:0 0 calc(100% + 28px);margin:6px -14px 0!important;background:transparent!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-info .sv-stats div{padding:12px 4px!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-info .sv-stats small{font-size:12px!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-info .sv-stats b{font-size:14px!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-body{padding-top:4px!important}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-ship{display:none!important}
-body:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6):has(.sv-wrap)::before,html.sv-on body:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6)::before{background:var(--red)!important}
-</style>
-<style id="sv-tabs-css">
-/* ===== شريط أقسام المتجر الثابت ===== */
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-tabs{position:sticky;top:var(--sat,env(safe-area-inset-top,0px));z-index:30;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;box-sizing:border-box;width:calc(100% + 32px);max-width:none;margin:12px -16px 0;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-tabs::-webkit-scrollbar{display:none}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-tab{flex:none;padding:8px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;transition:background .2s,border-color .2s,color .2s}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-tab[aria-pressed=true]{background:color-mix(in srgb,var(--red) 10%,var(--card));border-color:var(--red);color:var(--red);font-weight:800}
-:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6) .sv-wrap .sv-secs .sv-sec:last-child{min-height:55vh}
-body:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6):has(#svt)::before{content:none}
-html.sv-stuck body:not(#qh1):not(#qh2):not(#qh3):not(#qh4):not(#qh5):not(#qh6):has(#svt)::before{content:"";position:fixed;top:-120px;left:0;right:0;height:calc(120px + var(--sat,env(safe-area-inset-top,0px)));background:var(--card)!important;z-index:40!important}
-</style>
 </head>
 <body data-tab="home">
 
@@ -17169,59 +17138,6 @@ var _shop=shop;
 shop=function(t,i){return _shop(t,i).replace('<button class="visit" data-s="'+i+'">','<div class="fb">'+fb(i)+'<button class="visit" data-s="'+i+'">').replace('تصفح المتجر</button>','تصفح المتجر</button></div>')};
 var _sv=storeV;
 storeV=function(){return _sv().replace('<label class="search sv-s">',fb(sv,"wide")+'<label class="search sv-s">')};
-/* صفحة المتجر: غلاف + بطاقة معلومات متداخلة (الإحصائيات داخل البطاقة، وشعار المتجر مموّه خلف الغلاف) */
-var _svHero=storeV; storeV=function(){var h=_svHero();try{
- var t=T[sv],u=window.jkLogos&&t&&window.jkLogos[t.no];
- var a=h.indexOf('<div class="sv-stats">'),b=h.indexOf('<div class="sv-ship">');
- if(a>-1&&b>a){var st=h.slice(a,b).trim();h=h.slice(0,a)+h.slice(b);
-  var e=h.indexOf('</section>');if(e>-1){var q=h.lastIndexOf('</div>',e);h=h.slice(0,q)+st+h.slice(q)}}
- if(u)h=h.replace('<div class="sv-cov">','<div class="sv-cov"><div class="sv-bg"><img alt="" src="'+u+'"></div>');
-}catch(x){}return h};
-/* صفحة المتجر: كل المنتجات في صفحة واحدة مقسّمة بأقسام + شريط أقسام ثابت (الضغط ينقل للقسم، والتمرير يحدّد القسم الحالي) */
-var svAct=0,svLast=-1;
-var _svSec=storeV; storeV=function(){var h;try{
- if(svLast!==sv){svLast=sv;svAct=0}
- skc="all";
- h=_svSec();
- var cs=window.jkCats?window.jkCats(sv):[],q=(sq||"").trim(),L=P.filter(function(p){return p.t==sv&&p.n.includes(q)});
- if(!cs.length||!L.length)return h;
- var secs=[];cs.forEach(function(c){var it=L.filter(function(p){return p.cat==c});if(it.length)secs.push([c,it])});
- var un=L.filter(function(p){return cs.indexOf(p.cat)<0});if(un.length)secs.push(["أخرى",un]);
- if(!secs.length)return h;
- if(svAct>=secs.length)svAct=0;
- var g='<h2>المنتجات</h2><div class="grid" id="sg">'+sgrid()+'</div>',i0=h.indexOf(g);if(i0<0)return h;
- var tabs='<nav class="sv-tabs" id="svt" aria-label="الأقسام">'+secs.map(function(x,i){return '<button type="button" class="sv-tab" data-svt="'+i+'" aria-pressed="'+(i==svAct)+'">'+x[0]+'</button>'}).join("")+'</nav>';
- var body=secs.map(function(x,i){return '<section class="sv-sec" data-svs="'+i+'"><h2>'+x[0]+'</h2><div class="grid">'+x[1].map(card).join("")+'</div></section>'}).join("");
- h=h.slice(0,i0)+tabs+'<div id="sg" class="sv-secs">'+body+'</div>'+h.slice(i0+g.length);
- h=h.replace(/<div class="chips" style="margin-top:12px">(?:(?!<\/div>)[\s\S])*<\/div>\n?/,"");
-}catch(x){}return h};
-(function(){ if(window.__svSpy)return;window.__svSpy=1;
- var lock=0,lt=0,raf=0;
- function bar(){return document.getElementById("svt")}
- function secs(){return [].slice.call(document.querySelectorAll("#sg .sv-sec"))}
- function topPx(b){return parseFloat(getComputedStyle(b).top)||0}
- function paint(i,ctr){var b=bar();if(!b)return;var ts=b.querySelectorAll(".sv-tab");
-  [].forEach.call(ts,function(t,k){t.setAttribute("aria-pressed",k==i?"true":"false")});svAct=i;
-  if(ctr&&ts[i]){var r=ts[i].getBoundingClientRect(),br=b.getBoundingClientRect();b.scrollBy({left:(r.left+r.width/2)-(br.left+br.width/2),behavior:"smooth"})}}
- function upd(){raf=0;var b=bar();if(!b){document.documentElement.classList.remove("sv-stuck");return}
-  var S=secs();if(!S.length)return;var br=b.getBoundingClientRect();
-  document.documentElement.classList.toggle("sv-stuck",br.top<=topPx(b)+1);
-  if(lock)return;
-  var line=br.bottom+10,a=0;
-  for(var k=0;k<S.length;k++){if(S[k].getBoundingClientRect().top<=line)a=k}
-  if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-3)a=S.length-1;
-  if(a!==svAct)paint(a,1)}
- window.addEventListener("scroll",function(){
-  if(lock){clearTimeout(lt);lt=setTimeout(function(){lock=0;upd()},140)}
-  if(!raf)raf=requestAnimationFrame(upd)},{passive:true});
- document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button[data-svt]");if(!t)return;
-  e.preventDefault();e.stopPropagation();
-  var i=+t.dataset.svt,S=secs(),b=bar();if(!S[i]||!b)return;
-  lock=1;paint(i,1);
-  var y=S[i].getBoundingClientRect().top+window.scrollY-b.offsetHeight-topPx(b)-4;
-  window.scrollTo({top:Math.max(0,y),behavior:"smooth"});
-  clearTimeout(lt);lt=setTimeout(function(){lock=0;upd()},1600)},true);
-})();
 window.folV=function(){var L=[...fol].filter(function(i){return T[i]&&!window.jkHid(i)});
 return '<div style="height:14px"></div>'+(L.length?L.map(function(i){return shop(T[i],i)}).join(""):'<div class="empty big"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">'+ic("star")+'</div></div><h3>لم تتابع أي متجر بعد</h3><p>اضغط على النجمة في أي متجر لتجده هنا</p><button class="cta2" data-n="home">'+ic("store")+'تصفح المتاجر</button></div>')};
 document.addEventListener("click",function(e){var b=e.target.closest("[data-fl]");if(!b)return;var i=+b.dataset.fl,y=scrollY;
