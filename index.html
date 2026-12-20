@@ -10995,20 +10995,30 @@ function prefetch(){
       /* ملكية المتاجر: طلب مستقل مع إعادة محاولة، وآخر قائمة معروفة كاحتياط (لا نعتمد على نجاح طلب المتاجر غير النشطة) */
       var ownKey="jk_own_v1:"+ME.uid;
       var retry=function(path,n){var t=0;var run=function(){return directPrefetch(path).catch(function(e){if(++t>=n)throw e;return new Promise(function(r){setTimeout(r,700*t)}).then(run)})};return run()};
+      var ownIds=null,ownBad=0;
       var metaTask=retry("/rest/v1/stores?select=id,owner_id,is_active",3).then(function(a){
-        var meta={},own=[];(a||[]).forEach(function(x){meta[String(x.id)]=x;if(String(x.owner_id)===String(ME.uid))own.push(x.id)});
+        var meta={},own=[];ownIds=own;(a||[]).forEach(function(x){meta[String(x.id)]=x;if(String(x.owner_id)===String(ME.uid))own.push(x.id)});
         (PRE[ps.stores]||[]).forEach(function(x){var m=meta[String(x.id)];if(m){x.owner_id=m.owner_id;x.is_active=m.is_active}});
         try{lset(ownKey,JSON.stringify(own))}catch(e){}
-        window.__jkOwnFail=0;
       }).catch(function(e){
         console.warn("[jkdb] store ownership",e);
         var own=[];try{own=JSON.parse(lget(ownKey)||"[]")}catch(x){}
-        if(own.length){(PRE[ps.stores]||[]).forEach(function(x){if(own.some(function(i){return String(i)===String(x.id)}))x.owner_id=ME.uid});window.__jkOwnFail=0}
-        else window.__jkOwnFail=1;
+        ownIds=own;
+        if(own.length){(PRE[ps.stores]||[]).forEach(function(x){if(own.some(function(i){return String(i)===String(x.id)}))x.owner_id=ME.uid})}
+        else ownBad=1;
       });
-      var inactTask=directPrefetch("/rest/v1/stores?select=*&is_active=eq.false").then(function(r){return r||[]},function(e){console.warn("[jkdb] inactive stores",e);return[]});
+      var inactTask=retry("/rest/v1/stores?select=*&is_active=eq.false",3).then(function(r){return r||[]},function(e){console.warn("[jkdb] inactive stores",e);return null});
       return Promise.all([metaTask,inactTask]).then(function(a){
         PRE[ps.stores]=mergeRows(PRE[ps.stores]||[],a[1]||[]);
+        /* ضمان: كل متجر يملكه المستخدم يجب أن يكون في القائمة، حتى لو فشل جلب المتاجر غير المفعّلة */
+        var have={};(PRE[ps.stores]||[]).forEach(function(x){have[String(x.id)]=1});
+        var miss=(ownIds||[]).filter(function(i){return !have[String(i)]});
+        if(!miss.length){window.__jkOwnFail=ownBad?1:0;return}
+        return retry("/rest/v1/stores?select=*&id=in.("+miss.join(",")+")",3).then(function(r){
+          (r||[]).forEach(function(x){x.owner_id=ME.uid});
+          PRE[ps.stores]=mergeRows(PRE[ps.stores]||[],r||[]);
+          window.__jkOwnFail=ownBad?1:0;
+        },function(e){console.warn("[jkdb] owned stores",e);window.__jkOwnFail=1});
       })
     });
     productTask=Promise.all([storeTask,productTask]).then(function(){
@@ -11027,10 +11037,10 @@ function prefetch(){
   return Promise.all([storeTask,productTask,planTask,cityTask].concat(rest));
 }
 /* ===== عرض فوري: نسخة مخزّنة من آخر بيانات تُعرض مباشرة، ثم تتحدّث في الخلفية ===== */
-var SWRK="jk_swr_v1";
+var SWRK="jk_swr_v2";
 function swrUid(){return ME&&ME.uid?String(ME.uid):""}
 function swrSave(){swrSaveWith(PRE)}
-function swrSaveWith(pre){try{var o={u:swrUid(),t:Date.now(),pre:pre,st:window.JKSTATS||null};var j=JSON.stringify(o);if(j.length>4500000)return;lset(SWRK,j)}catch(e){}}
+function swrSaveWith(pre){try{if(window.__jkOwnFail)return;var o={u:swrUid(),t:Date.now(),pre:pre,st:window.JKSTATS||null};var j=JSON.stringify(o);if(j.length>4500000)return;lset(SWRK,j)}catch(e){}}
 function swrLoad(){try{var o=jp(lget(SWRK),null);if(!o||!o.pre||o.u!==swrUid()||!o.t||Date.now()-o.t>14*864e5)return false;if(o.pre["/rest/v1/stores?select=*&order=id"]===undefined)return false;PRE=o.pre;if(o.st)window.JKSTATS=o.st;return true}catch(e){return false}}
 window.jkSwrSave=swrSave;
 if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
@@ -14412,7 +14422,7 @@ body:has(#v .pg-w) #nv#nv#nv,body:has(#v .bz.mgq) #nv#nv#nv{display:none!importa
 </style><style id="lg-final">
 /* ===== تحسين تصميم صفحة تسجيل الدخول ===== */
 #lg .w .hero{background:none!important;padding:calc(46px + var(--sat,env(safe-area-inset-top,0px))) 24px 24px;gap:4px}
-#lg .w .hero img{width:88px;height:88px;border:3px solid var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 24%,transparent),0 14px 30px rgba(168,40,27,.28)!important}
+#lg .w .hero img{width:88px;height:88px;border:3px solid var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 24%,transparent)!important}
 #lg .w .hero .wm{display:block!important;margin-top:12px;font-size:23px;font-weight:800;color:var(--ink)}
 #lg .w .hero .tg{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
 #lg .w .mn{padding:6px 27px 0}
@@ -14446,7 +14456,7 @@ body:has(#v .pg-w) #nv#nv#nv,body:has(#v .bz.mgq) #nv#nv#nv{display:none!importa
 #lg #lgr .r-bk{position:absolute;top:calc(14px + var(--sat,env(safe-area-inset-top,0px)));inset-inline-start:20px;width:42px;height:42px;background:var(--bg);border:1px solid var(--line)}
 #lg #lgr .r-hero{display:flex;flex-direction:column;align-items:center;gap:0;margin:0 0 20px}
 #lg #lgr .r-lw{position:relative;width:88px;height:88px}
-#lg #lgr .r-lw img{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--red);border:3px solid var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 24%,transparent),0 14px 30px rgba(168,40,27,.28)}
+#lg #lgr .r-lw img{display:block;width:88px;height:88px;border-radius:50%;object-fit:cover;background:var(--red);border:3px solid var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 24%,transparent)}
 #lg #lgr .r-badge{position:absolute;bottom:-4px;inset-inline-end:-4px;width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;border:3px solid var(--card);display:grid;place-items:center;box-shadow:0 4px 10px rgba(168,40,27,.35)}
 #lg #lgr .r-badge svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 #lg #lgr .r-wm{display:block;margin-top:14px;font-size:23px;font-weight:800;color:var(--ink)}
@@ -17471,6 +17481,9 @@ new MutationObserver(fill).observe(document.body,{childList:true,subtree:true});
 var CH='<span class="ax-ch"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>';
 function r(a,i,c,t){return '<button class="ax-row" '+a+'><span class="ax-ic" style="--c:'+c+'">'+ic(i)+'</span><span class="ax-t">'+t+'</span>'+CH+'</button>'}
 (function(){try{(JSON.parse(localStorage.getItem("jk_newstores"))||[]).forEach(function(t){T.push(t)});var ns=JSON.parse(localStorage.getItem("jk_newstores"))||[],ch=0;ns.forEach(function(t){if(!t.sl){t.sl=window.jkSlug(t.n);ch=1}});if(ch){localStorage.setItem("jk_newstores",JSON.stringify(ns));T.forEach(function(t){var m=ns.filter(function(n){return n.no===t.no&&n.n===t.n})[0];if(m&&!t.sl)t.sl=m.sl})}}catch(e){}})();
+function jkOwnKnown(){try{var me=window.JKDB&&JKDB.me&&JKDB.me();if(!me||!me.uid)return false;var a=JSON.parse(localStorage.getItem("jk_own_v1:"+me.uid)||"[]");return Array.isArray(a)&&a.length>0}catch(e){return false}}
+window.jkRetryOwn=function(b){try{b.disabled=true;b.textContent="جارٍ التحميل…"}catch(e){}var done=function(){try{location.reload()}catch(e){}};
+try{JKDB.refresh("catalog+me").then(function(){if(window.jkApplyScope&&!window.__jkOwnFail){try{jkApplyScope("catalog+me");return}catch(e){}}done()},done)}catch(e){done()}};
 function jkMg(){var m=[];try{m=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}return m.filter(function(i){return T[i]})}
 window.toolsV=function(){
 var s={};try{s=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){}
@@ -17486,8 +17499,8 @@ return '<div class="ms-c'+(nw?' hn':'')+'">'
 +'<button class="ms-h" data-mg="'+i+'"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></span>'+(nw?'':'<em class="ms-st'+(sub&&op?'':' off')+'">'+(!sub?'غير مفعّل':(op?'مفتوح الآن':'مغلق'))+'</em>')+(nw?'<span class="mo-rb mo-nw">'+nw+' طلب جديد</span>':'')+'</button>'
 +'<div class="ms-s"><span><i class="sx a"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><b>'+np2+'</b><small>منتج</small></span><span><i class="sx b"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>'+pp+'</b><small>قيد التجهيز</small></span><span><i class="sx c"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></i><b'+(nw?' style="color:var(--red)"':'')+'>'+nw+'</b><small>طلب جديد</small></span></div>'
 +'<div class="ms-a"><button class="ms-p" data-mg="'+i+'"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>إدارة المتجر</button><button class="ms-q" data-s="'+i+'"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>معاينة</button></div></div>'}).join("");
-}else if(window.__jkOwnFail){
-body='<div class="em"><header class="em-bar"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+ic("back")+'</button><b>لوحة تحكم تاجر</b></header><section class="em-h"><h3>تعذّر تحميل متاجرك</h3><p>تحقق من الاتصال ثم أعد المحاولة.</p><button class="em-cta" onclick="location.reload()">إعادة المحاولة</button></section></div>';
+}else if(window.__jkOwnFail||jkOwnKnown()){
+body='<div class="em"><header class="em-bar"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+ic("back")+'</button><b>لوحة تحكم تاجر</b></header><section class="em-h"><h3>تعذّر تحميل متاجرك</h3><p>تحقق من الاتصال ثم أعد المحاولة.</p><button class="em-cta" onclick="jkRetryOwn(this)">إعادة المحاولة</button></section></div>';
 }else{
 body='<div class="em"><header class="em-bar"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+ic("back")+'</button><b>لوحة تحكم تاجر</b><button class="mg-bk em-mn" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header><section class="em-h"><div class="em-hi"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></div><h3>ابدأ تجارتك على جملتي</h3><p>أنشئ متجرك خلال دقيقة وابدأ البيع للتجار.</p><button class="em-cta" data-nst="1"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>إنشاء متجر جديد</button></section><ol class="em-s"><li class="on"><span>1</span>أنشئ متجرك</li><li><span>2</span>أضف منتجاتك</li><li><span>3</span>استقبل أول طلب</li></ol><div class="em-t">لماذا تفتح متجراً؟</div><section class="em-c"><div class="em-f"><i><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><div><b>اعرض منتجاتك بسعر الجملة</b><small>أضف المنتجات وحدد الأسعار والحد الأدنى للطلب</small></div></div><div class="em-f"><i><svg class="i" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 012-2h2a2 2 0 012 2M9 5h6M9 12h6M9 16h4"/></svg></i><div><b>استقبل الطلبات وتابعها</b><small>إشعار فوري بكل طلب جديد من التجار</small></div></div><div class="em-f"><i><svg class="i" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></i><div><b>راقب المبيعات والمخزون</b><small>أرقام واضحة عن أداء متجرك في مكان واحد</small></div></div></section></div>';
 }
