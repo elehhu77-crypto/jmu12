@@ -16611,8 +16611,9 @@ html body .sv-mn button:active{background:var(--tc)!important}
 <style id="ax-compact">
 .ax-card{padding:12px 14px 2px!important;border-radius:22px!important}
 .ax-card .ax-top{gap:11px!important}
-.ax-card .ax-av,.ax-card .ax-av.ax-av0{width:50px!important;height:50px!important}
-.ax-card .ax-av svg.i,.ax-card .ax-av.ax-av0 svg.i{width:28px!important;height:28px!important}
+.ax-card .ax-av,.ax-card .ax-av.ax-av0{width:56px!important;height:56px!important}
+html body .ax-card .ax-av.ax-av0{box-shadow:0 0 0 3px var(--card),0 0 0 6px #F4A79D!important;margin:6px!important}
+.ax-card .ax-av svg.i,.ax-card .ax-av.ax-av0 svg.i{width:31px!important;height:31px!important}
 .ax-card .ax-name{font-size:15px!important}
 .ax-card .ax-sub{font-size:12px!important;margin-top:1px!important}
 .ax-card .ax-pill{margin-top:4px!important;padding:1px 9px!important;font-size:11px!important}
@@ -16627,6 +16628,18 @@ html body .sv-mn button:active{background:var(--tc)!important}
 html body .nx .nx-av.nx-av{width:49px!important;height:49px!important;border-radius:15px!important;font-size:19px!important}
 html body .nx .nx-i>i{width:43px!important;height:43px!important;border-radius:13px!important}
 html body .nx .nx-i svg{width:20px!important;height:20px!important}
+</style>
+<style id="nv-acct-badge">
+html body nav#nv button .mo-nb{display:block!important;position:absolute!important;top:0!important;right:calc(50% - 20px)!important;left:auto!important;inset-inline-start:auto!important;background:var(--red)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-size:11px!important;font-weight:700!important;font-style:normal!important;line-height:1.5!important;min-width:17px!important;height:auto!important;width:auto!important;padding:0 4px!important;margin:0!important;text-align:center!important;box-shadow:none!important}
+</style>
+<style id="k2-thumb">
+html body #v .k2 .k2i .ph{width:58px!important;height:58px!important;min-width:58px!important;border-radius:15px!important;background:#fff!important;border:1px solid var(--line,#EDE6DF)!important;box-shadow:none!important;overflow:hidden!important;aspect-ratio:1/1!important;box-sizing:border-box!important}
+html body #v .k2 .k2i .ph .pimg{padding:6px!important;box-sizing:border-box!important;object-fit:contain!important;border-radius:0!important}
+html body #v .k2 .k2i .ph svg{width:28px!important;height:28px!important;padding:0!important;background:transparent!important;box-shadow:none!important}
+</style>
+<style id="dw-avatar">
+html body #dw#dw#dw#dw#dw#dw .dw-av.dw-av0{width:56px!important;height:56px!important;border-radius:50%!important;margin:6px!important;background:rgba(244,167,157,.18)!important;color:#E8574A!important;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 6px #F4A79D!important;display:grid!important;place-items:center!important}
+html body #dw#dw#dw#dw#dw#dw .dw-av0 svg.i{width:31px!important;height:31px!important;fill:currentColor!important;stroke:none!important}
 </style>
 </head>
 <body data-tab="home">
@@ -17962,6 +17975,7 @@ var I={
 new:'<path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M12 12v5M9.5 14.5h5"/>',
 wal:'<path d="M3 7a2 2 0 0 1 2-2h12v3M3 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2M16 14h2"/>',
 deb:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
 x:'<path d="M6 6l12 12M18 6L6 18"/>',
 ch:'<path d="M15 6l-6 6 6 6"/>',
 lo:'<path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M16 8l4 4-4 4M20 12H9"/>'};
@@ -17971,7 +17985,7 @@ function open(){if(document.getElementById("dw"))return;var d=document.createEle
 var se={};try{se=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){}
 var nm=String(se.name||"حسابي").replace(/[<>&"]/g,""),ph=String(se.ph||"").replace(/[<>&"]/g,""),ty=localStorage.getItem("jk_atype")=="biz"?"حساب تجاري":"حساب شخصي";
 function it(n,ic,t,sub){return '<button class="dw-i" '+n+'><span>'+svg(ic)+'</span><s>'+t+(sub?'<small>'+sub+'</small>':'')+'</s><i>'+svg("ch")+'</i></button>'}
-d.innerHTML='<div class="dw-o"></div><div class="dw-p" role="dialog" aria-label="القائمة"><div class="dw-hd"><button class="dw-x" aria-label="إغلاق">'+svg("x")+'</button><div class="dw-u"><div class="dw-av">'+nm.trim().charAt(0)+'</div><div><b>'+nm+'</b>'+(ph?'<small dir="ltr" style="text-align:start">'+ph+'</small>':'')+'<em>'+ty+'</em></div></div></div>'
+d.innerHTML='<div class="dw-o"></div><div class="dw-p" role="dialog" aria-label="القائمة"><div class="dw-hd"><button class="dw-x" aria-label="إغلاق">'+svg("x")+'</button><div class="dw-u"><div class="dw-av dw-av0">'+svg("user")+'</div><div><b>'+nm+'</b>'+(ph?'<small dir="ltr" style="text-align:start">'+ph+'</small>':'')+'<em>'+ty+'</em></div></div></div>'
 +'<div class="dw-bd"><div class="dw-lb">المالية</div><div class="dw-g">'
 +it('data-n="wallet"',"wal","المحفظة","رصيد حسابك")
 +it('data-n="debts"',"deb","ديوني","متابعة الديون")
