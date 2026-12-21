@@ -10933,7 +10933,7 @@ var ME=AUTH?{uid:AUTH.uid}:null;
 /* ---------- HTTP ---------- */
 var LZD={},LZS={},LZK={},LZUID=null; /* الجلب حسب الصفحة (انظر LZG) */
 var JK_STORE_BATCH=10; /* عدد المتاجر في كل دفعة */
-var PB={started:0,complete:0,done:{},want:[],busy:0,fast:0,fail:0,init:0,timer:0,rt:0}; /* دفعات المنتجات */
+var PB={started:0,complete:0,done:{},want:[],busy:0,fast:0,fail:0,init:0,timer:0,rt:0,since:"",fullAt:0}; /* دفعات المنتجات */
 var PRE={},CACHEU=URL_+"/functions/v1/public-cache",PREV={},NOSYNC=0; /* PREV: آخر قيم مقروءة، NOSYNC: يمنع الطلبات المتزامنة أثناء التحديث */
 /* جلب البيانات على دفعات: 100 سجل في كل طلب (كان 15، ما يسبب مئات الطلبات المتتالية ويصطدم بحد المعدّل 240/دقيقة) */
 var JK_PAGE_SIZE=100;
@@ -10968,6 +10968,21 @@ function directPrefetch(path){
 /* جلب صفحة منتجات للمستقبل (بحث/تمرير لا نهائي): دالة قاعدة البيانات catalog_products_page */
 window.jkCatalogPage=function(o){o=o||{};
   return api("POST","/rest/v1/rpc/catalog_products_page",{p_store_id:o.storeId==null?null:o.storeId,p_after_id:o.afterId||0,p_limit:Math.min(o.limit||50,100),p_query:o.q||null})};
+/* بحث على الخادم بدفعات (10 صفوف لكل صفحة حدّ الدالة): يجلب منتجات متاجر لم تُحمَّل بعد ويدمجها في اللقطة */
+var JK_SEARCH_PAGES=5,JK_SEARCH_DONE={},JK_SEARCH_SEQ=0;
+window.jkCatalogSearch=function(q){
+  q=String(q||"").trim();
+  if(q.length<2||PB.complete||JK_SEARCH_DONE[q]||isOffline())return Promise.resolve(0);
+  JK_SEARCH_DONE[q]=1;var seq=++JK_SEARCH_SEQ,total=0,after=0,n=0;
+  function next(){
+    return window.jkCatalogPage({q:q,afterId:after,limit:10}).then(function(rows){
+      rows=Array.isArray(rows)?rows:[];
+      if(rows.length){total+=rows.length;after=rows[rows.length-1].id;pbMerge(rows);pbRenderSoon(400)}
+      if(rows.length>=10&&++n<JK_SEARCH_PAGES&&seq===JK_SEARCH_SEQ&&!PB.complete)return next();
+      return total});
+  }
+  return next().catch(function(e){delete JK_SEARCH_DONE[q];console.warn("[jkdb] search",e);return 0});
+};
 function cachePrefetch(type){
   return fetch(CACHEU+"?type="+encodeURIComponent(type),{method:"GET",headers:{apikey:KEY}})
     .then(function(r){if(!r.ok)throw new Error("cache HTTP "+r.status);return r.json()})
@@ -10982,8 +10997,8 @@ function prefetch(scope){
   var ps={stores:"/rest/v1/stores?select=*&order=id",products:"/rest/v1/products?select=*&order=id",plans:"/rest/v1/plans?select=*&order=sort_order",cities:"/rest/v1/cities?select=*&order=sort_order"};
   var storeTask=cachePrefetch("stores").then(function(rows){PRE[ps.stores]=rows},function(){return directPrefetch(ps.stores).then(function(rows){PRE[ps.stores]=rows},function(){})});
   var productTask=Promise.resolve(); /* المنتجات: دفعات من 10 متاجر (انظر pbFetch) */
-  var planTask=cachePrefetch("plans").then(function(rows){PRE[ps.plans]=rows},function(){return directPrefetch(ps.plans).then(function(rows){PRE[ps.plans]=rows},function(){})});
-  var cityTask=cachePrefetch("cities").then(function(rows){PRE[ps.cities]=rows},function(){return directPrefetch(ps.cities).then(function(rows){PRE[ps.cities]=rows},function(){})});
+  var planTask=PRE[ps.plans]!==undefined?Promise.resolve():cachePrefetch("plans").then(function(rows){PRE[ps.plans]=rows},function(){return directPrefetch(ps.plans).then(function(rows){PRE[ps.plans]=rows},function(){})});
+  var cityTask=PRE[ps.cities]!==undefined?Promise.resolve():cachePrefetch("cities").then(function(rows){PRE[ps.cities]=rows},function(){return directPrefetch(ps.cities).then(function(rows){PRE[ps.cities]=rows},function(){})});
 
   // Public catalog comes from cache. Signed-in users receive their private ownership
   // metadata and inactive stores/products through RLS-protected requests only.
@@ -11045,7 +11060,7 @@ function prefetch(scope){
   /* نطاق catalog (تحديث كل دقيقة): المتابَعون وعضوية الفريق فقط، بدون بقية بيانات الحساب */
   if(scope==="catalog")meP=meP.slice(0,2);
   P=P.concat(meP);
-  var rest=P.map(function(path){return directPrefetch(path).then(function(j){if(j!=null)PRE[path]=j},function(e){console.warn("[jkdb] prefetch",path,e)})});
+  var rest=P.map(function(path){if(PRE[path]!==undefined)return Promise.resolve();return directPrefetch(path).then(function(j){if(j!=null)PRE[path]=j},function(e){console.warn("[jkdb] prefetch",path,e)})});
   if(ME)rest.push(api("POST","/rest/v1/rpc/my_store_stats",{}).then(function(a){var o={s:{},p:{}};(a||[]).forEach(function(x){(x.kind=="s"?o.s:o.p)[x.id]=+x.n||0});window.JKSTATS=o}).catch(function(e){}));
   /* الجداول المحمّلة حسب الصفحة: تُحدَّث فقط إن سبق فتح صفحتها، ولا تُجلب أبداً من نطاق catalog */
   if(ME&&scope!=="catalog")Object.keys(LZS).forEach(function(g){if(LZS[g]&&(LZS[g].ok||LZS[g].cached))rest.push(lzFetch(g).catch(function(){}))});
@@ -11054,9 +11069,20 @@ function prefetch(scope){
 /* ===== عرض فوري: نسخة مخزّنة من آخر بيانات تُعرض مباشرة، ثم تتحدّث في الخلفية ===== */
 var SWRK="jk_swr_v2";
 function swrUid(){return ME&&ME.uid?String(ME.uid):""}
+/* تخزين محلي بمدتين: المدن والباقات والاشتراكات 12 ساعة (SWRL)، وبقية بيانات الكتالوج 10 دقائق (SWRK) */
+var SWR_KEEP=["/rest/v1/cities?select=*&order=sort_order","/rest/v1/plans?select=*&order=sort_order","/rest/v1/store_subscriptions?select=store_id,plan_id,started_at&is_current=eq.true"];
+var SWRL="jk_swr_long_v1",SWR_FULL_MS=10*6e4,SWR_LONG_MS=12*36e5,SWR_T=0; /* SWR_T: وقت النسخة الطويلة المحمّلة؛ لا يُمدَّد عمرها عند إعادة الحفظ */
+function swrPick(pre){var o={};SWR_KEEP.forEach(function(k){if(pre&&pre[k]!==undefined)o[k]=pre[k]});return o}
 function swrSave(){swrSaveWith(PRE)}
-function swrSaveWith(pre){try{if(window.__jkOwnFail)return;var o={u:swrUid(),t:Date.now(),pre:pre,st:window.JKSTATS||null};var j=JSON.stringify(o);if(j.length>4500000)return;lset(SWRK,j)}catch(e){}}
-function swrLoad(){try{var o=jp(lget(SWRK),null);if(!o||!o.pre||o.u!==swrUid()||!o.t||Date.now()-o.t>14*864e5)return false;if(o.pre["/rest/v1/stores?select=*&order=id"]===undefined)return false;PRE=o.pre;if(o.st)window.JKSTATS=o.st;return true}catch(e){return false}}
+function swrSaveWith(pre){try{if(window.__jkOwnFail)return;
+  var o={u:swrUid(),t:Date.now(),pre:pre,st:window.JKSTATS||null};var j=JSON.stringify(o);if(j.length<=4500000)lset(SWRK,j);
+  var pk=swrPick(pre);if(Object.keys(pk).length===SWR_KEEP.length)lset(SWRL,JSON.stringify({u:swrUid(),t:SWR_T||Date.now(),pre:pk}))}catch(e){}}
+function swrLoad(){try{
+  var o=jp(lget(SWRK),null);
+  if(o&&o.pre&&o.u===swrUid()&&o.t&&Date.now()-o.t<=SWR_FULL_MS&&o.pre["/rest/v1/stores?select=*&order=id"]!==undefined){PRE=o.pre;if(o.st)window.JKSTATS=o.st;return true}
+  var l=jp(lget(SWRL),null);
+  if(l&&l.pre&&l.u===swrUid()&&l.t&&Date.now()-l.t<=SWR_LONG_MS){var k=swrPick(l.pre);if(Object.keys(k).length===SWR_KEEP.length){SWR_T=l.t;Object.keys(k).forEach(function(x){PRE[x]=k[x]})}}
+  return false}catch(e){return false}}
 window.jkSwrSave=swrSave;
 if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
 else window.__jkPre=prefetch().then(function(r){swrSave();return r});
@@ -11178,11 +11204,18 @@ setTimeout(function(){try{wqRun()}catch(e){}},1500);
    وأي متاجر تظهر في القائمة تُقدَّم في الدور. بعد اكتمال الدفعات يعود التحديث الدوري لطلب الكاش العام الواحد. */
 function pbCity(){var u="guest";try{var a=JSON.parse(lget("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return lget("jk_city_"+u)||"طرابلس"}
 function pbNum(id){return /^\d+$/.test(String(id))}
-function pbChunk(ids){return directPrefetch("/rest/v1/products?select=*&order=id&store_id=in.("+ids.join(",")+")")}
-function pbChunks(ids){
+function pbChunk(ids,since){return directPrefetch("/rest/v1/products?select=*&order=id&store_id=in.("+ids.join(",")+")"+(since?"&updated_at=gt."+encodeURIComponent(since):""))}
+/* ===== تحديث تفاضلي (delta) =====
+   بعد أول جلب كامل في الجلسة نحفظ أحدث updated_at، والتحديثات الدورية تجلب ما تغيّر بعده فقط وتدمجه.
+   الحذف لا يظهر في updated_at، لذلك نعيد جلباً كاملاً كل PB_FULL_MS للمطابقة. */
+var PB_FULL_MS=15*60*1000;
+function pbDeltaOk(){return !!PB.since&&PB.fullAt&&Date.now()-PB.fullAt<PB_FULL_MS}
+function pbBump(rows){var m=PB.since||"";(rows||[]).forEach(function(r){if(r&&r.updated_at&&r.updated_at>m)m=r.updated_at});if(m)PB.since=m}
+function pbBase(ps){return(SNAP&&SNAP.prods)||PREV[ps.products]||[]}
+function pbChunks(ids,since){
   var rows=[],i=0;
   function next(){if(i>=ids.length)return Promise.resolve(rows);var c=ids.slice(i,i+JK_STORE_BATCH);i+=JK_STORE_BATCH;
-    return pbChunk(c).then(function(r){rows=rows.concat(r||[]);c.forEach(function(x){PB.done[x]=1});return next()})}
+    return pbChunk(c,since).then(function(r){rows=rows.concat(r||[]);c.forEach(function(x){PB.done[x]=1});return next()})}
   return next()}
 function pbInit(){
   if(PB.init)return;PB.init=1;
@@ -11191,13 +11224,19 @@ function pbInit(){
 function pbFetch(ps,scope){
   if(scope&&scope.indexOf("catalog")<0)return Promise.resolve();
   if(PB.complete){
-    return cachePrefetch("products").then(function(rows){PRE[ps.products]=mergeRows(PRE[ps.products]||[],rows)},
-      function(){return directPrefetch(ps.products).then(function(rows){PRE[ps.products]=mergeRows(PRE[ps.products]||[],rows)},function(){})})}
+    if(pbDeltaOk()){ /* تحديث تفاضلي: ما تغيّر فقط */
+      return directPrefetch(ps.products+"&updated_at=gt."+encodeURIComponent(PB.since)).then(function(rows){PRE[ps.products]=mergeRows(pbBase(ps),rows);pbBump(rows)},function(){})}
+    return cachePrefetch("products").then(function(rows){PRE[ps.products]=mergeRows(PRE[ps.products]||[],rows);PB.fullAt=Date.now();PB.since="";pbBump(rows)},
+      function(){return directPrefetch(ps.products).then(function(rows){PRE[ps.products]=mergeRows(PRE[ps.products]||[],rows);PB.fullAt=Date.now();PB.since="";pbBump(rows)},function(){})})}
   var first=!PB.started;PB.started=1;pbInit();
   if(first&&!window.__jkSWR&&PREV[ps.products]===undefined){PRE[ps.products]=mergeRows(PRE[ps.products]||[],[]);return Promise.resolve()} /* لا منتجات عند التشغيل */
   var ids=Object.keys(PB.done).filter(pbNum).map(Number);
   if(!ids.length||PRE[ps.products]!==undefined&&first&&!window.__jkSWR)return Promise.resolve();
-  return pbChunks(ids).then(function(r){PRE[ps.products]=mergeRows(PRE[ps.products]||[],r)},function(e){console.warn("[jkdb] stores refresh",e)})}
+  var dl=pbDeltaOk();
+  return pbChunks(ids,dl?PB.since:"").then(function(r){
+    PRE[ps.products]=mergeRows(dl?pbBase(ps):(PRE[ps.products]||[]),r);
+    if(!dl){PB.fullAt=Date.now();PB.since=""}
+    pbBump(r)},function(e){console.warn("[jkdb] stores refresh",e)})}
 function pbPending(){
   var city=pbCity(),list=(SNAP&&SNAP.stores||[]).filter(function(s){return pbNum(s.id)&&!PB.done[s.id]});
   var a=list.filter(function(s){return s.city===city}),b=list.filter(function(s){return s.city!==city});
@@ -16729,11 +16768,12 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${S[n]}</svg>
 const phi=p=>p.img?`<img class="pimg" alt="" decoding="async" src="${p.img}">`:ic(p.k);window.phi=phi;
 const P=[];
 const CITIES=(function(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}return ["طرابلس","بنغازي","مصراتة","البيضاء","الزاوية","زليتن","الخمس","غريان","صبراتة","سرت","أجدابيا","المرج","درنة","طبرق","سبها","أوباري","غات","مرزق","الكفرة","يفرن"]})();
+function jkCities(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}return CITIES}
 const T=[];
 const PAY=[["cash","الدفع عند الاستلام","نقداً عند الاستلام"],["credit","دفع آجل 15 يوم","للتجار الموثّقين فقط"],["bank","تحويل بنكي","تأكيد الطلب بعد التحويل"]];
 const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم التسليم"],STP=["وصل الطلب","قيد التجهيز","جاهز للاستلام","تم الاستلام"];
 window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u};
-window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&CITIES.indexOf(c)>=0)return c}catch(e){}return "طرابلس"};
+window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&jkCities().indexOf(c)>=0)return c}catch(e){}return "طرابلس"};
 window.jkCitySet=function(c){try{localStorage.setItem(window.jkCityKey(),c)}catch(e){}};
 let kf="w",sf="all";const sfH=()=>(kf=="all"||window.jkPers())?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(window.jkSecs()).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const KF=[["w","شركات جملة"],["m","مسوّقين"],["f","مصانع"]],kfH=()=>window.jkPers()?"":`<div class="chips kfw" role="group" aria-label="نوع المتجر">${KF.map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
 let city=window.jkCityGet(),tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=(window.JKDB?JKDB.loadOrders():[]);
@@ -16909,7 +16949,7 @@ const x=t.closest("[data-hd]");if(x){const a=hist();a.splice(+x.dataset.hd,1);hs
 setTimeout(()=>inp.focus(),30)}
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#nv"))shut()});
 document.addEventListener("click",e=>{const sb=e.target.closest&&e.target.closest("#sb");if(!sb||e.target.closest("#loc"))return;e.preventDefault();e.stopImmediatePropagation();open()},true)})();
-$("#loc").innerHTML=ic("pin")+'اختر المدينة: <select id="city" aria-label="اختر المدينة">'+CITIES.map(c=>`<option ${c==city?"selected":""}>${c}</option>`).join("")+'</select>';$("#city").addEventListener("change",e=>{city=e.target.value;window.jkCitySet(city);render()});$("#si").innerHTML=ic("search");
+$("#loc").innerHTML=ic("pin")+'اختر المدينة: <select id="city" aria-label="اختر المدينة">'+jkCities().map(c=>`<option ${c==city?"selected":""}>${c}</option>`).join("")+'</select>';$("#city").addEventListener("change",e=>{city=e.target.value;window.jkCitySet(city);render()});$("#si").innerHTML=ic("search");
 S.heart='<path d="M12 21s-8-5.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.5-8 11-8 11z"/>';
 const fav=new Set(),TM=[["h","خلال ساعة"],["t","اليوم"],["w","غداً"]];let tm="h",snap={};
 const _card=card,_home=home,_cv=cartV,_ov=ordersV;
@@ -19927,6 +19967,8 @@ function obs(){var el=document.getElementById("jkmore");if(window.__jkIO){window
   window.__jkIO=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting){window.__jkIO.disconnect();var b=el.querySelector("[data-more]");if(b)b.click()}},{rootMargin:"300px"});
   window.__jkIO.observe(el)}
 var _r=render;render=function(){_r.apply(this,arguments);try{obs()}catch(e){}};
+/* بحث المنتجات: إن لم تكتمل الدفعات، نكمل البحث من الخادم بصفحات (catalog_products_page) */
+try{var _q=document.getElementById("q"),_qt;if(_q)_q.addEventListener("input",function(){clearTimeout(_qt);_qt=setTimeout(function(){try{window.jkCatalogSearch&&window.jkCatalogSearch(_q.value)}catch(e){}},500)})}catch(e){}
 /* أي صفحة غير القائمة الرئيسية تحتاج كل المنتجات: أسرّع تحميل الدفعات المتبقية، وصفحة المتجر تطلب متجرها أولاً */
 var _g=go;go=function(t){try{
   if(t=="store"&&typeof sv!="undefined")JKDB.need([sv]);
@@ -20286,8 +20328,10 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
 
   /* إحداثيات [الاسم، خط العرض، خط الطول] لمراكز المدن */
   var CC=[["طرابلس",32.8872,13.1913],["بنغازي",32.1167,20.0667],["مصراتة",32.3754,15.0925],["البيضاء",32.7624,21.755],["الزاوية",32.7515,12.7278],["زليتن",32.4668,14.5687],["الخمس",32.648,14.263],["غريان",32.1714,13.0209],["صبراتة",32.7947,12.488],["سرت",31.2089,16.5887],["أجدابيا",30.7546,20.2263],["المرج",32.4935,20.839],["درنة",32.7676,22.6386],["طبرق",32.0836,23.9764],["سبها",27.0377,14.4283],["أوباري",26.5886,12.776],["غات",24.9667,10.1833],["مرزق",25.9167,13.9167],["الكفرة",24.1833,23.3],["يفرن",31.95,12.5333]];
-  var LIST=(function(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}
-    return CC.map(function(x){return x[0]})})();
+  var LIST=[];
+  function syncList(){var c=null;try{c=JKDB.cities()}catch(e){}
+    LIST=(c&&c.length)?c.slice():CC.map(function(x){return x[0]})}
+  syncList();
   var sel=(window.jkCityGet&&window.jkCityGet())||LIST[0];
   if(LIST.indexOf(sel)<0)sel=LIST[0];
 
@@ -20327,6 +20371,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   var list=wrap.querySelector("#jkcpl");
   function paint(){
     list.innerHTML="";
+    syncList();
     LIST.forEach(function(c){
       var b=document.createElement("button");
       b.type="button";b.className="jkcp-c";b.setAttribute("role","radio");
@@ -20337,11 +20382,14 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
     });
   }
   paint();
+  try{(window.__jkPre||Promise.resolve()).then(function(){return JKDB.refresh("catalog")}).then(function(){if(wrap.parentNode)paint()},function(){})}catch(e){}
   /* فتح شاشة اختيار المدينة فوراً (بدون إعادة تحميل) عند الضغط على شارة المدينة */
   window.jkShowCityPick=function(){
     var cur=(window.jkCityGet&&window.jkCityGet())||LIST[0];
     sel=LIST.indexOf(cur)>=0?cur:LIST[0];
-    paint();cb.hidden=!!window.__jkPostSignup;live=true;try{syncSaved()}catch(e){}
+    paint();
+    /* تحديث قائمة المدن من الخادم (قد تكون النسخة المخزّنة قديمة) ثم إعادة الرسم */
+    try{JKDB.refresh("catalog").then(function(){if(wrap.parentNode)paint()},function(){})}catch(e){}cb.hidden=!!window.__jkPostSignup;live=true;try{syncSaved()}catch(e){}
     if(!wrap.parentNode)document.body.appendChild(wrap);
     var l=wrap.querySelector("#jkcpl");if(l)l.scrollTop=0;
   };
