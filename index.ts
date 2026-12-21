@@ -10,6 +10,9 @@ const TEXT: Record<string, [string, string]> = {
   order_created: ["طلب جديد", "لديك طلب جديد"],
   order_status_changed: ["تحديث الطلب", "تغيّرت حالة أحد طلباتك"],
   wallet_changed: ["المحفظة", "هناك تحديث على محفظتك"],
+  approval_request: ["بانتظار موافقتك", "لديك فاتورة أو دين جديد، افتح التطبيق للقبول أو الرفض"],
+  approval_accepted: ["تم القبول", "قبِل الزبون طلبك"],
+  approval_rejected: ["تم الرفض", "رفض الزبون طلبك"],
 };
 
 Deno.serve(async (req) => {

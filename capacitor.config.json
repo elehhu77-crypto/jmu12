@@ -3,7 +3,11 @@
   "appName": "جملتي kr",
   "webDir": "www",
   "ios": {
-    "contentInset": "always"
+    "contentInset": "always",
+    "includePlugins": [
+      "@capacitor-community/screen-brightness",
+      "onesignal-cordova-plugin"
+    ]
   },
   "android": {
     "allowMixedContent": false
