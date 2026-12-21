@@ -16877,13 +16877,13 @@ function home(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
-${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty big" style="min-height:0;padding-top:40px"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">${ic("store")}</div></div><h3>${s?"ما لقينا متجر بهالاسم":"لا توجد متاجر"}</h3><p>${s?"جرّب اسماً آخر في "+city:"لا توجد متاجر في "+city+" حالياً"}</p></div>`}`}
 function catStores(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||window.jkPers()||t.k==kf)&&(kf=="all"||window.jkPers()||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
 const pcH=window.jkPers()?`<div class="chips kfw sfw" role="group" aria-label="القسم">${cs.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]}</button>`).join("")}</div>`:"";
 return `${pcH}${kfH()}${sfH()}
-${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty big" style="min-height:0;padding-top:40px"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">${ic("store")}</div></div><h3>${s?"ما لقينا متجر بهالاسم":"لا توجد متاجر"}</h3><p>${s?"جرّب اسماً آخر في "+city:"لا توجد متاجر في "+city+" حالياً"}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>!(T[p.t]&&T[p.t].sus)&&(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
@@ -16978,13 +16978,13 @@ $("#q").addEventListener("input",render);
 (function(){var q0=$("#q");if(q0)q0.setAttribute("readonly","readonly");
 const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>window.jkOrd(a.t.dor,b.t.dor)||b.t.r-a.t.r);
-if(!L.length&&!window.__jkCatOk)return window.jkSkShops(2);if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
+if(!L.length&&!window.__jkCatOk)return window.jkSkShops(2);if(!L.length)return '<div class="empty big" style="min-height:0;padding-top:40px"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">'+ic("store")+'</div></div><h3>'+(v?"ما لقينا متجر بهالاسم":"لا توجد متاجر")+'</h3><p>'+(v?"جرّب اسماً آخر في "+esc(city):"لا توجد متاجر في "+esc(city)+" حالياً")+'</p></div>';
 return L.map(({t,i})=>'<button type="button" class="spr" data-s="'+i+'"><span class="spl-g">'+jkLG(t)+'</span><span class="spl-n"><b>'+esc(t.n)+'</b><small>'+esc(t.city)+' · '+cn(i)+'</small></span><span class="spl-r">★ '+esc(t.r)+'</span></button>').join("")}
 const HK="jk_search_hist";
 function hist(){try{const a=JSON.parse(localStorage.getItem(HK));return Array.isArray(a)?a:[]}catch(e){return []}}
 function hsave(a){try{localStorage.setItem(HK,JSON.stringify(a.slice(0,8)))}catch(e){}}
 function hadd(v){v=(v||"").trim();if(!v)return;hsave([v].concat(hist().filter(x=>x!==v)))}
-function hview(){const a=hist();if(!a.length)return '<div class="spe"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>لا توجد عمليات بحث سابقة</div>';
+function hview(){const a=hist();if(!a.length)return '<div class="empty big" style="min-height:0;padding-top:40px"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div></div><h3>لا توجد عمليات بحث سابقة</h3><p>ابحث عن متجر وستظهر عمليات بحثك هنا</p></div>';
 return '<div class="sph2"><span>عمليات البحث السابقة</span><button type="button" data-hclr="1">مسح الكل</button></div>'+a.map((x,i)=>'<div class="shr"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><button type="button" class="sht" data-hq="'+i+'">'+esc(x)+'</button><button type="button" class="shx" data-hd="'+i+'" aria-label="حذف">×</button></div>').join("")}
 function shut(){const d=document.getElementById("spg");if(d)d.remove();document.documentElement.style.overflow=""}
 function open(){if(document.getElementById("spg"))return;const d=document.createElement("div");d.id="spg";
@@ -17072,7 +17072,7 @@ return `<button class="nx" data-cs="${si}"><span class="nx-h"><i class="nx-av">$
 ${its.slice(0,open?99:2).map(p=>`<span class="nx-i"><i class="${p.c=="f"?"f":""}${p.img?" has-img":""}">${window.phi?window.phi(p):ic(p.k)}</i><span class="nx-t"><b>${p.n}</b><small>${cart[p.id]}${jkIP(p)?" قطعة":""} × ${f(jkPrice(p))}</small></span><strong>${f(jkLine(p))}</strong></span>`).join("")}
 ${its.length>2?`<span class="nx-m" data-more="${si}">${open?"عرض أقل":"عرض المزيد ("+(its.length-2)+")"}</span>`:""}
 <span class="nx-f"><span><small>المجموع</small><b>${f(sum)}</b></span><span class="nx-go">متابعة الطلب ‹</span></span></button>`}).join("");
-return `<div class="nx-sum"><span><small>إجمالي نواقصي</small><b>${f(tot())}</b></span></div>${grp}`};
+return `<div class="nx-sum"><span><small>إجمالي نواقصي</small><b>${f(tot())}</b></span><i class="nx-box" aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:rgba(214,51,35,.1);color:var(--red)"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8M7.5 5.5l9 5V14"/></svg></i></div>${grp}`};
 let cstore=null;
 const _c3=cartV;cartV=()=>{const h=_c3();if(!cnt())return h;
 if(cstore!=null)return h.replace('<h2 style="margin-top:4px">سلتي</h2>',`<button class="link" data-csb="1" style="margin-bottom:4px">\u203a كل نواقصي</button><h2 style="margin-top:4px">سلة ${T[cstore].n}</h2>`);
