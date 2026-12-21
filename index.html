@@ -17678,7 +17678,7 @@ h+='<div class="ax-guest"><div class="ax-av">'+ic("user")+'</div><b>أهلاً �
 }else{
 var dt=debt?(debt/1000).toLocaleString("en-US")+' <small>د.ل</small>':'0';
 h+='<div class="ax-card"><div class="ax-top"><div class="ax-av ax-av0">'+ic("user")+'</div><div class="ax-id"><div class="ax-name">'+nm+'</div><div class="ax-sub ax-idl">'+(function(){var n=String(s.ph||"").replace(/[٠-٩]/g,function(x){return "٠١٢٣٤٥٦٧٨٩".indexOf(x)}).replace(/[^\d+]/g,"");return '<bdi class="ax-idn" dir="ltr">'+(n||"—")+'</bdi>'})()+'</div><span class="ax-pill">'+(window.atypeL?atypeL():"حساب شخصي")+'</span></div><div class="ax-btns"><button class="ax-edit" data-mq="1" aria-label="رمز QR الخاص بي">'+ic("mq")+'</button></div></div>'
-+((!orders.length&&!nFol()&&!debt)?'':'<div class="ax-stats"><button data-n="orders"><b>'+(window.JKDB&&JKDB.ordersTotalText?JKDB.ordersTotalText():orders.length)+'</b><span>الفواتير</span></button><button data-n="fol"><b>'+nFol()+'</b><span>أتابع</span></button><button data-n="debts" class="'+(debt?"dng":"")+'"><b>'+dt+'</b><span>المستحق</span></button></div>')+'</div>';
++((!orders.length&&!Object.keys(cart).length&&!nFol()&&!debt)?'':'<div class="ax-stats"><button data-n="cart"><b>'+Object.keys(cart).length+'</b><span>نواقصي</span></button><button data-n="fol"><b>'+nFol()+'</b><span>أتابع</span></button><button data-n="debts" class="'+(debt?"dng":"")+'"><b>'+dt+'</b><span>المستحق</span></button></div>')+'</div>';
 }
 if(!g&&window.atype&&atype()!="biz"){h+='<div class="ax-grp"><button class="ax-row" data-at="biz"><span class="ax-ic" style="--c:#D63323">'+ic("store")+'</span><span class="ax-t">الانتقال إلى الحساب التجاري</span>'+CH+'</button></div>';}
 if(!g&&window.atype&&atype()=="biz"){h+='<div class="ax-grp">'+row("tools","store","#D63323","الانتقال إلى حساب التجاري")+'</div>';}
@@ -19056,7 +19056,7 @@ acctV=function(){var h=_a();if(!rd("jk_session",{}).ph)return h;
  if(h.indexOf('class="ax-stats"')<0){
   var dbt=window.jkMyDebt?window.jkMyDebt():0,fl=0;try{fl=JSON.parse(localStorage.getItem("jk_fol")||"[]").length}catch(e){}
   var bx=function(n,v,t,c){return '<button data-n="'+n+'" class="'+(c?'dng':'')+'"><b>'+v+'</b><span>'+t+'</span></button>'};
-  var kk='<div class="ax-stats">'+bx("orders",(window.JKDB&&JKDB.ordersTotalText?JKDB.ordersTotalText():orders.length),"الفواتير")+bx("fol",fl,"أتابع")+bx("debts",(dbt/1000).toLocaleString("en-US")+" <small>د.ل</small>","المستحق",dbt>0)+'</div>';
+  var kk='<div class="ax-stats">'+bx("cart",Object.keys(cart).length,"نواقصي")+bx("fol",fl,"أتابع")+bx("debts",(dbt/1000).toLocaleString("en-US")+" <small>د.ل</small>","المستحق",dbt>0)+'</div>';
   h=h.replace(/<\/div>(<div class="ax-grp">)/,kk+'</div>$1')}
  h=h.replace(/<button data-n="debts" class="[^"]*"><b>[\s\S]*?<\/b><span>المستحق<\/span><\/button>/,'<button data-mypts="1"><b>'+window.jkMyPoints()+'</b><span>نقاطي</span></button>');
  return h};
