@@ -17669,16 +17669,7 @@ function sv(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catc
 function nFol(){try{return JSON.parse(localStorage.getItem("jk_fol")||"[]").length}catch(e){return 0}}
 function esc(s){return String(s==null?"":s).replace(/[<>&"]/g,"")}
 function row(n,ic_,c,t,v,cls){return '<button class="ax-row" data-n="'+n+'"><span class="ax-ic" style="--c:'+c+'">'+ic(ic_)+'</span><span class="ax-t">'+t+'</span>'+(v||"")+CH+'</button>'}
-function swapBtn(){
-if(!(window.jkHasStore&&jkHasStore()))return "";
-var l=atype()=="biz"?"التبديل إلى الحساب الشخصي":"التبديل إلى الحساب التجاري";
-return '<button type="button" class="ax-edit ax-swap" data-swap="1" aria-label="'+l+'" title="'+l+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3l4 4-4 4M21 7H7M7 21l-4-4 4-4M3 17h14"/></svg></button>'}
-if(!document.getElementById("ax-swap-css")){var st=document.createElement("style");st.id="ax-swap-css";st.textContent=".ax-card .ax-btns{display:flex;flex-direction:column;align-items:center;gap:11px;align-self:flex-start;flex:none}.ax-card .ax-btns .ax-edit{margin:0;flex:none}.ax-card .ax-id{min-width:0}.ax-card .ax-btns .ax-swap{color:#D63323}.ax-card .ax-btns .ax-swap svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}";document.head.appendChild(st)}
-document.addEventListener("click",function(e){
-if(!(e.target.closest&&e.target.closest("[data-swap]")))return;
-e.preventDefault();e.stopImmediatePropagation();
-try{localStorage.setItem("jk_atype",atype()=="biz"?"p":"biz")}catch(x){}
-render()},true);
+if(!document.getElementById("ax-qr-css")){var st=document.createElement("style");st.id="ax-qr-css";st.textContent=".ax-card .ax-btns .ax-edit svg.ax-qri{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round;stroke-linejoin:round;color:#E5391F}.ax-card .ax-btns .ax-edit svg.ax-qri path{stroke-width:2.4}";document.head.appendChild(st)}
 acctV=function(){
 var s=sv(),g=!s.ph,nm=esc(s.name||"زائر");
 var debt=window.jkMyDebt?window.jkMyDebt():0;
@@ -17687,7 +17678,7 @@ if(g){
 h+='<div class="ax-guest"><div class="ax-av">'+ic("user")+'</div><b>أهلاً بك في جملتي</b><p>سجّل الدخول لحفظ طلباتك وفواتيرك<br>ومتابعة متاجرك المفضلة</p><button data-lo="1">تسجيل الدخول</button></div>';
 }else{
 var dt=debt?(debt/1000).toLocaleString("en-US")+' <small>د.ل</small>':'0';
-h+='<div class="ax-card"><div class="ax-top"><div class="ax-av ax-av0">'+ic("user")+'</div><div class="ax-id"><div class="ax-name">'+nm+'</div><div class="ax-sub ax-idl">'+(function(){var n=String(s.ph||"").replace(/[٠-٩]/g,function(x){return "٠١٢٣٤٥٦٧٨٩".indexOf(x)}).replace(/[^\d+]/g,"");return '<bdi class="ax-idn" dir="ltr">'+(n||"—")+'</bdi>'})()+'</div><span class="ax-pill">'+(window.atypeL?atypeL():"حساب شخصي")+'</span></div><div class="ax-btns"><button class="ax-edit" data-mq="1" aria-label="رمز QR الخاص بي">'+ic("mq")+'</button>'+swapBtn()+'</div></div>'
+h+='<div class="ax-card"><div class="ax-top"><div class="ax-av ax-av0">'+ic("user")+'</div><div class="ax-id"><div class="ax-name">'+nm+'</div><div class="ax-sub ax-idl">'+(function(){var n=String(s.ph||"").replace(/[٠-٩]/g,function(x){return "٠١٢٣٤٥٦٧٨٩".indexOf(x)}).replace(/[^\d+]/g,"");return '<bdi class="ax-idn" dir="ltr">'+(n||"—")+'</bdi>'})()+'</div><span class="ax-pill">'+(window.atypeL?atypeL():"حساب شخصي")+'</span></div><div class="ax-btns"><button class="ax-edit" data-mq="1" aria-label="رمز QR الخاص بي"><svg class="ax-qri" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="8" height="8" rx="2.5"/><rect x="13.5" y="2.5" width="8" height="8" rx="2.5"/><rect x="2.5" y="13.5" width="8" height="8" rx="2.5"/><path d="M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01M13.5 17v-1.5a2 2 0 0 1 2-2H17M21.5 13.5v2.5M13.5 21.5h.01M21.5 19.5a2 2 0 0 1-2 2H18M17.5 17.5h.01"/></svg></button></div></div>'
 +((!orders.length&&!Object.keys(cart).length&&!nFol()&&!debt)?'':'<div class="ax-stats"><button data-n="cart"><b>'+Object.keys(cart).length+'</b><span>نواقصي</span></button><button data-n="fol"><b>'+nFol()+'</b><span>أتابع</span></button><button data-n="debts" class="'+(debt?"dng":"")+'"><b>'+dt+'</b><span>المستحق</span></button></div>')+'</div>';
 }
 if(!g&&window.atype&&atype()!="biz"){h+='<div class="ax-grp"><button class="ax-row" data-at="biz"><span class="ax-ic" style="--c:#D63323">'+ic("store")+'</span><span class="ax-t">الانتقال إلى الحساب التجاري</span>'+CH+'</button></div>';}
