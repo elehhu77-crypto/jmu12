@@ -18107,7 +18107,7 @@ function sv(k){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I
 window.mgmV=function(){
 var i=window.mgiGet(),t=T[i];if(!t)return '';
 var op=t.op!==false;
-var top='<div class="mg-top"><button class="mg-bk" data-n="mgr" aria-label="رجوع">'+sv('bk')+'</button><b>إدارة المتجر</b><span style="width:38px;flex:none"></span></div>';
+var top='<div class="mg-top"><button class="mg-bk" data-n="tools" aria-label="رجوع">'+sv('bk')+'</button><b>إدارة المتجر</b><span style="width:38px;flex:none"></span></div>';
 var rq=0;try{rq=((JSON.parse(localStorage.getItem("jk_req"))||{})[i]||[]).filter(function(x){return x.st=="p"}).length}catch(e){}
 var ic=function(p){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
 var row=function(att,c,icon,label,sub,badge){return '<button '+att+' class="mx-r"><span class="mx-i '+c+'">'+icon+'</span><span class="mx-t"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>'+(badge?'<em>'+badge+'</em>':'')+'<i class="mx-c">'+ic('<path d="M15 6l-6 6 6 6"/>')+'</i></button>'};
@@ -19246,7 +19246,7 @@ if(k&&!(d.mgo?tileOk(i,k):allowed(i,k))){e.stopImmediatePropagation();if(typeof 
 document.addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target.id=="stp"){e.preventDefault();find(e.target.value)}});
 var _r=render;
 render=function(){ensure();
-if(tab=="mgr"&&mine(window.mgiGet()))tab="mgm";
+if(tab=="mgr")tab="mgm";
 if(tab=="mgu"){var t=tab,w=window.walletV;window.walletV=page;tab="wallet";try{_r()}finally{tab=t;window.walletV=w}var a=document.querySelector('#nv button[data-n="acct"]');if(a)a.setAttribute("aria-current","page");return}
 _r();
 if(tab=="mgm"){var i=window.mgiGet(),g=document.querySelector(".mz-g");if(!g)return;
