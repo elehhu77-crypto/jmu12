@@ -10922,9 +10922,9 @@ var refreshing=null;
 function refreshAsync(){
   if(!AUTH||!AUTH.rt)return Promise.reject({message:"no session"});
   if(!refreshing)refreshing=fetch(GWU,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:gwAuthBody("/auth/v1/token?grant_type=refresh_token",{refresh_token:AUTH.rt})})
-    .then(function(r){return r.json().then(function(j){if(!r.ok){if(window.jkIsBanErr&&jkIsBanErr(j)){var sj=jp(lget("jk_session"),null);saveAuth(null);window.jkAccountDisabled&&jkAccountDisabled((sj&&sj.ph)||"")}throw j}saveAuth(parseTok(j))})}).then(function(){refreshing=null},function(e){refreshing=null;throw e});
+    .then(function(r){return r.json().then(function(j){if(!r.ok){authRejected=r.status==400||r.status==401||r.status==403;if(window.jkIsBanErr&&jkIsBanErr(j)){var sj=jp(lget("jk_session"),null);saveAuth(null);window.jkAccountDisabled&&jkAccountDisabled((sj&&sj.ph)||"")}throw j}saveAuth(parseTok(j))})}).then(function(){refreshing=null},function(e){refreshing=null;throw e});
   return refreshing}
-if(AUTH&&AUTH.exp<Date.now()+60000){if(!refreshSync()&&authRejected)saveAuth(null)}
+if(AUTH&&AUTH.exp<Date.now()+60000)window.__jkAuthP=Promise.resolve().then(refreshAsync).catch(function(){if(authRejected){saveAuth(null);location.reload()}});
 window.addEventListener("online",function(){if(AUTH&&AUTH.exp<Date.now()+60000)refreshAsync().catch(function(){})});
 window.jkRefreshAuth=function(){return refreshAsync()};
 if(!AUTH&&lget("jk_session"))lrem("jk_session");   /* جلسة بلا توكن = غير مسجّل */
@@ -10938,7 +10938,7 @@ var PRE={},CACHEU=URL_+"/functions/v1/public-cache",PREV={},NOSYNC=0; /* PREV: �
 /* جلب البيانات على دفعات: 100 سجل في كل طلب (كان 15، ما يسبب مئات الطلبات المتتالية ويصطدم بحد المعدّل 240/دقيقة) */
 var JK_PAGE_SIZE=100;
 function directPrefetchPage(path){
-  return fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",path)})
+  return (window.__jkAuthP||Promise.resolve()).then(function(){return fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",path)})})
     .then(function(r){if(!r.ok)throw new Error("prefetch HTTP "+r.status);return r.json()});
 }
 function directPrefetch(path){
@@ -11088,12 +11088,18 @@ function swrLoad(){try{
   return false}catch(e){return false}}
 window.jkSwrSave=swrSave;
 if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
-else window.__jkPre=prefetch().then(function(r){if(PRE["/rest/v1/stores?select=*&order=id"]!==undefined)window.__jkCatOk=1;swrSave();return r});
+else{window.__jkBooting=1;
+  var jkBooted=function(){window.__jkBooting=0;
+    if(PRE["/rest/v1/stores?select=*&order=id"]!==undefined){window.__jkCatOk=1;swrSave()}
+    SNAP=null;VIEW={};UC={};NOSYNC=1;try{load()}catch(e){console.error("[jkdb] boot",e)}finally{NOSYNC=0}
+    var show=function(){if(window.jkApplyScope)try{window.jkApplyScope("catalog+me")}catch(e){console.error(e)}else setTimeout(show,200)};show()};
+  window.__jkPre=prefetch().then(jkBooted,jkBooted)}
 function getSync(path){
+  if(window.__jkBooting)return PREV[path]!==undefined?PREV[path]:null;
   if(PRE[path]!==undefined){var v=PRE[path];delete PRE[path];PREV[path]=v;return v}
   if(/^\/rest\/v1\/orders(?:\?|$)/.test(path))return null;
   /* أثناء التحديث: لا طلبات متزامنة تجمّد الواجهة؛ استخدم آخر قيمة معروفة */
-  if(NOSYNC)return PREV[path]!==undefined?PREV[path]:null;
+  if(NOSYNC||(window.__jkSWR&&!window.__jkSynced))return PREV[path]!==undefined?PREV[path]:null;
   try{var x=new XMLHttpRequest();x.open("POST",GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(gwBody("GET",path));
     if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"[]");
     console.warn("[jkdb] GET",path,x.status)}catch(e){console.warn("[jkdb] GET failed",path,e)}
@@ -12038,13 +12044,14 @@ function auth(mode,ph,pw,name){
 var SCOPE={catalog:["stores","prods","cats","ship","zones","subs","fol","staff","plans","cities"],me:["cust","reqs","debts","pays","rems","stf","inv","notes","invs","dists","wal","wtx","prof"]};
 function refreshAll(scope){
   /* يحدّث بيانات الصفحة الحالية فقط: catalog (المتاجر/المنتجات) | orders | me (الحساب/المحفظة/الديون...) */
-  scope=scope||"catalog";var OP="/rest/v1/orders?select=id,store_id,cartons,pieces,total,delivery_fee,delivery_address,payment_method,delivery_mode,status,created_at,pickup_slot,pickup_code,city,customer_name,customer_phone,accepted,rejected,is_manual,request_id,order_items(product_id,qty,unit,unit_price)&order=id.desc&limit=10";
+  scope=scope||"catalog";if(window.__jkBooting&&scope!=="orders")return window.__jkPre;var OP="/rest/v1/orders?select=id,store_id,cartons,pieces,total,delivery_fee,delivery_address,payment_method,delivery_mode,status,created_at,pickup_slot,pickup_code,city,customer_name,customer_phone,accepted,rejected,is_manual,request_id,order_items(product_id,qty,unit,unit_price)&order=id.desc&limit=10";
   if(scope=="orders"){
     if(!ME)return Promise.resolve();
     return directPrefetch(OP).then(function(j){PRE[OP]=j||[]})}
   return Q.then(function(){return prefetch(scope)}).then(function(){
     if(PRE["/rest/v1/stores?select=*&order=id"]===undefined)throw new Error("offline");
     if(scope.indexOf("catalog")>-1)window.__jkCatOk=1;
+    window.__jkSynced=1;
     /* حفظ النسخة المخزّنة لاحقاً وقت الخمول (JSON.stringify ثقيل) من لقطة، لأن load() تستهلك PRE */
     var sp=Object.assign({},PRE);try{(window.requestIdleCallback||function(f){setTimeout(f,800)})(function(){swrSaveWith(sp)})}catch(e){}
     /* أي مسار فشل جلبه: استخدم آخر قيمة بدل طلب متزامن */
@@ -16726,10 +16733,11 @@ html body #v .k2 .k2i .ph svg{width:28px!important;height:28px!important;padding
 html body #dw#dw#dw#dw#dw#dw .dw-av.dw-av0{width:56px!important;height:56px!important;border-radius:50%!important;margin:6px!important;background:rgba(244,167,157,.18)!important;color:#E8574A!important;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 6px #F4A79D!important;display:grid!important;place-items:center!important}
 html body #dw#dw#dw#dw#dw#dw .dw-av0 svg.i{width:31px!important;height:31px!important;fill:currentColor!important;stroke:none!important}
 </style>
+<style id="jk-orders-gap">/* مسافة 15px بين قائمة الفواتير وشريط التنقل (جزء من الشريط، فتختفي معه) */
+body[data-tab="orders"] nav#nv::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:15px;background:var(--bg)}
+</style>
 </head>
 <body data-tab="home">
-<style>#jk-boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#fff}#jk-boot img{width:96px;height:96px;border-radius:22px}#jk-boot i{width:30px;height:30px;border-radius:50%;border:3px solid #f3d1cd;border-top-color:#D63323;animation:jkboot .8s linear infinite}@keyframes jkboot{to{transform:rotate(360deg)}}html.jk-go #jk-boot{display:none}</style>
-<div id="jk-boot" role="status" aria-label="جاري التحميل"><img src="icon-192.png" alt=""><i></i></div>
 
 
 <script type="jk/def">/* إصلاح إزاحة الصفحة بعد إغلاق لوحة المفاتيح (كل الصفحات) */
@@ -20093,7 +20101,7 @@ function run(){var L=[].slice.call(document.querySelectorAll('script[type="jk/de
  if(window.__jkSWR)setTimeout(function(){try{if(!(window.JKDB&&JKDB.refresh))return;var a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);JKDB.refresh("catalog+me").then(function(){if(!typing&&window.jkApplyScope)try{jkApplyScope("catalog+me")}catch(e){console.error(e)}return JKDB.refresh("orders")}).then(function(){if(!typing&&window.jkApplyScope&&typeof tab!="undefined"&&tab==="orders")try{jkApplyScope("orders")}catch(e){console.error(e)}},function(e){console.warn("[jkdb] startup orders refresh",e)})}catch(e){}},400)}
 function go(){if(done)return;done=1;document.documentElement.classList.add("jk-go");try{run()}catch(e){console.error(e)}}
 function after(){document.readyState=="loading"?document.addEventListener("DOMContentLoaded",go,{once:true}):go()}
-var P=window.__jkPre||Promise.resolve();if(document.documentElement.classList.contains("nolg")){after()}else{P.then(after,after);setTimeout(after,9000)}
+var P=window.__jkPre||Promise.resolve();if(document.documentElement.classList.contains("nolg")){after()}else{after()}
 })();</script>
 
 
