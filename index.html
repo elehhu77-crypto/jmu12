@@ -11071,6 +11071,7 @@ var SWRK="jk_swr_v2";
 function swrUid(){return ME&&ME.uid?String(ME.uid):""}
 /* تخزين محلي بمدتين: المدن والباقات والاشتراكات 12 ساعة (SWRL)، وبقية بيانات الكتالوج 10 دقائق (SWRK) */
 var SWR_KEEP=["/rest/v1/cities?select=*&order=sort_order","/rest/v1/plans?select=*&order=sort_order","/rest/v1/store_subscriptions?select=store_id,plan_id,started_at&is_current=eq.true"];
+var SWR_STALE_MS=7*864e5;
 var SWRL="jk_swr_long_v1",SWR_FULL_MS=10*6e4,SWR_LONG_MS=12*36e5,SWR_T=0; /* SWR_T: وقت النسخة الطويلة المحمّلة؛ لا يُمدَّد عمرها عند إعادة الحفظ */
 function swrPick(pre){var o={};SWR_KEEP.forEach(function(k){if(pre&&pre[k]!==undefined)o[k]=pre[k]});return o}
 function swrSave(){swrSaveWith(PRE)}
@@ -11079,13 +11080,15 @@ function swrSaveWith(pre){try{if(window.__jkOwnFail)return;
   var pk=swrPick(pre);if(Object.keys(pk).length===SWR_KEEP.length)lset(SWRL,JSON.stringify({u:swrUid(),t:SWR_T||Date.now(),pre:pk}))}catch(e){}}
 function swrLoad(){try{
   var o=jp(lget(SWRK),null);
-  if(o&&o.pre&&o.u===swrUid()&&o.t&&Date.now()-o.t<=SWR_FULL_MS&&o.pre["/rest/v1/stores?select=*&order=id"]!==undefined){PRE=o.pre;if(o.st)window.JKSTATS=o.st;return true}
+  if(o&&o.pre&&o.u===swrUid()&&o.t&&Date.now()-o.t<=SWR_STALE_MS&&o.pre["/rest/v1/stores?select=*&order=id"]!==undefined){PRE=o.pre;
+    /* نسخة قديمة: لا نقفل الحساب اعتماداً عليها، التحديث بالخلفية يتحقق من السيرفر */
+    if(Date.now()-o.t>SWR_FULL_MS)(PRE["/rest/v1/profiles?select=*"]||[]).forEach(function(p){p.is_disabled=false});if(o.st)window.JKSTATS=o.st;return true}
   var l=jp(lget(SWRL),null);
   if(l&&l.pre&&l.u===swrUid()&&l.t&&Date.now()-l.t<=SWR_LONG_MS){var k=swrPick(l.pre);if(Object.keys(k).length===SWR_KEEP.length){SWR_T=l.t;Object.keys(k).forEach(function(x){PRE[x]=k[x]})}}
   return false}catch(e){return false}}
 window.jkSwrSave=swrSave;
 if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
-else window.__jkPre=prefetch().then(function(r){swrSave();return r});
+else window.__jkPre=prefetch().then(function(r){if(PRE["/rest/v1/stores?select=*&order=id"]!==undefined)window.__jkCatOk=1;swrSave();return r});
 function getSync(path){
   if(PRE[path]!==undefined){var v=PRE[path];delete PRE[path];PREV[path]=v;return v}
   if(/^\/rest\/v1\/orders(?:\?|$)/.test(path))return null;
@@ -12041,6 +12044,7 @@ function refreshAll(scope){
     return directPrefetch(OP).then(function(j){PRE[OP]=j||[]})}
   return Q.then(function(){return prefetch(scope)}).then(function(){
     if(PRE["/rest/v1/stores?select=*&order=id"]===undefined)throw new Error("offline");
+    if(scope.indexOf("catalog")>-1)window.__jkCatOk=1;
     /* حفظ النسخة المخزّنة لاحقاً وقت الخمول (JSON.stringify ثقيل) من لقطة، لأن load() تستهلك PRE */
     var sp=Object.assign({},PRE);try{(window.requestIdleCallback||function(f){setTimeout(f,800)})(function(){swrSaveWith(sp)})}catch(e){}
     /* أي مسار فشل جلبه: استخدم آخر قيمة بدل طلب متزامن */
@@ -14628,7 +14632,7 @@ body:has(#v .pg-w) #nv#nv#nv,body:has(#v .bz.mgq) #nv#nv#nv{display:none!importa
 /* ===== تحسين تصميم صفحة تسجيل الدخول ===== */
 #lg .w .hero{background:none!important;padding:calc(46px + var(--sat,env(safe-area-inset-top,0px))) 24px 24px;gap:4px}
 #lg .w .hero img{width:88px;height:88px;border:3px solid var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 24%,transparent)!important}
-#lg .w .hero .wm{display:block!important;margin-top:12px;font-size:23px;font-weight:700!important;letter-spacing:0!important;font-family:var(--font)!important;color:var(--mut,#76635E)!important}
+#lg .w .hero .wm{display:block!important;margin-top:12px;font-size:23px;font-weight:700!important;letter-spacing:0!important;font-family:var(--font)!important;color:var(--ink)}
 #lg .w .hero .tg{margin:0;font-size:13px;font-weight:700;color:var(--mut)}
 #lg .w .mn{padding:6px 27px 0}
 #lg .seg{margin:0 0 24px;padding:5px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
@@ -16724,6 +16728,8 @@ html body #dw#dw#dw#dw#dw#dw .dw-av0 svg.i{width:31px!important;height:31px!impo
 </style>
 </head>
 <body data-tab="home">
+<style>#jk-boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#fff}#jk-boot img{width:96px;height:96px;border-radius:22px}#jk-boot i{width:30px;height:30px;border-radius:50%;border:3px solid #f3d1cd;border-top-color:#D63323;animation:jkboot .8s linear infinite}@keyframes jkboot{to{transform:rotate(360deg)}}html.jk-go #jk-boot{display:none}</style>
+<div id="jk-boot" role="status" aria-label="جاري التحميل"><img src="icon-192.png" alt=""><i></i></div>
 
 
 <script type="jk/def">/* إصلاح إزاحة الصفحة بعد إغلاق لوحة المفاتيح (كل الصفحات) */
@@ -16863,13 +16869,13 @@ function home(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
-${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!T.length?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function catStores(){const s=$("#q").value.trim();
 const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||window.jkPers()||t.k==kf)&&(kf=="all"||window.jkPers()||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
 const pcH=window.jkPers()?`<div class="chips kfw sfw" role="group" aria-label="القسم">${cs.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]}</button>`).join("")}</div>`:"";
 return `${pcH}${kfH()}${sfH()}
-${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!T.length?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
+${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function prods(){const s=$("#q").value.trim();
 const L=P.filter(p=>!(T[p.t]&&T[p.t].sus)&&(cat=="all"||p.c==cat)&&(tf===null||p.t==tf)&&(p.n.includes(s)||mt(T[p.t],s)));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
@@ -16958,13 +16964,13 @@ return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
 /* لو لم تُحمَّل المتاجر (اتصال ضعيف/فشل): نعيد المحاولة تلقائياً كل 5 ثوانٍ وتبقى بطاقات التحميل ظاهرة حتى تصل البيانات */
-(function(){var busy=0;function tick(){if(T.length||busy||!window.jkReloadCatalog||navigator.onLine===false)return;busy=1;try{window.jkReloadCatalog()}catch(e){}setTimeout(function(){busy=0},4000)}setInterval(tick,5000);window.addEventListener("online",function(){setTimeout(tick,300)})})();
+(function(){var busy=0;function tick(){if(window.__jkCatOk||busy||!window.jkReloadCatalog||navigator.onLine===false)return;busy=1;try{window.jkReloadCatalog()}catch(e){}setTimeout(function(){busy=0},4000)}setInterval(tick,5000);window.addEventListener("online",function(){setTimeout(tick,300)})})();
 
 /* صفحة البحث عن متجر */
 (function(){var q0=$("#q");if(q0)q0.setAttribute("readonly","readonly");
 const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function rows(v){const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,v)).sort((a,b)=>window.jkOrd(a.t.dor,b.t.dor)||b.t.r-a.t.r);
-if(!L.length&&!T.length)return window.jkSkShops(2);if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
+if(!L.length&&!window.__jkCatOk)return window.jkSkShops(2);if(!L.length)return '<div class="spe">'+ic("search")+(v?"ما لقينا متجر بهالاسم في "+esc(city)+".":"لا توجد متاجر في "+esc(city)+" حالياً.")+'</div>';
 return L.map(({t,i})=>'<button type="button" class="spr" data-s="'+i+'"><span class="spl-g">'+jkLG(t)+'</span><span class="spl-n"><b>'+esc(t.n)+'</b><small>'+esc(t.city)+' · '+cn(i)+'</small></span><span class="spl-r">★ '+esc(t.r)+'</span></button>').join("")}
 const HK="jk_search_hist";
 function hist(){try{const a=JSON.parse(localStorage.getItem(HK));return Array.isArray(a)?a:[]}catch(e){return []}}
