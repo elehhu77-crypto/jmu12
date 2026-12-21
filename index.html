@@ -16711,6 +16711,7 @@ html body .nx .nx-i svg{width:20px!important;height:20px!important}
 html body nav#nv button .mo-nb,html body nav#nv button .bd{display:block!important;position:absolute!important;top:0!important;right:calc(50% - 20px)!important;left:auto!important;inset-inline-start:auto!important;background:var(--red)!important;color:#fff!important;border:0!important;border-radius:99px!important;box-sizing:content-box!important;font-family:inherit!important;font-size:11px!important;font-weight:700!important;font-style:normal!important;font-variant-numeric:normal!important;line-height:inherit!important;min-width:17px!important;height:auto!important;width:auto!important;padding:0 4px!important;margin:0!important;text-align:center!important;box-shadow:none!important;z-index:auto!important;place-items:normal!important}
 html body nav#nv button[data-n=cart] .bd,html body nav#nv button[data-n=acct] .mo-nb{box-sizing:border-box!important;top:0!important;right:calc(50% - 20px)!important;left:auto!important;transform:none!important;translate:none!important;margin:0!important;min-width:17px!important;height:22px!important;padding:0 4px!important;font-size:14px!important;line-height:22px!important;border-radius:99px!important}
 html body nav#nv button[data-n=acct] .mo-nb,html body nav#nv button[data-n=acct] .bd{right:auto!important;left:calc(50% - 20px)!important}
+html body .mz-t em{box-sizing:border-box!important;height:20px!important;line-height:1!important;padding:0 6px 3px!important}
 </style>
 <style id="k2-thumb">
 html body #v .k2 .k2i .ph{width:58px!important;height:58px!important;min-width:58px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;aspect-ratio:1/1!important}
@@ -19161,11 +19162,11 @@ var list=os.length?os.slice().sort(function(a,b){return wt(a)-wt(b)||(b.dt||0)-(
 var nw=window.moNew(o),act=!o.rj&&!o.mi&&o.s<3&&!nw,fin=!act&&!nw,cu=o.cu||{},nm=X(cu.name)||"عميل",ph=X(cu.ph).replace(/\s/g,""),pk=o.d=="pickup";
 var st=nw?'<span class="dk-s nw"><i></i>جديد</span>':'<span class="dk-s'+(o.rj?' x':(o.s>=3?' d':''))+'">'+lab(o)+'</span>';
 var chips='<span class="mo-ch">'+IC("box")+jkOQ(o)+'</span>'+(o.mi?'':'<span class="mo-ch">'+IC(pk?"store":"truck")+(pk?"استلام من المتجر":"توصيل")+'</span>')+(o.y?'<span class="mo-ch">'+(o.y=="credit"?"آجل":(o.y=="bank"?"تحويل مصرفي":"نقداً"))+'</span>':'');
-var inv=o.mi?'<div class="mo-vr"><button class="mo-vw" data-minv="'+o.id+'">'+IV+'<span>عرض الفاتورة</span></button></div>':((o.items&&!o.rj)?'<div class="mo-vr"><button class="mo-vw" data-inv="'+o.id+'">'+IV+'<span>عرض الفاتورة</span></button></div>':'');
+var inv=o.mi?'<div class="mo-vr"><button class="mo-vw" data-minv="'+o.id+'">'+IV+'<span>عرض الفاتورة</span></button></div>':((o.items&&!o.rj)?'<div class="mo-vr"><button class="mo-vw" data-inv="'+o.id+'" data-sinv="'+o.id+'">'+IV+'<span>عرض الفاتورة</span></button></div>':'');
 var acts='';
 if(nw)acts='<div class="mo-q"><button class="mo-qa" data-moa="'+o.id+'" data-q="1">قبول الطلب</button><button class="mo-qr" data-mor="'+o.id+'" data-q="1">رفض</button></div>';
 else{var L2=pk?STL:STD;
- if(act&&o.items)acts+='<button class="mo-nx mo-iv" data-inv="'+o.id+'">عرض الفاتورة</button>';
+ if(act&&o.items)acts+='<button class="mo-nx mo-iv" data-inv="'+o.id+'" data-sinv="'+o.id+'">عرض الفاتورة</button>';
  else if(act)acts+='<button class="mo-nx" data-mos="'+o.id+'" data-v="'+(o.s+1)+'" data-q="1">'+(L2[o.s+1]?'تحديث إلى: '+L2[o.s+1]:'تحديث الحالة')+'</button>';
  if(ph&&!o.mi)acts+='<a class="mo-tel" href="tel:'+ph+'" aria-label="اتصال"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>';
  if(!(act&&o.items))acts+=inv}
@@ -19529,7 +19530,7 @@ else{act=o.s>=3?'':'<div class="mo-a" style="grid-template-columns:1fr;margin:0 
 h+='</div><div class="bz-r" style="flex-direction:column;margin-top:10px">'+act+'</div>';
 window.jkMod(h)}
 function done(m,id,keep){render();if(keep)open(id);else{var n=document.getElementById("nsw");if(n)n.remove()}toast(m)}
-window.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("[data-mo],[data-moa],[data-mor],[data-mos]");if(!t||e.target.closest(".mo-vw,.mo-tel,.mo-iv"))return;var d=t.dataset,o;
+window.addEventListener("click",function(e){var sv=e.target.closest&&e.target.closest("[data-sinv]");if(sv&&!window.jkPrN){e.stopImmediatePropagation();e.preventDefault();open(sv.dataset.sinv);return}var t=e.target.closest&&e.target.closest("[data-mo],[data-moa],[data-mor],[data-mos]");if(!t||e.target.closest(".mo-vw,.mo-tel,.mo-iv"))return;var d=t.dataset,o;
 if(d.mo){e.stopImmediatePropagation();e.preventDefault();open(d.mo);return}
 if(d.moa&&(o=ord(d.moa))){e.stopImmediatePropagation();o.rj=0;o.ac=1;o.s=Math.max(o.s,1);done("قبول الطلب #"+o.id+" ✓",o.id,!t.dataset.q);return}
 if(d.mor&&(o=ord(d.mor))){e.stopImmediatePropagation();o.rj=1;o.ac=0;done("رفض الطلب #"+o.id,o.id,false);return}
@@ -21818,7 +21819,7 @@ function addPr(){document.querySelectorAll(".mo-vr").forEach(function(v){if(v.qu
  b.innerHTML='<svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICP+'</svg><span>طباعة الفاتورة</span>';v.appendChild(b)})}
 var _t=0;new MutationObserver(function(){clearTimeout(_t);_t=setTimeout(addPr,60)}).observe(document.body,{childList:true,subtree:true});addPr();
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-prord]");if(!b)return;e.stopPropagation();e.preventDefault();
- var w=b.parentNode.querySelector(".mo-vw:not([data-prord])");if(!w)return;w.click();
+ var w=b.parentNode.querySelector(".mo-vw:not([data-prord])");if(!w)return;window.jkPrN=1;try{w.click()}finally{window.jkPrN=0}
  var inv=document.getElementById("invs");if(!inv){tst("تعذّر تجهيز الفاتورة");return}
  var d=fromInvoice(inv);inv.remove();printData(d)},true);
 
