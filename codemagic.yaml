@@ -26,6 +26,7 @@ workflows:
         script: |
           npx cap add ios
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'نستخدم الكاميرا لقراءة الباركود و QR'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'نستخدم موقعك لتحسين تجربة الخدمة'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
           sips -s format jpeg www/icon-512.png --out /tmp/icon.jpg
           sips -s format png -z 1024 1024 /tmp/icon.jpg --out ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
