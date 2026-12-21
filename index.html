@@ -16708,7 +16708,7 @@ html body .nx .nx-i>i{width:43px!important;height:43px!important;border-radius:1
 html body .nx .nx-i svg{width:20px!important;height:20px!important}
 </style>
 <style id="nv-acct-badge">
-html body nav#nv button .mo-nb{display:block!important;position:absolute!important;top:0!important;right:calc(50% - 20px)!important;left:auto!important;inset-inline-start:auto!important;background:var(--red)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-size:11px!important;font-weight:700!important;font-style:normal!important;line-height:1.5!important;min-width:17px!important;height:auto!important;width:auto!important;padding:0 4px!important;margin:0!important;text-align:center!important;box-shadow:none!important}
+html body nav#nv button .mo-nb,html body nav#nv button .bd{display:block!important;position:absolute!important;top:0!important;right:calc(50% - 20px)!important;left:auto!important;inset-inline-start:auto!important;background:var(--red)!important;color:#fff!important;border:0!important;border-radius:99px!important;box-sizing:content-box!important;font-family:inherit!important;font-size:11px!important;font-weight:700!important;font-style:normal!important;font-variant-numeric:normal!important;line-height:inherit!important;min-width:17px!important;height:auto!important;width:auto!important;padding:0 4px!important;margin:0!important;text-align:center!important;box-shadow:none!important;z-index:auto!important;place-items:normal!important}
 </style>
 <style id="k2-thumb">
 html body #v .k2 .k2i .ph{width:58px!important;height:58px!important;min-width:58px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;aspect-ratio:1/1!important}
@@ -20156,7 +20156,7 @@ function pendReq(){try{var i=window.mgiGet();return ((rd("jk_req",{}))[i]||[]).f
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-utab]");if(!b)return;e.stopPropagation();if(b.getAttribute("aria-pressed")=="true")return;go(b.dataset.utab);window.scrollTo(0,0)},true);
 var _r=render;
 render=function(){
-var cur=tab;_r();
+var cur=tab;_r();if(cur=="mgr")cur="mgm";
 if(cur=="mgm"){var g=document.querySelector(".mz-g");if(!g)return;
  var u=g.querySelector("[data-mgu]"),c=g.querySelector('[data-mgo="c"]');
  if(u&&c){var em=c.querySelector("em");if(em&&!u.querySelector("em"))u.appendChild(em);c.parentNode.replaceChild(u,c)}
@@ -20172,7 +20172,7 @@ if((cur=="mcu"||cur=="mgu")&&!isStaff()){
 <script type="jk/def" id="mz-swap">(function(){
 /* تبديل مكان «الموزعون» مع «إعدادات المتجر» */
 var _r=render;
-render=function(){var cur=tab;_r();if(cur!="mgm")return;
+render=function(){var cur=tab;_r();if(cur=="mgr")cur="mgm";if(cur!="mgm")return;
  var g=document.querySelector("#v .mz-g");if(!g)return;
  var a=g.querySelector(":scope>[data-mgd]"),b=g.querySelector(":scope>[data-ms]");if(!a||!b)return;
  var m=document.createTextNode("");a.replaceWith(m);b.replaceWith(a);m.replaceWith(b);
@@ -20182,7 +20182,7 @@ render=function(){var cur=tab;_r();if(cur!="mgm")return;
 <script type="jk/def" id="mz-mkt-hide">(function(){
 /* مسوّق جملة: يختفي «الموزعون»، و«المستخدمون» تعرض قائمة العملاء فقط بلا تبويب الموظفين */
 var _r=render;
-render=function(){var cur=tab;_r();
+render=function(){var cur=tab;_r();if(cur=="mgr")cur="mgm";
  var t=null;try{t=T[window.mgiGet()]}catch(e){}if(!t||t.k!="m")return;
  if(cur=="mgm"){var g=document.querySelector("#v .mz-g");if(!g)return;
   [].forEach.call(g.querySelectorAll("[data-mgd]"),function(x){x.remove()});return}
