@@ -13405,7 +13405,7 @@ h2.hs{margin:6px 0 8px}
 .ax-av,.qx-av,.ax-guest .ax-av{background:linear-gradient(145deg,var(--red),var(--red2));color:#fff;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--tc)}
 .ax-card .ax-av.ax-av0{background:rgba(118,99,94,.12);color:rgba(118,99,94,.55);box-shadow:0 0 0 1px rgba(118,99,94,.15)}
 .ax-card .ax-av.ax-av0 svg.i{width:36px;height:36px;fill:currentColor;stroke:none}
-.ax-card .ax-av.ax-av0{box-shadow:0 0 0 2px var(--card),0 0 0 4px #F4A79D!important;color:#E8574A!important;background:rgba(244,167,157,.18)!important}
+.ax-card .ax-av.ax-av0{box-shadow:0 0 0 1px rgba(118,99,94,.18)!important;color:rgba(118,99,94,.6)!important;background:rgba(118,99,94,.12)!important}
 .ax-sub,.ax-stats span,.ax-stats b small,.qx-id small,.qx-hint{color:var(--mut);opacity:1}
 .ax-pill{background:var(--tc);color:var(--red)}
 .ax-edit{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
@@ -16612,7 +16612,7 @@ html body .sv-mn button:active{background:var(--tc)!important}
 .ax-card{padding:12px 14px 2px!important;border-radius:22px!important}
 .ax-card .ax-top{gap:11px!important}
 .ax-card .ax-av,.ax-card .ax-av.ax-av0{width:56px!important;height:56px!important}
-html body .ax-card .ax-av.ax-av0{box-shadow:0 0 0 3px var(--card),0 0 0 6px #F4A79D!important;margin:6px!important}
+html body .ax-card .ax-av.ax-av0{box-shadow:0 0 0 1px rgba(118,99,94,.18)!important;color:rgba(118,99,94,.6)!important;background:rgba(118,99,94,.12)!important;margin:6px!important}
 .ax-card .ax-av svg.i,.ax-card .ax-av.ax-av0 svg.i{width:31px!important;height:31px!important}
 .ax-card .ax-name{font-size:15px!important}
 .ax-card .ax-sub{font-size:12px!important;margin-top:1px!important}
@@ -16638,7 +16638,7 @@ html body #v .k2 .k2i .ph .pimg{padding:0!important;object-fit:contain!important
 html body #v .k2 .k2i .ph svg{width:28px!important;height:28px!important;padding:0!important;background:transparent!important;box-shadow:none!important}
 </style>
 <style id="dw-avatar">
-html body #dw#dw#dw#dw#dw#dw .dw-av.dw-av0{width:56px!important;height:56px!important;border-radius:50%!important;margin:6px!important;background:transparent!important;color:#E8574A!important;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--line,#EDE6DF)!important;display:grid!important;place-items:center!important}
+html body #dw#dw#dw#dw#dw#dw .dw-av.dw-av0{width:56px!important;height:56px!important;border-radius:50%!important;margin:6px!important;background:rgba(244,167,157,.18)!important;color:#E8574A!important;border:0!important;box-shadow:0 0 0 3px var(--card),0 0 0 6px #F4A79D!important;display:grid!important;place-items:center!important}
 html body #dw#dw#dw#dw#dw#dw .dw-av0 svg.i{width:31px!important;height:31px!important;fill:currentColor!important;stroke:none!important}
 </style>
 </head>
@@ -17111,7 +17111,7 @@ var mt=function(l,v){return '<div class="iv_m"><small>'+l+'</small><b>'+v+'</b><
 d.innerHTML='<div class="iv_root" role="dialog" aria-label="الفاتورة"><div class="iv_bar"><b>تفاصيل الطلب</b><button class="iv_x" aria-label="رجوع" data-invx="1"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>'
 +'<div class="iv_paper"><div class="iv_strip"></div>'
 +'<div class="iv_head"><img src="'+((st&&window.jkLogos&&window.jkLogos[st.no])||(lg?lg.src:''))+'" alt=""><div class="iv_brand"><b>'+(st?st.n:"جملتي kr")+'</b><small>'+(st?(st.city||""):"سوق الجملة بين يديك")+'</small></div><div class="iv_no"><small>فاتورة رقم</small><b>#'+(o.no||o.id)+'</b></div></div>'
-+'<div class="iv_ttl'+(dn?' dn':'')+'"><h1>'+((pk?o.s>=2:o.s>=3)?'':(S2[o.s]||'طلبك'))+'</h1><p>الطلب '+(o.no||o.id)+'</p><div class="iv_sub">'+'<span>'+fdt(o.dt)+'</span></div></div><div class="iv_fh" data-no="الطلب '+(o.no||o.id)+'">الفاتورة</div>'
++'<div class="iv_ttl'+(dn?' dn':'')+'"><h1></h1><p>الطلب '+(o.no||o.id)+'</p><div class="iv_sub">'+'<span>'+fdt(o.dt)+'</span></div></div><div class="iv_fh" data-no="الطلب '+(o.no||o.id)+'">الفاتورة</div>'
 +(o.s>=0&&S2[o.s]?'<div class="iv_stt"><small>حالة الطلب</small><b>'+S2[o.s]+'</b></div>':'')
 +'<div class="iv_meta">'+mt("تاريخ الإصدار",fdt(o.dt))+mt("الحالة",S2[o.s])+mt("طريقة الدفع",PAY.find(function(x){return x[0]==o.y})[1])+mt(pk?"الاستلام":"التوصيل",pk?"من المتجر"+(o.tm?" · "+TM.find(function(x){return x[0]==o.tm})[1]:""):"توصيل"+(o.ad?" · "+o.ad.l+(o.ad.a?" ("+o.ad.a+")":""):""))+'</div>'
 +'<div class="iv_parties"><div><small>البائع</small><b>'+(st?st.n:"—")+'</b>'+(st?'<span>'+st.city+'</span>':'')+'</div><div><small>العميل</small><b>'+(ss.name||"عميل")+'</b>'+(ss.ph?'<span dir="ltr">'+ss.ph+'</span>':'')+'</div></div>'
