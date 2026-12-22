@@ -71,7 +71,7 @@ workflows:
 
   android-release:
     name: Jumlati kr Android
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
       android_signing:
@@ -95,12 +95,12 @@ workflows:
           npx cap sync android
           # --- الأذونات (الإشعارات + الكاميرا + الإنترنت) ---
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>#' "$M"
+          perl -pi -e 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>#' "$M"
           # --- التوقيع ورقم الإصدار ---
           G=android/app/build.gradle
-          sed -i "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
-          sed -i 's/versionName "1.0"/versionName "1.0.5"/' "$G"
-          perl -0pi -e 's/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/; s/(release \{)/$1\n            signingConfig signingConfigs.release/' "$G"
+          perl -pi -e "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
+          perl -pi -e 's/versionName "1.0"/versionName "1.0.5"/' "$G"
+          perl -0pi -e 's/(buildTypes \{\s*release \{)/$1\n            signingConfig signingConfigs.release/; s/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/' "$G"
       - name: Build AAB
         script: |
           cd android
