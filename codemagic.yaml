@@ -100,7 +100,7 @@ workflows:
           G=android/app/build.gradle
           sed -i "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
           sed -i 's/versionName "1.0"/versionName "1.0.5"/' "$G"
-          perl -0pi -e 's/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/; s/(release \{)/$1\n            signingConfig signingConfigs.release/' "$G"
+          perl -0pi -e 's/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/; s/(buildTypes \{\s*release \{)/$1\n            signingConfig signingConfigs.release/' "$G"
       - name: Build AAB
         script: |
           cd android
