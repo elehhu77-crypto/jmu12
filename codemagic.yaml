@@ -11,7 +11,7 @@ workflows:
       vars:
         APP_STORE_APPLE_ID: 6756788058
         BUNDLE_ID: com.myompany.jumlatikr
-      node: 20
+      node: 22
       xcode: latest
     scripts:
       - name: Prepare www
@@ -24,7 +24,7 @@ workflows:
         script: npm install
       - name: Add iOS
         script: |
-          npx cap add ios
+          npx cap add ios --packagemanager CocoaPods
           /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'نستخدم الكاميرا لقراءة الباركود و QR'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'نستخدم موقعك لتحسين تجربة الخدمة'" ios/App/App/Info.plist
           /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
@@ -78,8 +78,8 @@ workflows:
         - jumlati_keystore
       vars:
         PACKAGE_NAME: com.myompany.jumlatikr
-      node: 20
-      java: 17
+      node: 22
+      java: 21
     scripts:
       - name: Prepare www
         script: |
@@ -99,8 +99,12 @@ workflows:
           # --- التوقيع ورقم الإصدار ---
           G=android/app/build.gradle
           perl -pi -e "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
-          perl -pi -e 's/versionName "1.0"/versionName "1.0.5"/' "$G"
+          perl -pi -e 's/versionName "1.0"/versionName "1.0.6"/' "$G"
           perl -0pi -e 's/(buildTypes \{\s*release \{)/$1\n            signingConfig signingConfigs.release/; s/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/' "$G"
+      - name: Check target SDK
+        script: |
+          grep -q "targetSdkVersion = 36" android/variables.gradle
+          grep -q 'versionName "1.0.6"' android/app/build.gradle
       - name: Build AAB
         script: |
           cd android
