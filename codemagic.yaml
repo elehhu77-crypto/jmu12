@@ -56,7 +56,7 @@ workflows:
         script: |
           BN=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
           xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App \
-            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1)) MARKETING_VERSION=1.0.5" || {
+            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1)) MARKETING_VERSION=1.0.6" || {
               echo "===== ERRORS ====="
               grep -h -i -A3 "error:" /tmp/xcodebuild_logs/*.log | head -60
               exit 65
@@ -101,6 +101,17 @@ workflows:
           perl -pi -e "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
           perl -pi -e 's/versionName "1.0"/versionName "1.0.6"/' "$G"
           perl -0pi -e 's/(buildTypes \{\s*release \{)/$1\n            signingConfig signingConfigs.release/; s/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/' "$G"
+      - name: Android icon
+        script: |
+          R=android/app/src/main/res
+          for d in mdpi:48:108:72 hdpi:72:162:108 xhdpi:96:216:144 xxhdpi:144:324:216 xxxhdpi:192:432:288; do
+            IFS=: read -r name legacy canvas inner <<< "$d"
+            out="$R/mipmap-$name"
+            sips -s format png -z $legacy $legacy www/icon-512.png --out "$out/ic_launcher.png"
+            cp "$out/ic_launcher.png" "$out/ic_launcher_round.png"
+            sips -s format png -z $inner $inner www/icon-512.png --out /tmp/fg.png
+            sips -p $canvas $canvas --padColor FFFFFF /tmp/fg.png --out "$out/ic_launcher_foreground.png"
+          done
       - name: Check target SDK
         script: |
           grep -q "targetSdkVersion = 36" android/variables.gradle
