@@ -18599,15 +18599,20 @@ var qa=(cm!="off"||d>0);
 var h='<div class="cd"><div class="cd-hd"><span class="cd-av">'+(r.name||"؟").charAt(0)+'</span><div class="cd-id"><b>'+r.name+'</b><small>معرف الحساب: <bdi dir="ltr">'+(r.no||'—')+'</bdi>'+cp+'</small><span class="cd-bd'+(r.ver?' on':'')+'">'+cdi("sh")+(r.ver?"عميل موثّق":"غير موثّق")+'</span></div></div>'+((cm!="off"||d>0)?'<div class="cd-qa fin'+(cm=="off"?' one':'')+'"><div class="cd-q"><span>'+cdi("wl")+'</span><small>الدين الحالي</small><b>'+f(d)+'</b></div>'+(cm=="off"?'':'<div class="cd-q"><span>'+cdi("gg")+'</span><small>سقف الدين</small><b>'+(r.lim>0?f(r.lim):"غير محدد")+'</b></div>')+'</div>'+(cm=="off"?'':'<div class="cd-bar"><i class="'+(pc>=90?'hi':'')+'" style="width:'+pc+'%"></i></div>'):'')+'<div class="cd-qa'+(qa?'':' one')+'"><button type="button" class="cd-q" data-cuinv="'+r.id+'"><span>'+cdi("inv")+'</span>إنشاء فاتورة</button>'+(qa?'<button type="button" class="cd-q" data-cudebt="'+r.id+'"><span>'+cdi("pl")+'</span>إضافة دين جديد</button>':'')+'</div>';
 function tile(k,ic,t,x,cls){return '<button type="button" class="cd-q'+(cls?' '+cls:'')+'" '+k+'><span>'+cdi(ic)+'</span>'+t+(x||'')+'</button>'}
 h+='<div class="cd-qa row3">'
-+tile('data-cuv="'+r.id+'"',"sh",r.ver?"إلغاء توثيق العميل":"توثيق العميل")
++tile('data-cuv="'+r.id+'"',"sh",r.ver?"عميل موثّق":"توثيق العميل",r.ver?'<em>مفعّل</em>':'',r.ver?"ok":"")
 +(cm=="some"?tile('data-cucr="'+r.id+'"',"cr",r.cr?"مسموح له بالدين":"السماح بالدين",r.cr?'<em>مفعّل</em>':'',r.cr?"ok":""):'')
++(d>0?tile('data-dfile="'+(String(r.ph||"").replace(/\D/g,"").slice(-9)||"n:"+r.name)+'"',"ls","قائمة الديون الحالية",'<em style="color:var(--red)">'+f(d)+'</em>')+tile('data-dpay="'+(String(r.ph||"").replace(/\D/g,"").slice(-9)||"n:"+r.name)+'"',"pay","تسديد مبلغ"):'')
 +(cm=="off"?'':tile('data-cul="'+r.id+'"',"gg","تعديل سقف الدين"))
 +'</div>';
 h+='<div class="cd-t">بيانات الحساب</div><div class="cd-l">'+inf("id","معرف الحساب",no+cp)+inf("ph","رقم الهاتف",ph)+'</div>';
-if(d>0){var dk=String(r.ph||"").replace(/\D/g,"").slice(-9)||"n:"+r.name;h+='<div class="cd-l" style="margin-top:12px">'+row('data-dfile="'+dk+'"',"ls","قائمة الديون الحالية",'<span class="cd-v" style="color:var(--red)">'+f(d)+'</span>')+row('data-dpay="'+dk+'"',"pay","تسديد مبلغ")+'</div>'}else if(cm!="off"){h+='<div class="cd-l" style="margin-top:12px">'+inf("ls","قائمة الديون الحالية","لا توجد ديون")+'</div>'}
+if(!(d>0)&&cm!="off"){h+='<div class="cd-l" style="margin-top:12px">'+inf("ls","قائمة الديون الحالية","لا توجد ديون")+'</div>'}
 h+='<div class="cd-t">الإجراءات</div><div class="cd-l">'
 +row('data-cud="'+r.id+'"',"tr","حذف العميل",'',0,"dg")+'</div></div>';
 return h}
+function limCss(){if(document.getElementById("limpop-css"))return;var s=document.createElement("style");s.id="limpop-css";s.textContent='#limpop{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px 24px calc(24px + var(--kbpad,0px));background:rgba(31,21,20,.5)}#limpop .lp{width:100%;max-width:340px;box-sizing:border-box;padding:24px 20px 20px;border-radius:28px;background:var(--card);color:var(--ink);text-align:center;box-shadow:0 24px 60px rgba(31,21,20,.28)}#limpop .lp-ic{width:56px;height:56px;margin:0 auto 12px;border-radius:18px;display:flex;align-items:center;justify-content:center;background:var(--tc);color:var(--red)}#limpop .lp-ic svg{width:28px;height:28px}#limpop h3{margin:0;font-size:19px;font-weight:800}#limpop p{margin:4px 0 16px;font-size:14px;color:var(--mut)}#limpop input{width:100%!important;height:64px!important;box-sizing:border-box;margin:0!important;border-radius:18px!important;border:1.5px solid var(--line)!important;background:var(--card)!important;color:var(--ink);text-align:center!important;font-size:28px!important;font-weight:800}#limpop input:focus{outline:0;border-color:var(--red)!important}#limpop small{display:block;margin:8px 0 18px;font-size:12.5px;color:var(--mut)}#limpop .lp-r{display:flex;gap:10px}#limpop button{height:52px;margin:0;border:0;border-radius:16px;font:inherit;font-size:16px;font-weight:800;cursor:pointer}#limpop #culs,#limpop #cudy{flex:2;background:var(--red);color:#fff}#limpop #culx{flex:1;background:var(--tc);color:var(--red)}#limpop .lp p.lp-w{margin:-6px 0 16px;color:var(--red);font-weight:800}';document.head.appendChild(s)}
+function delPop(r,dv){limClose();limCss();var o=document.createElement("div");o.id="limpop";o.innerHTML='<div class="lp" role="alertdialog" aria-modal="true" aria-label="حذف العميل"><div class="lp-ic">'+cdi("tr")+'</div><h3>'+(dv>0?"لا يمكن حذف العميل":"حذف العميل؟")+'</h3>'+(dv>0?'<p>'+r.name+' عليه دين. سدّد الدين أولاً ثم احذفه.</p><p class="lp-w">الدين الحالي '+f(dv)+'</p><div class="lp-r"><button type="button" id="culx">حسناً</button></div>':'<p>سيُحذف '+r.name+' من قائمة عملاء المتجر.</p><div class="lp-r"><button type="button" id="cudy" data-ci="'+r.id+'">حذف</button><button type="button" id="culx">إلغاء</button></div>')+'</div>';o.onclick=function(e){if(e.target==o)limClose()};document.body.appendChild(o)}
+function limClose(){var o=document.getElementById("limpop");if(o)o.remove()}
+function limPop(r){limClose();limCss();var o=document.createElement("div");o.id="limpop";o.innerHTML='<div class="lp" role="dialog" aria-modal="true" aria-label="سقف الدين"><div class="lp-ic">'+cdi("gg")+'</div><h3>سقف الدين</h3><p>'+r.name+'</p><input id="cuq" type="number" inputmode="decimal" min="0" aria-label="أقصى دين مسموح بالدينار" value="'+(r.lim/1000)+'"><small>أقصى دين مسموح (د.ل) · 0 يعني بدون سقف</small><div class="lp-r"><button type="button" id="culs" data-ci="'+r.id+'">حفظ</button><button type="button" id="culx">إلغاء</button></div></div>';o.onclick=function(e){if(e.target==o)limClose()};document.body.appendChild(o)}
 function cuOpen(i,id){var r=list(i).find(function(x){return x.id==id});if(!r)return;if(!r.no&&r.ph){try{var _u=window.JKDB&&JKDB.user&&JKDB.user(r.ph);if(_u&&_u.no){r.no=_u.no;var _a=list(i);var _q=_a.find(function(x){return x.id==id});if(_q){_q.no=_u.no;put(i,_a)}}}catch(_e){}}mod('<div class="fp-h"><button type="button" id="cux" aria-label="رجوع">→</button></div>'+cuDet(i,r));window.__cuOpen=id}
 function cuRefresh(){var w=document.querySelector("#cuw>.bz-m");if(!w||!window.__cuOpen)return;var i=window.mgiGet(),r=list(i).find(function(x){return x.id==window.__cuOpen});if(!r)return;w.innerHTML='<div class="fp-h"><button type="button" id="cux" aria-label="رجوع">→</button></div>'+cuDet(i,r)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#dbs,#dads,#mns");if(b)setTimeout(cuRefresh,80)});
@@ -18636,12 +18641,13 @@ if(r.ver)window.jkLogVer(i,r);
 a.push(r);put(i,a);xm();render();return}
 if(d.cucr){a=list(i);r=a.find(function(x){return x.id==d.cucr});if(r){r.cr=!r.cr;put(i,a);toast(r.cr?"أصبح بإمكان "+r.name+" الشراء بالدين":"أُلغي الدين لـ "+r.name)}render();if(document.getElementById("cuw"))cuOpen(i,d.cucr);return}
 if(d.cul){a=list(i);r=a.find(function(x){return x.id==d.cul});if(!r)return;
-mod('<h3>سقف الدين</h3><p>'+r.name+'</p><label for="cuq">أقصى دين مسموح (د.ل)</label><input id="cuq" type="number" inputmode="decimal" value="'+(r.lim/1000)+'"><div class="bz-r"><button class="bz-p" id="culs" data-ci="'+r.id+'">حفظ</button><button class="bz-sw" id="cux">إلغاء</button></div>');return}
+limPop(r);return}
+if(b.id=="culx"){limClose();return}
 if(b.id=="culs"){var v=parseFloat(document.getElementById("cuq").value);if(!(v>=0)){document.getElementById("cuq").focus();return}
-a=list(i);r=a.find(function(x){return x.id==d.ci});if(r){r.lim=Math.round(v*1000);put(i,a)}xm();render();return}
+a=list(i);r=a.find(function(x){return x.id==d.ci});if(r){r.lim=Math.round(v*1000);put(i,a)}limClose();render();cuRefresh();toast("تم حفظ سقف الدين");return}
 if(d.cud){a=list(i);r=a.find(function(x){return x.id==d.cud});if(!r)return;
-mod('<h3>حذف العميل</h3><p>سيُحذف '+r.name+' من قائمة عملاء المتجر.</p><div class="bz-r"><button class="bz-p" id="cudy" data-ci="'+r.id+'">حذف</button><button class="bz-sw" id="cux">إلغاء</button></div>');return}
-if(b.id=="cudy"){a=list(i).filter(function(x){return x.id!=d.ci});put(i,a);xm();render();return}
+delPop(r,debt(r,i));return}
+if(b.id=="cudy"){r=list(i).find(function(x){return x.id==d.ci});if(r&&debt(r,i)>0){delPop(r,debt(r,i));return}a=list(i).filter(function(x){return x.id!=d.ci});put(i,a);limClose();xm();window.__cuOpen=null;render();toast("تم حذف العميل");return}
 if(b.id=="cux"){xm();return}
 });
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
@@ -20346,6 +20352,12 @@ function norm(p){p=String(p||"").replace(/[٠-٩]/g,function(c){return c.charCod
 function isStaff(){try{var i=window.mgiGet(),p=norm((rd("jk_session",{})).ph);if(!p)return false;return (rd("jk_staff",{})[i]||[]).some(function(x){return x.ph==p})}catch(e){return false}}
 var st=document.createElement("style");st.textContent=".ut-sw{display:flex;gap:6px;padding:4px;margin:0 0 14px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#eadfd8)}.ut-sw button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--mut,#8a7a72);font:inherit;font-size:15px;font-weight:800;cursor:pointer}.ut-sw button[aria-pressed=true]{background:var(--card,#fff);color:var(--red,#D63323);box-shadow:0 1px 4px rgba(0,0,0,.12)}.ut-sw em{font-style:normal;font-size:11px;font-weight:800;background:var(--red,#D63323);color:#fff;border-radius:99px;padding:1px 7px;margin-inline-start:6px}";document.head.appendChild(st);
 function strip(cur,badge){return '<div class="ut-sw" role="tablist"><button type="button" role="tab" data-utab="mcu" aria-pressed="'+(cur=="mcu")+'">العملاء'+(badge?'<em>'+badge+'</em>':'')+'</button><button type="button" role="tab" data-utab="mgu" aria-pressed="'+(cur=="mgu")+'">الموظفون</button></div>'}
+var empQ="";
+function empFilter(){var q=empQ.trim().toLowerCase().replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}),n=0,l=document.querySelectorAll("#v .pp-r.emp");l.forEach(function(c){var ok=!q||c.textContent.toLowerCase().indexOf(q)>=0;c.style.display=ok?"":"none";if(ok)n++});var m=document.getElementById("empnone");if(m)m.style.display=l.length&&!n?"block":"none"}
+function empBar(ad){var sw=document.querySelector("#v .ut-sw"),bar=ad.parentNode,w=document.createElement("div");w.className="cu-top emp-top";w.innerHTML='<input id="empsq" type="search" aria-label="بحث عن موظف" placeholder="ابحث بالاسم أو معرف الحساب" autocomplete="off">';
+ad.setAttribute("aria-label","إضافة موظف");ad.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';w.appendChild(ad);sw.after(w);if(bar&&bar!==w&&!bar.children.length)bar.style.display="none";
+w.insertAdjacentHTML("afterend",'<p id="empnone" style="display:none;text-align:center;color:var(--mut);padding:16px">لا يوجد موظف مطابق</p>');w.firstChild.value=empQ;empFilter()}
+document.addEventListener("input",function(e){if(e.target.id=="empsq"){empQ=e.target.value;empFilter()}});
 function pendReq(){try{var i=window.mgiGet();return ((rd("jk_req",{}))[i]||[]).filter(function(x){return x.st=="p"}).length}catch(e){return 0}}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-utab]");if(!b)return;e.stopPropagation();if(b.getAttribute("aria-pressed")=="true")return;go(b.dataset.utab);window.scrollTo(0,0)},true);
 var _r=render;
@@ -20359,9 +20371,9 @@ if((cur=="mcu"||cur=="mgu")&&!isStaff()){
  var top=document.querySelector("#v .mg-top");if(!top||document.querySelector("#v .ut-sw"))return;
  var t=top.querySelector("b");if(t)t.textContent="المستخدمون";
  top.insertAdjacentHTML("afterend",strip(cur,pendReq()));
- /* البحث وزر الإضافة فوق أزرار العملاء/الموظفون */
- var sb=cur=="mcu"&&document.getElementById("cusq");if(sb&&sb.parentNode.classList.contains("cu-top")){var hd=document.createElement("div");hd.className="us-head";top.parentNode.insertBefore(hd,top.nextSibling);hd.appendChild(sb.parentNode);hd.appendChild(top.parentNode.querySelector(".ut-sw"))}
- if(cur=="mgu"){var ad=document.querySelector("#v .pp-add");if(ad)ad.lastChild.textContent="إضافة موظف";var em2=document.querySelector("#v .pp-em b");if(em2)em2.textContent="لا يوجد موظفون بعد"}}
+ /* أزرار العملاء/الموظفون فوق البحث وزر الإضافة */
+ var sb=cur=="mcu"&&document.getElementById("cusq");if(sb&&sb.parentNode.classList.contains("cu-top")){var hd=document.createElement("div");hd.className="us-head";top.parentNode.insertBefore(hd,top.nextSibling);hd.appendChild(top.parentNode.querySelector(".ut-sw"));hd.appendChild(sb.parentNode)}
+ if(cur=="mgu"){var ad=document.querySelector("#v .pp-add");if(ad)empBar(ad);var em2=document.querySelector("#v .pp-em b");if(em2)em2.textContent="لا يوجد موظفون بعد"}}
 };
 })();</script>
 
@@ -21508,6 +21520,18 @@ setInterval(check,30000);setTimeout(check,3000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){snooze=0;check()}});
 })();
 </script>
+<style id="emp-top-css">
+html body .cu-top #empsq{border:1px solid var(--line)!important;flex:1;min-width:0;width:auto!important;height:52px!important;margin:0!important;border-radius:18px!important;font:inherit;font-size:14px!important;padding-inline:44px 12px!important;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7a72' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat right 14px center/20px!important}
+html body #v .bz .cu-top.emp-top{display:flex!important;align-items:center;gap:10px;margin:0 0 14px!important;padding:0!important}
+html body #v .bz .cu-top.emp-top button.pp-add.pp-add{width:52px!important;height:52px!important;min-width:52px!important;min-height:0!important;margin:0!important;padding:0!important;flex:none;display:flex!important;align-items:center;justify-content:center;border:0!important;border-radius:18px!important;background:var(--red,#D93627)!important;color:#fff!important;box-shadow:0 5px 14px rgba(214,51,35,.28)!important}
+html body #v .bz .cu-top.emp-top button.pp-add.pp-add svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<style id="mo-pulse">
+html body .dk-o.mo-new.mo-new.mo-new{position:relative;isolation:isolate;overflow:hidden}
+html body .dk-o.mo-new.mo-new.mo-new::before{content:"";display:block;position:absolute;z-index:-1;left:50%;bottom:0;width:170%;aspect-ratio:1;border-radius:50%;background:var(--red,#D93627);pointer-events:none;transform:translate(-50%,50%) scale(0);animation:moPulse 2s ease-out infinite}
+@keyframes moPulse{0%{transform:translate(-50%,50%) scale(0);opacity:.22}75%{opacity:.08}100%{transform:translate(-50%,50%) scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){html body .dk-o.mo-new.mo-new.mo-new::before{animation:none;opacity:0}}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
@@ -21632,7 +21656,7 @@ html body .bz .ut-sw{position:sticky;top:calc(var(--sat,env(safe-area-inset-top,
 html body .bz .cu-top:has(#cusq){position:sticky;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 54px);z-index:6;background:var(--card);box-shadow:0 0 0 14px var(--card)!important;clip-path:inset(-8px -16px)}
 html body .bz .us-head{position:sticky;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 56px);z-index:6;background:var(--card);margin:0 -14px 14px;padding:10px 14px}
 html body .bz .us-head>.cu-top,html body .bz .us-head>.ut-sw{position:static;margin:0!important;box-shadow:none!important;clip-path:none}
-html body .bz .us-head>.cu-top{margin-bottom:10px!important}
+html body .bz .us-head>.ut-sw{margin-bottom:12px!important}
 html body .bz .us-head .cu-add{box-shadow:0 5px 14px rgba(214,51,35,.28)!important}
 </style>
 <style id="jksd-center">
