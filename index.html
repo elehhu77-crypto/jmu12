@@ -17348,7 +17348,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 
 
 <div id="lg" role="dialog" aria-modal="true" aria-label="تسجيل الدخول"><div class="w">
-<div class="hero"><div class="dc" id="lgdc"></div><img id="lgi" alt=""><span class="wm">جملتي</span><span class="tg">سوق الجملة بين يديك</span></div>
+<div class="hero"><div class="dc" id="lgdc"></div><img id="lgi" alt=""><span class="wm">جملتي kr</span><span class="tg">سوق الجملة بين يديك</span></div>
 <div class="mn">
 <div class="seg" role="tablist"><button type="button" role="tab" data-m="in" class="on">تسجيل الدخول</button><button type="button" role="tab" data-m="up">حساب جديد</button></div>
 <h1 id="lgh" class="tx">مرحباً بعودتك</h1>
@@ -19032,7 +19032,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
  if(d.dadd){if(d.dadd=="c"&&cur){addS2({name:cur.name,ph:cur.ph})}else addS1({name:"",ph:""});return}
  if(b.id=="dnext"){var n1=document.getElementById("dan").value.trim(),p1=document.getElementById("dap").value.trim();if(!n1&&!p1){toast("ابحث عن العميل برقم الهاتف أو QR أولاً");return}addS2({name:n1,ph:p1});return}
  if(b.id=="dprev"){addS1({name:document.getElementById("dan").value,ph:document.getElementById("dap").value});return}
- if(b.id=="dads"){var nm=document.getElementById("dan").value.trim(),ph0=document.getElementById("dap").value.trim(),am=Math.round(parseFloat(document.getElementById("dav").value)*1000),rs=document.getElementById("dar").value.trim(),du=document.getElementById("dad").value;
+ if(b.id=="dads"){var bx=b.closest("#jkpw,#dbw")||document,fv=function(id){return bx.querySelector("#"+id).value};var nm=fv("dan").trim(),ph0=fv("dap").trim(),am=Math.round(parseFloat(fv("dav"))*1000),rs=fv("dar").trim(),du=fv("dad");
   if(!nm&&!ph0){toast("ابحث عن العميل برقم الهاتف أو QR أولاً");return}
   if(!(am>0)){toast("أدخل مبلغ الدين");return}
   var Lg=rd("jk_ledger",[]),en={st:window.mgiGet(),name:nm,ph:ph0,t:am,dt:Date.now()};if(rs)en.r=rs;if(du)en.due=new Date(du+"T23:59:59").getTime();
@@ -19511,7 +19511,8 @@ function ucs(u){return (u&&u.cs&&u.cs.length)?u.cs:((u&&u.city)?[u.city]:[])}
 var AV='<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 20.5c0-4.6 3.7-7.2 8.2-7.2s8.2 2.6 8.2 7.2z"/></svg>';
 function accNo(u){var n="";try{var x=window.JKDB&&JKDB.userPeek&&JKDB.userPeek(u.ph);if(x&&x.no)n=x.no}catch(e){}return n}
 function role(u){return tn(u.t)+(u.t=="a"&&u.wk?(u.wk=="w"?" جملة":" قطاعي"):"")+" معتمد"}
-function head(u,btn){var no=btn?"":accNo(u);return '<div class="cu-h" style="margin-bottom:0"><span class="bz-av jk-ico">'+AV+'</span><span class="bz-i"><b>'+esc(u.name)+'</b>'+(btn?'':'<small style="display:block;margin-top:2px;font-size:13px;color:var(--mut)">معرف: <bdi dir="ltr">'+esc(no||"—")+'</bdi></small>')+'<em class="ds-tg '+u.t+'" style="align-self:flex-start;margin:6px 0 0">'+role(u)+'</em></span>'+(btn||"")+'</div>'}
+function noLine(u){var no=accNo(u),db=window.JKDB;if(!no&&db&&db.userAsync){var put=function(x){document.querySelectorAll('[data-dsno="'+esc(u.ph)+'"]').forEach(function(e){e.textContent=(x&&x.no)||"غير متوفر"})};db.userAsync(u.ph).then(put,function(){put(null)})}return esc(no||(db&&db.userAsync?"…":"غير متوفر"))}
+function head(u,btn){return '<div class="cu-h" style="margin-bottom:0"><span class="bz-av jk-ico">'+AV+'</span><span class="bz-i"><b>'+esc(u.name)+'</b>'+ '<small style="display:block;margin-top:2px;font-size:13px;color:var(--mut)">معرف: <bdi dir="ltr" data-dsno="'+esc(u.ph)+'">'+noLine(u)+'</bdi></small>' +'<em class="ds-tg '+u.t+'" style="align-self:flex-start;margin:6px 0 0">'+role(u)+'</em></span>'+(btn||"")+'</div>'}
 function view(ix){var i=window.mgiGet(),u=list(i)[ix];if(!u)return;
 var no=accNo(u),cs=ucs(u),am={};String(u.area||"").split("؛").forEach(function(p){p=p.trim();if(!p)return;var k=p.indexOf(":"),c=k>-1?p.slice(0,k).trim():"",l=p.slice(k+1).split(/[،,]/).map(function(a){return a.trim()}).filter(Boolean);if(l.length)am[c]=(am[c]||[]).concat(l)});
 function sec(t,n,h){return h?'<section class="dv-s"><h4>'+t+(n?'<i>'+n+'</i>':'')+'</h4>'+h+'</section>':""}
@@ -21672,6 +21673,40 @@ window.jkCustAct=function(kind,i,r){
 var old=window.jkApproval;
 if(old)window.jkApproval=function(i,kind,phone){if(window.jkIsBlk(i,phone)){window.toast&&window.toast("هذا العميل محظور");return}return old.apply(this,arguments)};
 })();</script>
+<style id="jk-cards-compact">
+/* بطاقات المستخدمين والموزعين: حجم أصغر */
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){padding:15px 15px!important;margin:0 0 8px!important;border-radius:16px!important;min-height:0!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .cu-h{gap:10px!important;margin:0!important;padding:0!important;min-height:0!important;align-items:center!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .bz-av{width:54px!important;height:54px!important;min-width:54px!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .bz-av svg{width:28px!important;height:28px!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .bz-i>b{font-size:17px!important;line-height:1.5!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .bz-i small{font-size:14px!important;line-height:1.5!important;margin-top:0!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .bz-i em{font-size:12.5px!important;line-height:1.6!important;padding:1px 8px!important;margin:3px 0 0!important}
+html body .cu-c.cu-k:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h) .cu-eye{font-size:14.5px!important;height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:10px!important}
+html body div:has(>.cu-c.cu-k):not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h){gap:0!important}
+/* قوائم اختيار المستخدم / الزبون / العميل */
+html body #jkp:not(#_a):not(#_b):not(#_c):not(#_d) .jkp-u{padding:15px 15px!important;margin:0 0 8px!important;border-radius:16px!important;gap:10px!important}
+html body #jkp:not(#_a):not(#_b):not(#_c):not(#_d) .jkp-u .jkp-av{width:54px!important;height:54px!important}
+html body #jkp:not(#_a):not(#_b):not(#_c):not(#_d) .jkp-u .jkp-av svg{width:28px!important;height:28px!important}
+html body #jkp:not(#_a):not(#_b):not(#_c):not(#_d) .jkp-u b{font-size:17px!important;line-height:1.5!important}
+html body #jkp:not(#_a):not(#_b):not(#_c):not(#_d) .jkp-u small{font-size:14px!important;line-height:1.5!important;margin-top:0!important}
+html body #jkp:not(#_a):not(#_b):not(#_c):not(#_d) .jkp-u .jkp-go{font-size:14.5px!important;padding:9px 17px!important;border-radius:10px!important}
+/* اسم المنتج وسعره في صفحة المنتجات */
+html body .jpc:not(#_a):not(#_b):not(#_c):not(#_d) .jpc-t b{font-size:13.5px!important}
+html body .jpc:not(#_a):not(#_b):not(#_c):not(#_d) .jpc-t strong{font-size:14px!important}
+</style>
+<style id="lg-type-css">
+html body #lg .w .hero .wm{font-size:28px;font-weight:700!important;line-height:1.5}
+html body #lg .w .hero .tg{margin-top:2px;font-size:14px;font-weight:500;line-height:1.7}
+html body #lg .w .hero .tg::before,html body #lg .w .hero .tg::after{display:none}
+html body #lg .seg button{font-size:15px;font-weight:600;line-height:1}
+html body #lg .w .fl label{top:15px;line-height:26px;font-size:15px;font-weight:500}
+html body #lg .w .fl input{font-weight:600}
+html body #lg .w .fl input:focus+label,html body #lg .w .fl input:not(:placeholder-shown)+label{top:6px;line-height:18px;font-size:11.5px;font-weight:600}
+html body #lg .ccv{font-size:15px;font-weight:600}
+html body #lg .w .sub{font-size:16.5px;font-weight:700;line-height:1}
+html body #lg .w form .fp{font-size:14px;font-weight:600}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
@@ -22496,7 +22531,7 @@ var SCREENS=[
    var m=h.querySelector("#mnsm");if(m){m.textContent="✓ العميل: "+u.name;m.style.color="var(--ok)"}}},
  {q:"#dasq",host:"#dbw",title:"اختر العميل",back:"#dbx",
   skip:function(h){var n=h.querySelector("#dan"),p=h.querySelector("#dap");return !!((n&&n.value)||(p&&p.value))},
-  pick:function(h,u){window.jkDebtFor(u.name.replace(/[<>&"]/g,""),u.ph)}},
+  pick:function(h,u){window.jkDebtFor(u.name.replace(/[<>&"]/g,""),u.ph,u.no)}},
  {q:"#dsacc",host:"#nsw",title:"اختر مستخدماً",back:"#esx",
   skip:function(h){var b=h.querySelector("#dssv");if(!b||b.getAttribute("data-ix")!="-1")return true;var u=window.jkPre;if(u==null)return false;if(u)byAccount(h,u,"#dsacc","[data-dsfetch]");return true},
   pick:function(h,u){byAccount(h,u,"#dsacc","[data-dsfetch]")}},
@@ -22536,7 +22571,27 @@ function scan(){
  SCREENS.forEach(function(sc){var host=document.querySelector(sc.host);if(!host||host.__jkp)return;
   if(!host.querySelector(sc.q))return;host.__jkp=1;if(sc.skip&&sc.skip(host))return;open(sc,host)})}
 /* اختيار المستخدم قبل صفحة التصنيف عند إضافة معتمد */
-window.jkPickUser=function(done){open({title:"اختر مستخدماً",pick:function(h,u){done(u)},fresh:function(){done(false)},cancel:function(){}},document.body)};
+/* نفس تصميم صفحة «إضافة عميل» بالضبط (نفس المعرّفات والأصناف)، مع منع معالجاتها من العمل هنا */
+function newUser(done){
+ var old=document.getElementById("cuw");if(old)old.remove();
+ var d=document.createElement("div"),u=null;d.id="cuw";d.style.cssText="position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center";
+ d.innerHTML='<div class="bz-m" style="max-height:88vh;overflow-y:auto"><div class="fp-h"><button type="button" id="cux" aria-label="رجوع">→</button></div><h3>إضافة مستخدم</h3><section class="ap-card cu-qrc"><h4 class="ap-t">البحث عن حساب</h4><input id="cun" type="hidden"><div class="ap-f"><label for="cusq">معرف المستخدم</label><div class="zin"><input id="cusq" type="tel" inputmode="numeric" dir="ltr" placeholder="معرف" autocomplete="off"><button type="button" id="cusb">بحث</button></div></div><div id="cuqrslot"><button type="button" id="cuqr" class="cu-add" style="width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/></svg><span>مسح QR حساب العميل</span></button></div><div id="cusm" style="min-height:22px;margin:8px 2px 10px;font-size:13.5px;font-weight:700"></div></section><div class="bz-r"><button type="button" class="bz-p" id="cus">إضافة</button><button type="button" class="bz-sw" id="cux">إلغاء</button></div></div>';
+ function $(s){return d.querySelector(s)}
+ function msg(t,ok){var m=$("#cusm");m.textContent=t;m.style.color=ok?"var(--ok)":"#D63323"}
+ function found(ph,no){var x=null;try{x=JKDB.user(ph)}catch(e){}
+  if(!x){u=null;msg("لا يوجد حساب بهذه البيانات");return}
+  u={name:String(x.name||""),ph:String(x.ph||ph),no:no||""};msg("✓ "+(u.name||u.ph),true)}
+ function search(){var v=$("#cusq").value,R=window.JKDB?JKDB.idPh(v):{err:"غير متاح"};if(R.err){u=null;msg(R.err);return}found(R.ph,lat(v).replace(/\D/g,""))}
+ d.addEventListener("click",function(e){e.stopPropagation();if(e.target===d){d.remove();return}var b=e.target.closest("button");if(!b)return;
+  if(b.id=="cux")d.remove();
+  else if(b.id=="cusb")search();
+  else if(b.id=="cuqr"){var q=document.getElementById("qb");if(!q){say("الماسح غير متاح هنا");return}
+   window.qrNext=function(t){var m=/^JUMLATI:USER:(\d{9,15})$/.exec(String(t||"").trim());if(!m){say("هذا ليس رمز حساب جملتي");return}found(m[1].replace(/^218/,"0"),"")};q.click()}
+  else if(b.id=="cus"){if(!u){msg("ابحث عن الحساب أولاً أو امسح رمز QR");return}d.remove();done(u)}});
+ d.addEventListener("input",function(e){e.stopPropagation();u=null;$("#cusm").textContent=""});
+ d.addEventListener("keydown",function(e){if(e.key=="Enter"){e.preventDefault();search()}});
+ document.body.appendChild(d)}
+window.jkPickUser=function(done){open({title:"اختر مستخدماً",pick:function(h,u){done(u)},fresh:function(){newUser(done)},cancel:function(){}},document.body)};
 function start(){new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()}
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
