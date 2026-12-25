@@ -10966,23 +10966,28 @@ function directPrefetch(path){
   }
   return next();
 }
-/* جلب صفحة منتجات للمستقبل (بحث/تمرير لا نهائي): دالة قاعدة البيانات catalog_products_page */
+/* صفحات الكتالوج: الفلترة تتم داخل Supabase قبل LIMIT، وكل استدعاء يعيد 10 سجلات كحد أقصى. */
+window.jkStoresPage=function(o){o=o||{};return api("POST","/rest/v1/rpc/catalog_stores_filtered_page",{
+  p_city:o.city||null,p_section:o.section||null,p_kind:o.kind||null,p_category:o.category||null,
+  p_after_id:o.afterId||0,p_limit:Math.min(Math.max(parseInt(o.limit,10)||10,1),10),p_query:o.q||null
+})};
+/* المنتجات تُفلتر بربط المتجر داخل قاعدة البيانات؛ cursor مبني على id. */
 window.jkCatalogPage=function(o){o=o||{};
-  return api("POST","/rest/v1/rpc/catalog_products_page",{p_store_id:o.storeId==null?null:o.storeId,p_after_id:o.afterId||0,p_limit:Math.min(o.limit||50,100),p_query:o.q||null})};
-/* بحث على الخادم بدفعات (10 صفوف لكل صفحة حدّ الدالة): يجلب منتجات متاجر لم تُحمَّل بعد ويدمجها في اللقطة */
-var JK_SEARCH_PAGES=5,JK_SEARCH_DONE={},JK_SEARCH_SEQ=0;
+  return api("POST","/rest/v1/rpc/catalog_products_filtered_page_v2",{
+    p_city:o.city||null,p_section:o.section||null,p_store_id:o.storeId==null?null:o.storeId,p_category:o.category||null,
+    p_after_id:o.afterId||0,p_limit:Math.min(Math.max(parseInt(o.limit,10)||10,1),10),p_query:o.q||null
+  })};
+/* كل بحث يطلب صفحة واحدة فقط؛ الصفحة التالية تُطلب باستدعاء جديد مع afterId. */
+var JK_SEARCH_DONE={},JK_SEARCH_SEQ=0;
 window.jkCatalogSearch=function(q){
   q=String(q||"").trim();
   if(q.length<2||PB.complete||JK_SEARCH_DONE[q]||isOffline())return Promise.resolve(0);
-  JK_SEARCH_DONE[q]=1;var seq=++JK_SEARCH_SEQ,total=0,after=0,n=0;
-  function next(){
-    return window.jkCatalogPage({q:q,afterId:after,limit:10}).then(function(rows){
-      rows=Array.isArray(rows)?rows:[];
-      if(rows.length){total+=rows.length;after=rows[rows.length-1].id;pbMerge(rows);pbRenderSoon(400)}
-      if(rows.length>=10&&++n<JK_SEARCH_PAGES&&seq===JK_SEARCH_SEQ&&!PB.complete)return next();
-      return total});
-  }
-  return next().catch(function(e){delete JK_SEARCH_DONE[q];console.warn("[jkdb] search",e);return 0});
+  JK_SEARCH_DONE[q]=1;var seq=++JK_SEARCH_SEQ;
+  return window.jkCatalogPage({q:q,limit:10}).then(function(rows){
+    rows=Array.isArray(rows)?rows:[];
+    if(rows.length&&seq===JK_SEARCH_SEQ){pbMerge(rows);pbRenderSoon(400)}
+    return rows.length;
+  }).catch(function(e){delete JK_SEARCH_DONE[q];console.warn("[jkdb] search",e);return 0});
 };
 function cachePrefetch(type){
   return fetch(CACHEU+"?type="+encodeURIComponent(type),{method:"GET",headers:{apikey:KEY}})
@@ -10995,35 +11000,23 @@ function mergeRows(base,extra){
   return Object.keys(map).map(function(k){return map[k]});
 }
 function prefetch(scope){
-  var ps={stores:"/rest/v1/stores?select=*&order=id",products:"/rest/v1/products?select=*&order=id",plans:"/rest/v1/plans?select=*&order=sort_order",cities:"/rest/v1/cities?select=*&order=sort_order"};
-  var storeTask=cachePrefetch("stores").then(function(rows){PRE[ps.stores]=rows},function(){return directPrefetch(ps.stores).then(function(rows){PRE[ps.stores]=rows},function(){})});
+  var ps={stores:"/rest/v1/store_public?select=*&order=id",products:"/rest/v1/products?select=*&order=id",plans:"/rest/v1/plans?select=*&order=sort_order",cities:"/rest/v1/cities?select=*&order=sort_order"};
+  var storeTask=(function(){var u="guest";try{var a=JSON.parse(lget("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}var c=lget("jk_city_"+u)||"طرابلس";return window.jkStoresPage({city:c,limit:10}).catch(function(e){console.warn("[jkdb] store RPC fallback",e);return directPrefetchPage("/rest/v1/store_public?select=*&city=eq."+encodeURIComponent(c)+"&order=id.asc&limit=10")}).then(function(rows){PRE[ps.stores]=Array.isArray(rows)?rows:[]},function(e){console.warn("[jkdb] first store page",e);PRE[ps.stores]=[]})})();
   var productTask=Promise.resolve(); /* المنتجات: دفعات من 10 متاجر (انظر pbFetch) */
   var planTask=PRE[ps.plans]!==undefined?Promise.resolve():cachePrefetch("plans").then(function(rows){PRE[ps.plans]=rows},function(){return directPrefetch(ps.plans).then(function(rows){PRE[ps.plans]=rows},function(){})});
   var cityTask=PRE[ps.cities]!==undefined?Promise.resolve():cachePrefetch("cities").then(function(rows){PRE[ps.cities]=rows},function(){return directPrefetch(ps.cities).then(function(rows){PRE[ps.cities]=rows},function(){})});
 
   // Public catalog comes from cache. Signed-in users receive their private ownership
   // metadata and inactive stores/products through RLS-protected requests only.
-  storeTask=storeTask.then(function(){
-    return directPrefetch("/rest/v1/stores?select=id,is_suspended,suspend_reason&is_suspended=eq.true").then(function(a){
-      var m={};(a||[]).forEach(function(x){m[String(x.id)]=x});
-      (PRE[ps.stores]||[]).forEach(function(x){var q=m[String(x.id)];x.is_suspended=!!q;x.suspend_reason=q?(q.suspend_reason||null):null});
-    }).catch(function(e){})
-  });
-  storeTask=storeTask.then(function(){
-    return directPrefetch("/rest/v1/stores?select=id,display_order").then(function(a){
-      var m={};(a||[]).forEach(function(x){m[String(x.id)]=x.display_order});
-      (PRE[ps.stores]||[]).forEach(function(x){var v=m[String(x.id)];x.display_order=v==null?null:+v});
-    }).catch(function(e){})
-  });
   if(ME){
     storeTask=storeTask.then(function(){
       /* ملكية المتاجر: طلب مستقل مع إعادة محاولة، وآخر قائمة معروفة كاحتياط (لا نعتمد على نجاح طلب المتاجر غير النشطة) */
       var ownKey="jk_own_v1:"+ME.uid;
       var retry=function(path,n){var t=0;var run=function(){return directPrefetch(path).catch(function(e){if(++t>=n)throw e;return new Promise(function(r){setTimeout(r,700*t)}).then(run)})};return run()};
       var ownIds=null,ownBad=0;
-      var metaTask=retry("/rest/v1/stores?select=id,owner_id,is_active",3).then(function(a){
+      var metaTask=retry("/rest/v1/my_stores?select=id,owner_id,is_active,is_suspended,suspend_reason,client_request_id",3).then(function(a){
         var meta={},own=[];ownIds=own;(a||[]).forEach(function(x){meta[String(x.id)]=x;if(String(x.owner_id)===String(ME.uid))own.push(x.id)});
-        (PRE[ps.stores]||[]).forEach(function(x){var m=meta[String(x.id)];if(m){x.owner_id=m.owner_id;x.is_active=m.is_active}});
+        (PRE[ps.stores]||[]).forEach(function(x){var m=meta[String(x.id)];if(m){x.owner_id=m.owner_id;x.is_active=m.is_active;x.is_suspended=m.is_suspended;x.suspend_reason=m.suspend_reason;x.client_request_id=m.client_request_id}});
         try{lset(ownKey,JSON.stringify(own))}catch(e){}
       }).catch(function(e){
         console.warn("[jkdb] store ownership",e);
@@ -11032,14 +11025,14 @@ function prefetch(scope){
         if(own.length){(PRE[ps.stores]||[]).forEach(function(x){if(own.some(function(i){return String(i)===String(x.id)}))x.owner_id=ME.uid})}
         else ownBad=1;
       });
-      var inactTask=retry("/rest/v1/stores?select=*&is_active=eq.false",3).then(function(r){return r||[]},function(e){console.warn("[jkdb] inactive stores",e);return null});
+      var inactTask=retry("/rest/v1/my_stores?select=*",3).then(function(r){return r||[]},function(e){console.warn("[jkdb] inactive stores",e);return null});
       return Promise.all([metaTask,inactTask]).then(function(a){
         PRE[ps.stores]=mergeRows(PRE[ps.stores]||[],a[1]||[]);
         /* ضمان: كل متجر يملكه المستخدم يجب أن يكون في القائمة، حتى لو فشل جلب المتاجر غير المفعّلة */
         var have={};(PRE[ps.stores]||[]).forEach(function(x){have[String(x.id)]=1});
         var miss=(ownIds||[]).filter(function(i){return !have[String(i)]});
         if(!miss.length){window.__jkOwnFail=ownBad?1:0;return}
-        return retry("/rest/v1/stores?select=*&id=in.("+miss.join(",")+")",3).then(function(r){
+        return retry("/rest/v1/my_stores?select=*&id=in.("+miss.join(",")+")",3).then(function(r){
           (r||[]).forEach(function(x){x.owner_id=ME.uid});
           PRE[ps.stores]=mergeRows(PRE[ps.stores]||[],r||[]);
           window.__jkOwnFail=ownBad?1:0;
@@ -11081,7 +11074,7 @@ function swrSaveWith(pre){try{if(window.__jkOwnFail)return;
   var pk=swrPick(pre);if(Object.keys(pk).length===SWR_KEEP.length)lset(SWRL,JSON.stringify({u:swrUid(),t:SWR_T||Date.now(),pre:pk}))}catch(e){}}
 function swrLoad(){try{
   var o=jp(lget(SWRK),null);
-  if(o&&o.pre&&o.u===swrUid()&&o.t&&Date.now()-o.t<=SWR_STALE_MS&&o.pre["/rest/v1/stores?select=*&order=id"]!==undefined){PRE=o.pre;
+  if(o&&o.pre&&o.u===swrUid()&&o.t&&Date.now()-o.t<=SWR_STALE_MS&&o.pre["/rest/v1/store_public?select=*&order=id"]!==undefined){PRE=o.pre;
     /* نسخة قديمة: لا نقفل الحساب اعتماداً عليها، التحديث بالخلفية يتحقق من السيرفر */
     if(Date.now()-o.t>SWR_FULL_MS)(PRE["/rest/v1/profiles?select=*"]||[]).forEach(function(p){p.is_disabled=false});if(o.st)window.JKSTATS=o.st;return true}
   var l=jp(lget(SWRL),null);
@@ -11091,7 +11084,7 @@ window.jkSwrSave=swrSave;
 if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
 else{window.__jkBooting=1;
   var jkBooted=function(){window.__jkBooting=0;
-    if(PRE["/rest/v1/stores?select=*&order=id"]!==undefined){window.__jkCatOk=1;swrSave()}
+    if(PRE["/rest/v1/store_public?select=*&order=id"]!==undefined){window.__jkCatOk=1;swrSave()}
     SNAP=null;VIEW={};UC={};NOSYNC=1;try{load()}catch(e){console.error("[jkdb] boot",e)}finally{NOSYNC=0}
     var show=function(){if(window.jkApplyScope)try{window.jkApplyScope("catalog+me")}catch(e){console.error(e)}else setTimeout(show,200)};show()};
   window.__jkPre=prefetch().then(jkBooted,jkBooted)}
@@ -11105,12 +11098,17 @@ function getSync(path){
     if(x.status>=200&&x.status<300)return JSON.parse(x.responseText||"[]");
     console.warn("[jkdb] GET",path,x.status)}catch(e){console.warn("[jkdb] GET failed",path,e)}
   return null}
+var SECURE_STORE_RPC=/^\/rest\/v1\/rpc\/(is_customer_blocked|receive_purchase|report_customer|set_customer_block|set_order_buyer_store|store_purchases)$/;
+function secureStoreCall(action,params){
+  return fetch(URL_+"/functions/v1/secure-store-rpc",{method:"POST",headers:hdr(),body:JSON.stringify({action:action,params:params||{}})});
+}
 function api(method,path,body,prefer,retried){
   if(isOffline()&&method!=="GET")return Promise.reject({message:MSG_OFF,offline:1,status:0});
-  /* دوال المشتريات تُستدعى مباشرة (ليست ضمن قائمة store-api) */
-  return (PUR_RPC.test(path)?fetch(URL_+path,{method:"POST",headers:hdr(),body:JSON.stringify(body||{})}):fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)})).then(function(r){
+  var secureMatch=method==="POST"?SECURE_STORE_RPC.exec(path):null;
+  /* العمليات الحساسة تمر عبر Edge Function بعد التحقق من جلسة المستخدم */
+  return (secureMatch?secureStoreCall(secureMatch[1],body):PUR_RPC.test(path)?fetch(URL_+path,{method:"POST",headers:hdr(),body:JSON.stringify(body||{})}):fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)})).then(function(r){
     if(r.status==401&&!retried&&AUTH)return refreshAsync().then(function(){return api(method,path,body,prefer,true)});
-    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var er=j||{message:"HTTP "+r.status};try{if(er.status==null)er.status=r.status}catch(e0){}throw er}return j})})}
+    return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var er=j||{message:"HTTP "+r.status};try{if(er.status==null)er.status=r.status}catch(e0){}throw er}return secureMatch?(j&&j.data):j})})}
 window.jkSid=sidOf;window.jkServerRequest=function(method,path,body,prefer){return api(method,path,body,prefer)};
 var Q=Promise.resolve(),failed=0;
 function enq(fn,label){if(isOffline()){note(MSG_OFF);setTimeout(function(){try{location.reload()}catch(e){}},1500);return}
@@ -11234,11 +11232,8 @@ function pbInit(){
 /* المنتجات تُجلب لكل متجر عند فتح صفحته فقط. هنا: عند التشغيل لا شيء، وفي التحديث الدوري نحدّث المتاجر التي سبق فتحها فقط */
 function pbFetch(ps,scope){
   if(scope&&scope.indexOf("catalog")<0)return Promise.resolve();
-  if(PB.complete){
-    if(pbDeltaOk()){ /* تحديث تفاضلي: ما تغيّر فقط */
-      return directPrefetch(ps.products+"&updated_at=gt."+encodeURIComponent(PB.since)).then(function(rows){PRE[ps.products]=mergeRows(pbBase(ps),rows);pbBump(rows)},function(){})}
-    return cachePrefetch("products").then(function(rows){PRE[ps.products]=mergeRows(PRE[ps.products]||[],rows);PB.fullAt=Date.now();PB.since="";pbBump(rows)},
-      function(){return directPrefetch(ps.products).then(function(rows){PRE[ps.products]=mergeRows(PRE[ps.products]||[],rows);PB.fullAt=Date.now();PB.since="";pbBump(rows)},function(){})})}
+  /* لا نعيد تنزيل كتالوج المنتجات كاملاً في الخلفية؛ صفحات المتجر تُجلب عند فتحها عبر RPC محدود إلى 10. */
+  if(PB.complete)return Promise.resolve();
   var first=!PB.started;PB.started=1;pbInit();
   if(first&&!window.__jkSWR&&PREV[ps.products]===undefined){PRE[ps.products]=mergeRows(PRE[ps.products]||[],[]);return Promise.resolve()} /* لا منتجات عند التشغيل */
   var ids=Object.keys(PB.done).filter(pbNum).map(Number);
@@ -11354,7 +11349,7 @@ function load(){
   if(SNAP)return SNAP;
   var g=function(p){return getSync(p)||[]};
   SNAP={
-    stores:g("/rest/v1/stores?select=*&order=id"),
+    stores:g("/rest/v1/store_public?select=*&order=id"),
     prods:g("/rest/v1/products?select=*&order=id"),
     cats:g("/rest/v1/store_categories?select=*&order=id"),
     ship:g("/rest/v1/store_shipping?select=*"),
@@ -11409,6 +11404,7 @@ function prodView(r){
   else if(r.pcs_per_carton)p.pcs=r.pcs_per_carton;
   if(r.image_url)p.img=r.image_url;
   if(r.barcode)p.bc=r.barcode;
+  if(r.store_category_id){var pc=(SNAP.cats||[]).filter(function(x){return x.id==r.store_category_id})[0];if(pc)p.cat=pc.name}
   var q=(SNAP.pp||[]).filter(function(x){return x.product_id==r.id})[0];
   if(q){if(q.buy_price!=null)p.bp=Math.round(q.buy_price*1000);if(q.stock!=null)p.st=q.stock}
   return p}
@@ -11456,7 +11452,7 @@ W.jk_newstores=function(o,n){
     wqLoad();var scid=wqId(),fb=null;row.client_request_id=scid;
     if(row.phone){fb={};for(var k in row)if(k!="phone")fb[k]=row[k]}
     STCID[local.id]=scid;wqStSave();
-    enqOp("store insert",{m:"POST",p:"/rest/v1/stores?on_conflict=client_request_id",b:row,fb:fb,pf:"resolution=ignore-duplicates,return=representation",cid:scid,stmp:local.id,
+    enqOp("store insert",{m:"POST",p:"/rest/v1/stores?on_conflict=client_request_id&select=id,client_request_id",b:row,fb:fb,pf:"resolution=ignore-duplicates,return=representation",cid:scid,stmp:local.id,
       ov:{sk:"stores",dk:["client_request_id"],row:Object.assign({client_request_id:scid},local)}},
       function(r){var nid=(r&&r[0]&&r[0].id!=null)?r[0].id:STMAP[local.id];if(nid==null)return;remap(local.id,nid);local.id=nid;reindex();dirty()});
   })};
@@ -11473,7 +11469,7 @@ W.jk_edits=function(o,n){
     var g=st&&ok(st.lat,st.lng);
     if(g)return Promise.resolve(g);
     if(!st||!st.id||String(st.id).indexOf("tmp")===0)return Promise.resolve(null);
-    return api("GET","/rest/v1/stores?select=lat,lng&id=eq."+encodeURIComponent(st.id)).then(function(r){
+    return api("GET","/rest/v1/store_public?select=lat,lng&id=eq."+encodeURIComponent(st.id)).then(function(r){
       var x=r&&r[0];g=x&&ok(x.lat,x.lng);if(g){st.lat=g.lat;st.lng=g.lng}return g||null
     }).catch(function(){return null});
   };
@@ -11904,14 +11900,17 @@ function moreOrders(){
   ORD_BUSY=1;
   return fetchOrders(false,ORD_CUR).then(function(rows){
     rows=Array.isArray(rows)?rows:[];
-    var by={};orders.forEach(function(o){by[o.id]=1});var add=0;
-    rows.map(o2l).forEach(function(n){
-      if(n.st==null||!Object.keys(n.items).length||by[n.id])return;
-      orders.push(n);SIG[n.id]=osig(n);add++});
-    var cur=ORD_CUR;rows.forEach(function(r){var i=+r.id;if(i<cur)cur=i});
-    ORD_CUR=cur;if(rows.length<10)ORD_END=1;
-    orders.sort(function(a,b){return b.id-a.id});
-    ORD_BUSY=0;return add},function(e){ORD_BUSY=0;throw e})}
+    return ensureOrderStores(rows).then(function(){
+      var by={};orders.forEach(function(o){by[o.id]=1});var add=0;
+      rows.map(o2l).forEach(function(n){
+        if(n.st==null||!Object.keys(n.items).length||by[n.id])return;
+        orders.push(n);SIG[n.id]=osig(n);add++});
+      var cur=ORD_CUR;rows.forEach(function(r){var i=+r.id;if(i<cur)cur=i});
+      ORD_CUR=cur;if(rows.length<10)ORD_END=1;
+      orders.sort(function(a,b){return b.id-a.id});
+      ORD_BUSY=0;return add;
+    });
+  }).catch(function(e){ORD_BUSY=0;throw e})}
 function loadOrders(){
   if(!ME)return[];load();
   var rows=fetchOrders(true);
@@ -12055,14 +12054,29 @@ function auth(mode,ph,pw,name){
       return signIn(ph,pw,"signup").then(function(u){u.name=u.name||name;return u})})}
 
 var SCOPE={catalog:["stores","prods","cats","ship","zones","subs","fol","staff","plans","cities"],me:["cust","reqs","debts","pays","rems","stf","inv","notes","invs","dists","wal","wtx","prof"]};
+function ensureOrderStores(rows){
+  load();var ids=[],seen={};(rows||[]).forEach(function(r){var id=r&&r.store_id;if(id==null||IDX[id]!=null||seen[String(id)])return;seen[String(id)]=1;ids.push(id)});
+  if(!ids.length)return Promise.resolve(0);
+  /* صفحة الطلبات لا تتجاوز 10 فواتير؛ نجلب المتاجر المشار إليها فقط بدل استعادة الكتالوج كاملاً. */
+  var path="/rest/v1/store_public?select=*&id=in.("+ids.join(",")+")&order=id.asc&limit=10";
+  return directPrefetchPage(path).then(function(stores){
+    if(stores&&stores.length&&window.JKDB&&window.JKDB.appendCatalogStores)window.JKDB.appendCatalogStores(stores);
+    return stores?stores.length:0;
+  });
+}
+function mergeCatalogStable(base,extra){
+  var out=(base||[]).slice(),idx={};out.forEach(function(x,i){if(x&&x.id!=null)idx[String(x.id)]=i});
+  (extra||[]).forEach(function(x){if(!x||x.id==null)return;var k=String(x.id);if(idx[k]!=null)Object.assign(out[idx[k]],x);else{idx[k]=out.length;out.push(x)}});
+  return out;
+}
 function refreshAll(scope){
   /* يحدّث بيانات الصفحة الحالية فقط: catalog (المتاجر/المنتجات) | orders | me (الحساب/المحفظة/الديون...) */
   scope=scope||"catalog";if(window.__jkBooting&&scope!=="orders")return window.__jkPre;var OP="/rest/v1/orders?select=id,store_id,cartons,pieces,total,delivery_fee,delivery_address,payment_method,delivery_mode,status,created_at,pickup_slot,pickup_code,city,customer_name,customer_phone,accepted,rejected,is_manual,request_id,order_items(product_id,qty,unit,unit_price)&order=id.desc&limit=10";
   if(scope=="orders"){
     if(!ME)return Promise.resolve();
-    return directPrefetch(OP).then(function(j){PRE[OP]=j||[]})}
+    return directPrefetch(OP).then(function(j){PRE[OP]=j||[];return ensureOrderStores(j||[])})}
   return Q.then(function(){return prefetch(scope)}).then(function(){
-    if(PRE["/rest/v1/stores?select=*&order=id"]===undefined)throw new Error("offline");
+    if(PRE["/rest/v1/store_public?select=*&order=id"]===undefined)throw new Error("offline");
     if(scope.indexOf("catalog")>-1)window.__jkCatOk=1;
     window.__jkSynced=1;
     /* حفظ النسخة المخزّنة لاحقاً وقت الخمول (JSON.stringify ثقيل) من لقطة، لأن load() تستهلك PRE */
@@ -12070,7 +12084,14 @@ function refreshAll(scope){
     /* أي مسار فشل جلبه: استخدم آخر قيمة بدل طلب متزامن */
     Object.keys(PREV).forEach(function(k){if(PRE[k]===undefined)PRE[k]=PREV[k]});
     var old=SNAP;SNAP=null;NOSYNC=1;try{load()}finally{NOSYNC=0}var nw=SNAP;
-    if(old){SNAP=old;scope.split("+").forEach(function(sc){(SCOPE[sc]||[]).forEach(function(f){old[f]=nw[f]})});reindex()}
+    if(old){SNAP=old;scope.split("+").forEach(function(sc){
+      if(sc==="catalog"){
+        /* احتفظ بصفحات المتاجر والمنتجات التي سبق تحميلها حتى لا تنكسر السلة أو فواتير المستخدم بعد تحديث الكتالوج. */
+        old.stores=mergeCatalogStable(old.stores||[],nw.stores||[]);
+        old.prods=mergeCatalogStable(old.prods||[],nw.prods||[]);
+        (SCOPE[sc]||[]).filter(function(f){return f!=="stores"&&f!=="prods"}).forEach(function(f){old[f]=nw[f]});
+      }else (SCOPE[sc]||[]).forEach(function(f){old[f]=nw[f]});
+    });reindex()}
     delete PRE[OP];VIEW={};if(scope.indexOf("me")>-1)UC={}})}
 function byNo(no){no=String(no||"").replace(/\D/g,"");if(!/^\d{8,10}$/.test(no)||!ME)return null;var sid=null;try{sid=sidOf(window.mgiGet())}catch(e){}if(!sid)return null;var r=rpcSync("lookup_user_by_no",{p_account_no:no,p_store_id:sid});return r&&typeof r=="string"?r:(r&&r.phone)||null}
 function myNo(){try{load();return(SNAP&&SNAP.prof&&SNAP.prof.account_no)?String(SNAP.prof.account_no):""}catch(e){return ""}}
@@ -12078,7 +12099,22 @@ function idPh(raw){if(window.__jkScan)return{ph:raw};var d=String(raw||"").repla
 window.addEventListener("online",function(){bar();Object.keys(OUT).forEach(function(k){OUT[k]._retryAt=0});try{watch();poll()}catch(e){}});
 window.addEventListener("offline",bar);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bar);else bar();
-window.JKDB={walletFresh:walletFresh,need:pbNeed,needAll:pbAll,has:pbHas,outbox:function(){return Object.keys(OUT).length+WQ.length},syncMe:function(){ME=AUTH?{uid:AUTH.uid}:null},idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:user,userPeek:userPeek,userAsync:userAsync,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,ordersTotalText:ordTotalText,serverDebt:function(){return SRV_DEBT},refreshOrdersCount:ordCount,moreOrders:moreOrders,ordersHasMore:function(){return !ORD_END&&ORD_CUR!=null},ordersBusy:function(){return !!ORD_BUSY},flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
+window.JKDB={walletFresh:walletFresh,need:pbNeed,needAll:pbAll,has:pbHas,outbox:function(){return Object.keys(OUT).length+WQ.length},syncMe:function(){ME=AUTH?{uid:AUTH.uid}:null},idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:user,userPeek:userPeek,userAsync:userAsync,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,ordersTotalText:ordTotalText,serverDebt:function(){return SRV_DEBT},refreshOrdersCount:ordCount,moreOrders:moreOrders,ordersHasMore:function(){return !ORD_END&&ORD_CUR!=null},ordersBusy:function(){return !!ORD_BUSY},flush:function(){return Q},get failed(){return failed},me:function(){return ME},
+appendCatalogStores:function(rows){
+  load();var added=[],seen={};SNAP.stores.forEach(function(x){seen[String(x.id)]=1});
+  (rows||[]).forEach(function(x){if(!x||x.id==null||seen[String(x.id)])return;var r=Object.assign({is_active:true,is_suspended:false},x);SNAP.stores.push(r);seen[String(r.id)]=1;added.push(r)});
+  if(!added.length)return 0;reindex();dirty();
+  var ids={};added.forEach(function(x){ids[String(x.id)]=1});
+  var mapped=B.jk_newstores().filter(function(x){return ids[String(x.sid)]});
+  if(window.jkApplyScope)window.jkApplyScope("catalog");return added.length;
+},
+appendCatalogProducts:function(rows){
+  load();var added=[],seen={};SNAP.prods.forEach(function(x){seen[String(x.id)]=1});
+  (rows||[]).forEach(function(x){if(!x||x.id==null||seen[String(x.id)]||IDX[x.store_id]==null)return;SNAP.prods.push(x);seen[String(x.id)]=1;added.push(x)});
+  if(!added.length)return 0;dirty();
+  var mapped=added.map(prodView);
+  if(window.jkApplyScope)window.jkApplyScope("catalog");return added.length;
+}};
 })();
 </script>
 <script id="jk-remote-cfg">/* إعدادات من Supabase: جدول app_settings وجدول ads (القيم هنا احتياطية عند انقطاع الاتصال) */
@@ -16913,12 +16949,12 @@ return `<article class="shop"><div class="cover" style="background:${G[i%4]}"><s
 window.jkSkShops=function(n){var B=function(w,h,x){return '<i class="jk-b" style="width:'+w+';height:'+h+(x||"")+'"></i>'},o="";n=n||3;
 for(var k=0;k<n;k++)o+='<article class="shop v6" aria-hidden="true"><div class="sh"><span class="lg" style="background:none;box-shadow:none;border:0;padding:0">'+B("100%","100%",";border-radius:18px")+'</span><div class="nm" style="display:flex;flex-direction:column;gap:9px">'+B("60%","16px")+B("38%","12px")+'</div>'+B("74px","30px",";border-radius:99px;flex:none")+'</div><div class="stats" style="gap:10px">'+B("26%","46px",";border-radius:12px")+B("26%","46px",";border-radius:12px")+B("26%","46px",";border-radius:12px")+'</div><div class="ft">'+B("100%","46px",";border-radius:16px")+'</div></article>';return o};
 function home(){const s=$("#q").value.trim();
-const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
+const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&(!window.__jkStorePageReady||!window.__jkStorePageIds||window.__jkStorePageIds.indexOf(String(t.sid))>=0)&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 return `<div class="banner"><p>اطلب بسعر الجملة <em>واستلمه جاهز</em><small>جهّز قائمة طلباتك واستلمها من المتجر أو اطلب التوصيل</small></p><svg width="116" height="56" viewBox="0 0 70 34" aria-hidden="true" style="flex:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))"><path d="M3 4C20 34 50 34 67 4C52 22 18 22 3 4Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="trust"><span>${ic("ok")}تجار موثّقون</span><span>${ic("store")}استلام من المتجر</span><span>${ic("bag")}أسعار الجملة</span></div><div class="chips fcw">${[["all","الكل","all"],["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]].map(c=>`<button class="chip fc" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="fi ${c[0]}">${ic(c[2])}</span><span class="fl">${c[1]}</span></button>`).join("")}</div>
 ${L.length?(window.jkBatch?window.jkBatch(L):L).map(({t,i})=>shop(t,i)).join("")+(window.jkMoreHtml?window.jkMoreHtml():""):!window.__jkCatOk?jkSkShops(3):`<div class="empty">${ic("search")}<p>${s?"ما لقينا متجر بهالاسم في "+city+".":"لا توجد متاجر في "+city+" حالياً."}</p></div>`}`}
 function catStores(){const s=$("#q").value.trim();
-const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||window.jkPers()||t.k==kf)&&(kf=="all"||window.jkPers()||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
+const L=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city&&(!window.__jkStorePageReady||!window.__jkStorePageIds||window.__jkStorePageIds.indexOf(String(t.sid))>=0)&&mt(t,s)&&(cat=="all"||P.some(p=>p.t==i&&p.c==cat))&&(kf=="all"||window.jkPers()||t.k==kf)&&(kf=="all"||window.jkPers()||sf=="all"||t.sec==sf)).sort((a,b)=>(b.t.city==city)-(a.t.city==city));
 const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
 const pcH=window.jkPers()?`<div class="chips kfw sfw" role="group" aria-label="القسم">${cs.map(c=>`<button class="chip" data-c="${c[0]}" aria-pressed="${cat==c[0]}">${c[1]}</button>`).join("")}</div>`:"";
 return `${pcH}${kfH()}${sfH()}
@@ -16929,7 +16965,7 @@ const cs=[["f",jkCat("f"),"catf"],["c",jkCat("c"),"catc"]];
 const head=tf!==null?`<div class="card tc2"><button class="av" data-s="${tf}" aria-label="صفحة المتجر">${jkLG(T[tf])}</button><div><b>${T[tf].n}${ic("ok")}</b><small>${T[tf].city} · استلام من المتجر</small></div><button class="link" data-r="1">كل المنتجات</button></div>`:"";
 return head+`<div class="cats">${cs.map(c=>`<button class="cat" data-c="${c[0]}" aria-pressed="${cat==c[0]}"><span class="ic ${c[0]}">${ic(c[2])}</span><span>${c[1]}<small>${P.filter(p=>p.c==c[0]&&(tf===null||p.t==tf)).length} منتجات</small></span></button>`).join("")}</div>
 <h2>${cat=="all"?"كل المنتجات":jkCat(cat)}</h2>
-${L.length?`<div class="grid">${L.map(card).join("")}</div>`:`<div class="empty">${ic("search")}<p>ما لقينا نتائج. جرّب كلمة ثانية.</p></div>`}`}
+${L.length?`<div class="grid">${(window.jkProductBatch?window.jkProductBatch(L):L).map(card).join("")}</div>${window.jkProductMoreHtml?window.jkProductMoreHtml():""}`:`<div class="empty">${ic("search")}<p>ما لقينا نتائج. جرّب كلمة ثانية.</p></div>`}`}
 function cartV(){if(!cnt())return `<div class="empty big"><div class="art"><i class="d d1"></i><i class="d d2"></i><i class="d d3"></i><div class="m">${ic("cart")}</div></div><h3>قائمة نواقصي فارغة</h3><p>ابدأ بتصفح المتاجر وأضف المنتجات</p><button class="cta2" data-n="home">${ic("store")}تصفح المتاجر</button></div>`;
 const sids=[...new Set(Object.keys(cart).map(i=>P.find(x=>x.id==i).t))];
 const cstep=p=>{const q=cart[p.id];return `<div class="qs"><button data-m="${p.id}" aria-label="${q<=jkMin(p)?"حذف":"إنقاص"}">${ic(q<=jkMin(p)?"trash":"minus")}</button><b>${q}</b><button data-a="${p.id}" aria-label="زيادة">${ic("plus")}</button></div>`};
@@ -20350,9 +20386,9 @@ var _r=render;render=function(){_r.apply(this,arguments);try{obs()}catch(e){}};
 try{var _q=document.getElementById("q"),_qt;if(_q)_q.addEventListener("input",function(){clearTimeout(_qt);_qt=setTimeout(function(){try{window.jkCatalogSearch&&window.jkCatalogSearch(_q.value)}catch(e){}},500)})}catch(e){}
 /* أي صفحة غير القائمة الرئيسية تحتاج كل المنتجات: أسرّع تحميل الدفعات المتبقية، وصفحة المتجر تطلب متجرها أولاً */
 var _g=go;go=function(t){try{
-  if(t=="store"&&typeof sv!="undefined")JKDB.need([sv]);
-  else if(t=="prods"&&typeof tf!="undefined"&&tf!==null)JKDB.need([tf]);
-  else if(t=="prods")JKDB.needAll();
+  if(t=="store"&&typeof sv!="undefined"){ /* loaded by the server-side product pager */ }
+  else if(t=="prods"&&typeof tf!="undefined"&&tf!==null){ /* store products are loaded by catalog_products_filtered_page_v2 */ }
+  else if(t=="prods"){ /* store directory is server-paged; do not bulk-fetch every product */ }
   else if(t=="orders"){JKDB.need((orders||[]).map(function(o){return o.st}))}
   else if(t=="cart"){JKDB.need(Object.keys(cart).map(function(i){var p=P.find(function(x){return x.id==i});return p&&p.t}))}
   else if(t&&/^(m|tools|pkg|nst)/.test(t)){var m=[];try{m=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}JKDB.need(m)}
@@ -20399,6 +20435,51 @@ render=function(){_r.apply(this,arguments);try{pagerize()}catch(e){console.warn(
 <script type="jk/def" id="jk-srvdebt">(function(){var _d=window.jkMyDebt;
 /* المستحق: القيمة المحسوبة على الخادم (my_counters) إن توفرت، وإلا الحساب المحلي */
 if(typeof _d==="function")window.jkMyDebt=function(){var v=window.JKDB&&JKDB.serverDebt&&JKDB.serverDebt();return v!=null?v:_d()};})();</script>
+<script type="jk/def" id="jk-nav-refresh">(function(){
+/* تحديث البيانات عند كل دخول لأي صفحة (بدون إغلاق التطبيق).
+   تظهر البيانات الحالية فوراً، ثم تُجلب الجديدة من الخادم ويُعاد الرسم. */
+var GAP=3000,CAT={home:1,prods:1,store:1,fol:1,cart:1};
+var prev=null,last={},busy={},again={},pend={},chain=Promise.resolve(),touching=0;
+document.addEventListener("touchstart",function(){touching=1},{passive:true,capture:true});
+["touchend","touchcancel"].forEach(function(n){document.addEventListener(n,function(){touching=0},{passive:true,capture:true})});
+function uiBusy(){var a=document.activeElement;return !!touching||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
+function logged(){try{return !!(JKDB.me&&JKDB.me()&&JKDB.me().uid)}catch(e){return false}}
+function isMg(t){return /^(tools$|nst$|pkg$|m)/.test(t)}
+function key(){return [tab,tab=="store"?sv:"",tab=="prods"?tf:"",isMg(tab)&&typeof mgt!="undefined"?mgt:""].join("|")}
+function scopes(t){
+  if(CAT[t])return["catalog"];
+  if(!logged())return[];
+  if(t=="orders")return["orders"];
+  return isMg(t)?["catalog+me","orders"]:["me"]}
+function apply(sc){
+  if(uiBusy()){pend[sc]=1;return}
+  delete pend[sc];
+  try{window.jkApplyScope&&window.jkApplyScope(sc)}catch(e){console.error("[jk-nav] apply",e)}}
+function pull(sc){
+  if(!window.JKDB||!JKDB.refresh||navigator.onLine===false)return;
+  if(busy[sc]){again[sc]=1;return}
+  var wait=GAP-(Date.now()-(last[sc]||0));
+  busy[sc]=1;
+  setTimeout(function(){
+    chain=chain.then(function(){
+      last[sc]=Date.now();again[sc]=0;
+      return Promise.resolve(JKDB.refresh(sc)).then(function(){apply(sc)})
+    }).catch(function(e){console.warn("[jk-nav] "+sc,e)}).then(function(){
+      busy[sc]=0;if(again[sc]){again[sc]=0;pull(sc)}})
+  },Math.max(0,wait))}
+function check(){
+  var k;try{k=key()}catch(e){return}
+  if(k===prev)return;
+  var first=prev===null;prev=k;
+  if(first)return; /* التشغيل الأول له تحديثه الخاص */
+  scopes(tab).forEach(pull);
+  if(isMg(tab))try{window.jkApprovalCheck&&window.jkApprovalCheck()}catch(e){}}
+var _r=render;
+render=function(){var out=_r.apply(this,arguments);setTimeout(check,0);return out};
+/* طبّق التحديث المؤجل بعد انتهاء الكتابة/اللمس */
+setInterval(function(){if(!uiBusy())Object.keys(pend).forEach(apply)},1000);
+setTimeout(check,0);
+})();</script>
 <script id="jk-run">(function(){var G=window.__jkGate,done=0;
 function run(){var L=[].slice.call(document.querySelectorAll('script[type="jk/def"]'));G.rel=1;
  L.forEach(function(o){var n=document.createElement("script");[].forEach.call(o.attributes,function(a){if(a.name!="type")n.setAttribute(a.name,a.value)});n.text=o.text;o.parentNode.replaceChild(n,o)});
@@ -21504,13 +21585,17 @@ var busy=0,asking=0,lastKey="",lastId="";
 function say(m){if(typeof window.toast=="function")window.toast(m);else alert(m)}
 /* مباشرة إلى Supabase: بوابة store-api لا تسمح بهذه المسارات، والحماية بصلاحيات القاعدة */
 var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y";
+var SECURE_STORE_RPC=/^\/rest\/v1\/rpc\/(is_customer_blocked|receive_purchase|report_customer|set_customer_block|set_order_buyer_store|store_purchases)$/;
 function call(m,p,b,again){
   if(navigator.onLine===false)return Promise.reject({offline:1});
   var a=auth();if(!a)return Promise.reject({status:401});
-  return fetch(SB+p,{method:m,headers:{apikey:KEY,Authorization:"Bearer "+a.at,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined}).then(function(r){
+  var sm=m==="POST"?SECURE_STORE_RPC.exec(p):null;
+  var headers={apikey:KEY,Authorization:"Bearer "+a.at,"Content-Type":"application/json"};
+  var request=sm?fetch(SB+"/functions/v1/secure-store-rpc",{method:"POST",headers:headers,body:JSON.stringify({action:sm[1],params:b||{}})}):fetch(SB+p,{method:m,headers:headers,body:b?JSON.stringify(b):undefined});
+  return request.then(function(r){
     /* تجديد الجلسة عبر طبقة التطبيق ثم إعادة المحاولة مرة واحدة */
     if(r.status==401&&!again)return window.jkServerRequest("GET","/rest/v1/notifications?select=id&limit=1").then(function(){return call(m,p,b,1)});
-    return r.text().then(function(x){var j=x?JSON.parse(x):null;if(!r.ok)throw j;return j})})}
+    return r.text().then(function(x){var j=x?JSON.parse(x):null;if(!r.ok)throw j;return sm?(j&&j.data):j})})}
 function uid(){try{return window.crypto.randomUUID()}catch(e){return "ap-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10)}}
 function auth(){try{var a=JSON.parse(localStorage.getItem("jk_sb"));return a&&a.at?a:null}catch(e){return null}}
 window.jkDirect=call;
@@ -22903,4 +22988,226 @@ html body .mz-g.fh-l .fh-r>svg{position:absolute;top:22px;inset-inline-end:14px;
 html body .fn-seg:has(~ .fh-hero) .fn-dt{height:40px;border-radius:11px!important;font-size:14px}
 html body .fn-seg:has(~ .fh-hero) .fn-dt.on{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 4px rgba(60,30,20,.15)}
 </style>
+<script id="jk-page-entry-sync">
+/* ===== Page-entry sync: refresh the active screen from the server =====
+   Keeps the existing local-first cache and existing resume/online sync.
+   A screen is rendered from cached data immediately; this layer then
+   refreshes its relevant server scope without restarting the application. */
+(function(){
+  if (window.__jkPageEntrySyncV1) return;
+  window.__jkPageEntrySyncV1 = true;
+
+  var running = Object.create(null);
+  var lastStarted = Object.create(null);
+  var MIN_GAP = 2500;
+
+  function currentScope(){
+    var t = "home";
+    try { t = String(window.tab || "home"); } catch(e) {}
+    if (t === "orders") return "orders";
+    if (t === "tools" || t === "mgr") return "catalog+me";
+    if (/^(home|prods|store|fol|cart)$/.test(t)) return "catalog";
+    return "me";
+  }
+
+  function signedIn(){
+    try {
+      var m = window.JKDB && window.JKDB.me && window.JKDB.me();
+      return !!(m && m.uid);
+    } catch(e) { return false; }
+  }
+
+  function refreshActivePage(reason){
+    if (!signedIn() || document.hidden || navigator.onLine === false) return Promise.resolve();
+    var db = window.JKDB;
+    if (!db || typeof db.refresh !== "function") return Promise.resolve();
+    var scope = currentScope();
+    var now = Date.now();
+    if (running[scope]) return running[scope];
+    if (reason === "route" && now - (lastStarted[scope] || 0) < MIN_GAP) return Promise.resolve();
+    lastStarted[scope] = now;
+
+    var uid = "";
+    try { uid = String(db.me().uid); } catch(e) {}
+    var task;
+    if (scope === "orders") {
+      task = Promise.resolve().then(function(){ return db.refresh("orders"); }).then(function(){
+        if (signedIn() && String(db.me().uid) === uid && typeof window.jkApplyScope === "function") window.jkApplyScope("orders");
+      });
+    } else {
+      task = Promise.resolve().then(function(){ return db.refresh(scope); }).then(function(){
+        if (signedIn() && String(db.me().uid) === uid && typeof window.jkApplyScope === "function") window.jkApplyScope(scope);
+      });
+    }
+    running[scope] = task.catch(function(err){
+      console.warn("[jk-page-sync] refresh failed", scope, err);
+    }).then(function(){ running[scope] = null; });
+    return running[scope];
+  }
+
+  // Refresh after the destination screen has been selected and rendered.
+  var originalGo = window.go;
+  if (typeof originalGo === "function") {
+    window.go = function(){
+      var result = originalGo.apply(this, arguments);
+      setTimeout(function(){ refreshActivePage("route"); }, 80);
+      return result;
+    };
+  }
+
+  // Initial authenticated screen, including a cold app launch.
+  function initial(){ setTimeout(function(){ refreshActivePage("launch"); }, 700); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initial, {once:true});
+  else initial();
+
+  // Returning from background and network recovery refresh the current page.
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) setTimeout(function(){ refreshActivePage("resume"); }, 120);
+  });
+  window.addEventListener("pageshow", function(){ setTimeout(function(){ refreshActivePage("resume"); }, 120); });
+  window.addEventListener("focus", function(){ setTimeout(function(){ refreshActivePage("resume"); }, 120); });
+  window.addEventListener("online", function(){ setTimeout(function(){ refreshActivePage("online"); }, 250); });
+  window.addEventListener("appStateChange", function(e){
+    if (e && e.detail && e.detail.isActive) setTimeout(function(){ refreshActivePage("resume"); }, 120);
+  });
+})();
+
+</script>
+
+<script id="jk-product-pagination">
+(function(){
+  /* المنتجات: عرض 10 ثم 10 إضافية مع الاحتفاظ بالبحث والتصنيفات الحالية */
+  var PAGE=10, shown=PAGE, key="", busy=false, observer=null, total=0;
+  function currentKey(rows){
+    var first=(rows||[]).slice(0,3).map(function(x){return x.id}).join(",");
+    var last=rows&&rows.length?rows[rows.length-1].id:"";
+    var q=document.getElementById("q");
+    return [q?q.value.trim():"",rows?rows.length:0,first,last].join("|");
+  }
+  window.jkProductBatch=function(rows){
+    var k=currentKey(rows);
+    if(k!==key){key=k;shown=PAGE;busy=false;}
+    total=rows.length;
+    return rows.slice(0,shown);
+  };
+  window.jkProductMoreHtml=function(){
+    var more=Math.max(0,total-shown);
+    if(!more)return "";
+    return '<div id="jk-pmore" class="jkmore"><button class="chip" type="button" data-pmore="1">عرض '+Math.min(PAGE,more)+' منتجات أخرى</button></div>';
+  };
+  function loadMore(){
+    if(busy)return;busy=true;shown+=PAGE;
+    var y=window.scrollY||0;
+    try{render();window.scrollTo(0,y)}finally{busy=false;}
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("[data-pmore]");
+    if(!b)return;e.preventDefault();e.stopPropagation();loadMore();
+  },true);
+  function observe(){
+    if(observer){observer.disconnect();observer=null;}
+    var el=document.getElementById("jk-pmore");
+    if(!el||!window.IntersectionObserver)return;
+    observer=new IntersectionObserver(function(entries){
+      if(entries[0]&&entries[0].isIntersecting){observer.disconnect();observer=null;loadMore();}
+    },{rootMargin:"350px"});
+    observer.observe(el);
+  }
+  var oldRender=window.render;
+  if(typeof oldRender==="function")window.render=function(){var r=oldRender.apply(this,arguments);try{if(window.tab==="prods")observe();else if(observer){observer.disconnect();observer=null;}}catch(e){}return r;};
+})();
+</script>
+
+<script id="jk-server-catalog-pagination">
+(function(){
+  "use strict";
+  var PAGE=10, storeIds=[], storeCursor=null, storeHasMore=true, storeBusy=false, storeReady=false, storeKey="", storeMode="home";
+  var productIds=[], productCursor=null, productHasMore=true, productBusy=false, productStore=null, productCategory="all", productQuery="", productPending=false;
+  function safeCity(){try{return typeof city!=="undefined"?String(city||""):window.jkCityGet()}catch(e){return window.jkCityGet?window.jkCityGet():"طرابلس"}}
+  function storeFilters(){
+    var mode=(typeof tab!=="undefined"&&tab==="prods"&&typeof tf!=="undefined"&&tf===null)?"sections":"home",personal=!!(window.jkPers&&window.jkPers());
+    return {mode:mode,city:safeCity(),kind:mode==="sections"&&!personal&&typeof kf!=="undefined"&&kf!=="all"?kf:null,section:mode==="sections"&&!personal&&typeof sf!=="undefined"&&sf!=="all"?sf:null,category:((mode==="home"||(mode==="sections"&&personal))&&typeof cat!=="undefined"&&cat!=="all")?cat:null,q:(document.getElementById("q")||{}).value||""};
+  }
+  function keyOf(f){return [f.mode,f.city,f.kind||"",f.section||"",f.category||"",f.q.trim()].join("|")}
+  function renderSafe(){try{if(typeof render==="function")render()}catch(e){console.warn("[jk-catalog] render",e)}}
+  function loadStorePage(reset){
+    if(!window.jkStoresPage||!window.JKDB||storeBusy)return Promise.resolve(0);
+    var f=storeFilters(),k=keyOf(f);
+    if(reset){storeIds=[];storeCursor=null;storeHasMore=true;storeReady=false;storeKey=k;window.__jkStorePageReady=false;window.__jkStorePageIds=[];}
+    else if(k!==storeKey)return loadStorePage(true);
+    if(!storeHasMore&&!reset)return Promise.resolve(0);
+    storeBusy=true;
+    return window.jkStoresPage({city:f.city,kind:f.kind,section:f.section,category:f.category,q:f.q.trim(),afterId:reset?null:storeCursor,limit:PAGE})
+      .then(function(rows){rows=Array.isArray(rows)?rows:[];
+        if(k!==storeKey)return 0;
+        if(rows.length&&window.JKDB.appendCatalogStores)window.JKDB.appendCatalogStores(rows);
+        rows.forEach(function(r){if(storeIds.indexOf(String(r.id))<0)storeIds.push(String(r.id))});
+        if(rows.length)storeCursor=rows[rows.length-1].id;
+        storeHasMore=rows.length===PAGE;storeReady=true;window.__jkStorePageReady=true;window.__jkStorePageIds=storeIds.slice();storeBusy=false;renderSafe();return rows.length;
+      },function(e){storeBusy=false;storeReady=true;console.warn("[jk-catalog] stores page",e);renderSafe();return 0});
+  }
+  function loadProductPage(reset){
+    if((typeof tab!=="undefined"&&tab==="store"?typeof sv==="undefined":(typeof tf==="undefined"||tf===null))||!window.jkCatalogPage||!window.JKDB)return Promise.resolve(0);
+    var storeIndex=(typeof tab!=="undefined"&&tab==="store")?(typeof sv!=="undefined"?sv:null):tf;var t=typeof T!=="undefined"&&storeIndex!==null?T[storeIndex]:null;if(!t||t.sid==null)return Promise.resolve(0);
+    var sid=String(t.sid),catValue=(typeof tab!=="undefined"&&tab==="store")?(typeof skc!=="undefined"?skc:"all"):(typeof cat!=="undefined"?cat:"all"),searchValue=(typeof tab!=="undefined"&&tab==="store")?(typeof sq!=="undefined"?sq:""):((document.getElementById("q")||{}).value||"");
+    if(reset){productIds=[];productCursor=null;productHasMore=true;productStore=sid;productCategory=catValue;productQuery=searchValue.trim();}
+    else if(productStore!==sid||productCategory!==catValue||productQuery!==searchValue.trim())return loadProductPage(true);
+    if(productBusy){if(reset)productPending=true;return Promise.resolve(0)}
+    if(!productHasMore&&!reset)return Promise.resolve(0);
+    productBusy=true;
+    return window.jkCatalogPage({storeId:t.sid,category:catValue==="all"?null:catValue,q:searchValue.trim()||null,afterId:reset?0:(productCursor||0),limit:PAGE})
+      .then(function(rows){rows=Array.isArray(rows)?rows:[];
+        if(productStore!==sid||productCategory!==catValue||productQuery!==searchValue.trim()){productBusy=false;if(productPending){productPending=false;setTimeout(function(){loadProductPage(true)},0)}return 0;}
+        if(rows.length&&window.JKDB.appendCatalogProducts)window.JKDB.appendCatalogProducts(rows);
+        rows.forEach(function(r){if(productIds.indexOf(String(r.id))<0)productIds.push(String(r.id))});
+        if(rows.length)productCursor=rows[rows.length-1].id;
+        productHasMore=rows.length===PAGE;productBusy=false;productPending=false;renderSafe();return rows.length;
+      },function(e){productBusy=false;console.warn("[jk-catalog] products page",e);if(productPending){productPending=false;setTimeout(function(){loadProductPage(true)},0)}renderSafe();return 0});
+  }
+  window.jkBatch=function(L){
+    if(!storeReady)return (L||[]).slice(0,PAGE);
+    var allowed={};storeIds.forEach(function(x){allowed[x]=1});
+    return (L||[]).filter(function(x){return x&&x.t&&allowed[String(x.t.sid)]});
+  };
+  window.jkMoreHtml=function(){
+    if(storeBusy)return '<div class="jkmore"><span class="chip" aria-live="polite">جارٍ تحميل المتاجر…</span></div>';
+    return storeReady&&storeHasMore?'<div id="jkmore" class="jkmore"><button class="chip" data-more="1" type="button">عرض 10 متاجر أخرى</button></div>':"";
+  };
+  window.jkProductBatch=function(rows){
+    var allowed={};productIds.forEach(function(x){allowed[x]=1});
+    return (rows||[]).filter(function(x){return allowed[String(x.id)]});
+  };
+  window.jkProductMoreHtml=function(){
+    return productBusy?'<div class="jkmore"><span class="chip">جارٍ تحميل المنتجات…</span></div>':(productHasMore&&productStore?'<div id="jk-pmore" class="jkmore"><button class="chip" type="button" data-pmore="1">عرض 10 منتجات أخرى</button></div>':"");
+  };
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-more]"):null;
+    if(b){e.preventDefault();e.stopImmediatePropagation();loadStorePage(false);return;}
+    var p=e.target&&e.target.closest?e.target.closest("[data-pmore]"):null;
+    if(p){e.preventDefault();e.stopImmediatePropagation();loadProductPage(false);return;}
+  },true);
+  document.addEventListener("change",function(e){if(e.target&&e.target.id==="city")setTimeout(function(){loadStorePage(true)},0)},true);
+  document.addEventListener("input",function(e){if(e.target&&e.target.id==="sq"){clearTimeout(window.__jkProdSearchTimer);window.__jkProdSearchTimer=setTimeout(function(){loadProductPage(true)},350)}},true);
+  document.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("[data-sk]"):null;if(b)setTimeout(function(){loadProductPage(true)},0);var c=e.target&&e.target.closest?e.target.closest("[data-c]"):null;if(c&&typeof tab!=="undefined"&&tab==="prods"&&typeof tf!=="undefined"&&tf!==null)setTimeout(function(){loadProductPage(true)},0)},false);
+  if(typeof sgrid==="function")sgrid=function(){var q=(typeof sq!=="undefined"?sq:"").trim(),allowed={};productIds.forEach(function(x){allowed[x]=1});var rows=(typeof P!=="undefined"?P:[]).filter(function(p){return p.t==sv&&allowed[String(p.id)]&&(typeof skc==="undefined"||skc==="all"||p.cat==skc)&&p.n.includes(q)});var out=rows.map(card).join("");if(productBusy)out+='<div class="jkmore" style="grid-column:1/-1"><span class="chip">جارٍ تحميل المنتجات…</span></div>';else if(productHasMore)out+='<div class="jkmore" style="grid-column:1/-1"><button class="chip" type="button" data-pmore="1">عرض 10 منتجات أخرى</button></div>';return out||(!productBusy?'<div class="empty" style="grid-column:1/-1">'+ic("search")+'<p>ما لقينا منتجات.</p></div>':'')};
+  document.addEventListener("click",function(e){
+    var b=e.target&&e.target.closest?e.target.closest("[data-kf],[data-sf]"):null;
+    if(b)setTimeout(function(){loadStorePage(true)},0);
+  },false);
+  var oldGo=window.go;
+  if(typeof oldGo==="function")window.go=function(t){var r=oldGo.apply(this,arguments);setTimeout(function(){
+    if(t==="home"||t==="prods")loadStorePage(true);
+    if(t==="store"||t==="prods"&&typeof tf!=="undefined"&&tf!==null)loadProductPage(true);
+  },40);return r};
+  var oldRender=window.render;
+  if(typeof oldRender==="function")window.render=function(){var r=oldRender.apply(this,arguments);try{
+    if(typeof tab!=="undefined"&&(tab==="home"||(tab==="prods"&&typeof tf!=="undefined"&&tf===null))){var f=storeFilters(),k=keyOf(f);if(k!==storeKey&&!storeBusy)loadStorePage(true)}
+    if(typeof tab!=="undefined"&&((tab==="prods"&&typeof tf!=="undefined"&&tf!==null)||tab==="store")){var ix=tab==="store"?(typeof sv!=="undefined"?sv:null):tf,t=typeof T!=="undefined"&&ix!==null?T[ix]:null;if(t&&String(t.sid)!==productStore&&!productBusy)loadProductPage(true)}
+  }catch(e){}return r};
+  // Initial page: do not wait for the legacy local-cache list.
+  setTimeout(function(){loadStorePage(true)},900);
+  window.jkCatalogPager={stores:function(){return loadStorePage(false)},products:function(){return loadProductPage(false)},reset:function(){return loadStorePage(true)}};
+})();
+</script>
+
 </html>
