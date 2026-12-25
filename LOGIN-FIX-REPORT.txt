@@ -1,6 +1,0 @@
-Jumlati login reliability patch
-1) Added a 25-second timeout to the authentication request so the login button cannot spin forever.
-2) Added clear Arabic messages for connection timeout, rate limiting, and temporary authentication service errors.
-3) Made the login submit flow always re-enable the button and display rejected request errors.
-4) No database schema, RLS, RPC permissions, Edge Function deployment, or credentials were changed.
-5) JavaScript syntax check passed for the modified inline script.
