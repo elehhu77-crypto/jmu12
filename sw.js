@@ -1,0 +1,117 @@
+/* جملتي kr — Service Worker
+   - يحفظ الصفحة والأيقونات ليفتح التطبيق بدون إنترنت.
+   - لا يلمس أبداً طلبات Supabase (rest / auth / functions): تبقى مباشرة على الشبكة.
+   - عند تحديث index.html يصل التحديث تلقائياً عند توفر الإنترنت (النسخة المحفوظة فوراً، والجديدة عند الفتح التالي).
+   لإجبار تحديث الكاش بعد تعديل هذا الملف غيّر رقم VERSION. */
+const VERSION = 'v203';
+const SHELL = 'jk-shell-' + VERSION;
+const RUNTIME = 'jk-rt-' + VERSION;
+const SHELL_URLS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const RT_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+// ملفات خارجية تُحفظ مسبقاً عند أول فتح بالإنترنت: قارئ الباركود/QR والخط
+const EXTRA_SCRIPTS = [
+  'https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js',
+  'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js'
+];
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap';
+const RT_MAX = 150;
+
+async function precacheExtras() {
+  try {
+    const rt = await caches.open(RUNTIME);
+    await Promise.all(EXTRA_SCRIPTS.map(async (u) => {
+      try { if (!(await rt.match(u))) { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await rt.put(u, r); } } catch (_) {}
+    }));
+    let css = await rt.match(FONT_CSS);
+    if (!css) { try { const r = await fetch(FONT_CSS, { mode: 'cors' }); if (r.ok) { await rt.put(FONT_CSS, r.clone()); css = r; } } catch (_) {} }
+    if (css) {
+      const txt = await css.clone().text();
+      const urls = [...new Set((txt.match(/https:\/\/fonts\.gstatic\.com[^)'"\s]+/g) || []))];
+      await Promise.all(urls.map(async (u) => {
+        try { if (!(await rt.match(u))) { const r = await fetch(u, { mode: 'cors' }); if (r.ok) await rt.put(u, r); } } catch (_) {}
+      }));
+    }
+  } catch (_) {}
+}
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(SHELL);
+    await Promise.all(SHELL_URLS.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+    await self.skipWaiting();
+  })());
+  e.waitUntil(precacheExtras());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    const keep = [SHELL, RUNTIME];
+    for (const k of await caches.keys()) if (!keep.includes(k)) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+function isAppNav(url) {
+  const p = url.pathname;
+  return p.endsWith('/') || p.endsWith('/index.html') || !/\.[a-z0-9]+$/i.test(p);
+}
+
+function isRuntimeCacheable(url) {
+  if (RT_HOSTS.includes(url.hostname)) return true;
+  // صور المتاجر والمنتجات فقط، وليس واجهات البيانات
+  return url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/storage/');
+}
+
+async function trim(cache, max) {
+  const keys = await cache.keys();
+  for (let i = 0; i < keys.length - max; i++) await cache.delete(keys[i]);
+}
+
+async function staleWhileRevalidate(req, name, max) {
+  const cache = await caches.open(name);
+  const hit = await cache.match(req);
+  const net = fetch(req).then((res) => {
+    if (res && (res.ok || res.type === 'opaque')) {
+      cache.put(req, res.clone()).then(() => max && trim(cache, max)).catch(() => {});
+    }
+    return res;
+  }).catch(() => null);
+  return hit || (await net) || Response.error();
+}
+
+async function navigate(e) {
+  const cache = await caches.open(SHELL);
+  const cached = await cache.match('./index.html');
+  const net = fetch(e.request).then((res) => {
+    if (res && res.ok) cache.put('./index.html', res.clone()).catch(() => {});
+    return res;
+  });
+  e.waitUntil(net.catch(() => {}));
+  if (!cached) {
+    return net.catch(() => new Response(
+      '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<body dir="rtl" style="font-family:sans-serif;text-align:center;padding:48px 20px">' +
+      '<h2>لا يوجد اتصال بالإنترنت</h2><p>افتح التطبيق مرة واحدة وأنت متصل ليعمل بعدها بدون إنترنت.</p></body>',
+      { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  }
+  // اعرض النسخة المحفوظة فوراً، والتحديث ينزل في الخلفية ويظهر عند الفتح التالي
+  return cached;
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin) {
+    if (req.mode === 'navigate') {
+      if (isAppNav(url)) e.respondWith(navigate(e));
+      return;
+    }
+    if (SHELL_URLS.some((u) => new URL(u, self.location.href).pathname === url.pathname)) {
+      e.respondWith(staleWhileRevalidate(req, SHELL));
+    }
+    return;
+  }
+  if (isRuntimeCacheable(url)) e.respondWith(staleWhileRevalidate(req, RUNTIME, RT_MAX));
+  // كل ما عدا ذلك (rest/v1 و auth/v1 و functions/v1 وخرائط وعناوين) يمر مباشرة بدون تدخل
+});

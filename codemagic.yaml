@@ -1,0 +1,125 @@
+workflows:
+  ios-release:
+    name: Jumlati kr iOS
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: jm
+    environment:
+      groups:
+        - signing
+      vars:
+        APP_STORE_APPLE_ID: 6756788058
+        BUNDLE_ID: com.myompany.jumlatikr
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Prepare www
+        script: |
+          mkdir -p www
+          for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
+            if [ -f "$f" ]; then mv "$f" www/; fi
+          done
+      - name: Install
+        script: npm install
+      - name: Add iOS
+        script: |
+          npx cap add ios --packagemanager CocoaPods
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'نستخدم الكاميرا لقراءة الباركود و QR'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 'نستخدم موقعك لتحسين تجربة الخدمة'" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :ITSAppUsesNonExemptEncryption bool false" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string 'لحفظ صورة رمز حسابك في ألبوم الصور'" ios/App/App/Info.plist
+          sips -s format jpeg www/icon-512.png --out /tmp/icon.jpg
+          sips -s format png -z 1024 1024 /tmp/icon.jpg --out ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+          sed -i '' "s/platform :ios, '13.0'/platform :ios, '15.0'/" ios/App/Podfile
+          sed -i '' "s/IPHONEOS_DEPLOYMENT_TARGET = 13.0/IPHONEOS_DEPLOYMENT_TARGET = 15.0/g" ios/App/App.xcodeproj/project.pbxproj
+          perl -pi -e "s/assertDeploymentTarget\(installer\)/assertDeploymentTarget(installer)\n  installer.pods_project.targets.each { |t| t.build_configurations.each { |c| c.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0' } }/" ios/App/Podfile
+          npx cap sync ios
+          # --- Push Notifications ---
+          cat > ios/App/App/App.entitlements <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>aps-environment</key><string>production</string>
+          </dict></plist>
+          EOF
+          perl -pi -e 's/(\s*)ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;/$1ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;$1CODE_SIGN_ENTITLEMENTS = App\/App.entitlements;/' ios/App/App.xcodeproj/project.pbxproj
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string remote-notification" ios/App/App/Info.plist
+      - name: Set up signing
+        script: |
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" --type IOS_APP_STORE --create
+          keychain add-certificates
+          xcode-project use-profiles --project ios/App/App.xcodeproj
+      - name: Build
+        script: |
+          BN=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+          xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App \
+            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1)) MARKETING_VERSION=1.0.6" || {
+              echo "===== ERRORS ====="
+              grep -h -i -A3 "error:" /tmp/xcodebuild_logs/*.log | head -60
+              exit 65
+            }
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-release:
+    name: Jumlati kr Android
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      android_signing:
+        - jumlati_keystore
+      vars:
+        PACKAGE_NAME: com.myompany.jumlatikr
+      node: 22
+      java: 21
+    scripts:
+      - name: Prepare www
+        script: |
+          mkdir -p www
+          for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
+            if [ -f "$f" ]; then mv "$f" www/; fi
+          done
+      - name: Install
+        script: npm install
+      - name: Add Android
+        script: |
+          npx cap add android
+          npx cap sync android
+          # --- الأذونات (الإشعارات + الكاميرا + الإنترنت) ---
+          M=android/app/src/main/AndroidManifest.xml
+          perl -pi -e 's#</manifest>#    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />\n    <uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.INTERNET" />\n</manifest>#' "$M"
+          # --- التوقيع ورقم الإصدار ---
+          G=android/app/build.gradle
+          perl -pi -e "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
+          perl -pi -e 's/versionName "1.0"/versionName "1.0.6"/' "$G"
+          perl -0pi -e 's/(buildTypes \{\s*release \{)/$1\n            signingConfig signingConfigs.release/; s/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/' "$G"
+      - name: Android icon
+        script: |
+          R=android/app/src/main/res
+          for d in mdpi:48:108:72 hdpi:72:162:108 xhdpi:96:216:144 xxhdpi:144:324:216 xxxhdpi:192:432:288; do
+            IFS=: read -r name legacy canvas inner <<< "$d"
+            out="$R/mipmap-$name"
+            sips -s format png -z $legacy $legacy www/icon-512.png --out "$out/ic_launcher.png"
+            cp "$out/ic_launcher.png" "$out/ic_launcher_round.png"
+            sips -s format png -z $inner $inner www/icon-512.png --out /tmp/fg.png
+            sips -p $canvas $canvas --padColor FFFFFF /tmp/fg.png --out "$out/ic_launcher_foreground.png"
+          done
+      - name: Check target SDK
+        script: |
+          grep -q "targetSdkVersion = 36" android/variables.gradle
+          grep -q 'versionName "1.0.6"' android/app/build.gradle
+      - name: Build AAB
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
