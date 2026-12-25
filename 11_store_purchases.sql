@@ -157,3 +157,17 @@ grant execute on function public.store_purchases(bigint,bigint) to authenticated
 grant execute on function public.receive_purchase(bigint,jsonb) to authenticated;
 
 commit;
+
+-- تعديل: السماح بتغيير «الطلب لـ» (أو إرجاعه شخصياً) ما دامت البضاعة لم تُستلم
+create or replace function public.set_order_buyer_store(p_order_id bigint, p_store_id bigint)
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  if p_store_id is not null and not coalesce(private.has_store_permission(p_store_id,'p'), false) then
+    raise exception 'not allowed';
+  end if;
+  update public.orders set buyer_store_id = p_store_id
+   where id = p_order_id and customer_id = (select auth.uid())
+     and (p_store_id is null or store_id <> p_store_id)
+     and received_at is null;
+  if not found then raise exception 'order not found'; end if;
+end $$;
