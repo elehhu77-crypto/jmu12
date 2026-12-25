@@ -17755,10 +17755,11 @@ return h+'<div class="ax-ft">جملتي kr · سوق الجملة بين يدي�
 
 <script type="jk/def">
 /* QR encoder (byte mode, ECC M, versions 1-6) */
-window.mkQR=function(txt){
+window.mkQR=function(txt,minV){
 var b=[].slice.call(new TextEncoder().encode(txt));
 var V=[null,[26,10,1],[44,16,1],[70,26,1],[100,18,2],[134,24,2],[172,16,4]],AL=[null,[],[6,18],[6,22],[6,26],[6,30],[6,34]];
-var ver=0;for(var v=1;v<=6;v++){var t=V[v],dc=t[0]-t[1]*t[2];if(b.length<=dc-2){ver=v;break}}
+if(minV)V[4]=[100,16,4];
+var ver=0;for(var v=minV||1;v<=(minV?4:6);v++){var t=V[v],dc=t[0]-t[1]*t[2];if(b.length<=dc-2){ver=v;break}}
 if(!ver)return null;
 var T=V[ver],tot=T[0],ecl=T[1],nb=T[2],dcw=tot-ecl*nb,size=17+4*ver;
 var ex=[],lg=[],x=1;for(var i=0;i<255;i++){ex[i]=x;lg[x]=i;x<<=1;if(x&256)x^=0x11d}
@@ -17783,7 +17784,7 @@ for(i=0;i<size;i++){setF(6,i,i%2==0);setF(i,6,i%2==0)}
 var ap=AL[ver];ap.forEach(function(ay,ia){ap.forEach(function(ax,ib){
 if((ia==0&&ib==0)||(ia==0&&ib==ap.length-1)||(ia==ap.length-1&&ib==0))return;
 for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)setF(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!=1)})});
-function fmt(m,real){var data_=m,rem=data_;for(var k=0;k<10;k++)rem=(rem<<1)^((rem>>9)*0x537);var bt=(data_<<10|rem)^0x5412;
+function fmt(m,real){var data_=minV?16|m:m,rem=data_;for(var k=0;k<10;k++)rem=(rem<<1)^((rem>>9)*0x537);var bt=(data_<<10|rem)^0x5412;
 var g=function(n){return((bt>>n)&1)!=0};
 for(k=0;k<=5;k++)setF(8,k,g(k));setF(8,7,g(6));setF(8,8,g(7));setF(7,8,g(8));for(k=9;k<15;k++)setF(14-k,8,g(k));
 for(k=0;k<8;k++)setF(size-1-k,8,g(k));for(k=8;k<15;k++)setF(8,size-15+k,g(k));setF(8,size-8,true)}
@@ -17805,9 +17806,9 @@ var gm=G;
 // write format for this mask on a copy
 var Mb=M,Fb=F;M=G;fmt(m);var p=pen(M);if(p<bp){bp=p;best=M.map(function(r){return r.slice()});bm=m}M=Mb;F=Fb}
 return best};
-window.qrSvg=function(txt){var q=mkQR(txt);if(!q)return "";var n=q.length,Q=4,d="";
+window.qrSvg=function(txt,label){var q=mkQR(txt,label?4:1);if(!q)return "";var n=q.length,Q=4,d="";
 q.forEach(function(r,y){r.forEach(function(c,x){if(c)d+="M"+(x+Q)+" "+(y+Q)+"h1v1h-1z"})});
-var w=n+2*Q;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges"><rect width="'+w+'" height="'+w+'" fill="#fff"/><path d="'+d+'" fill="#1F1514"/></svg>'};
+var w=n+2*Q;return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges"><rect width="'+w+'" height="'+w+'" fill="#fff"/><path d="'+d+'" fill="#1F1514"/>'+(label?'<rect x="'+(w/2-9)+'" y="'+(w/2-2.5)+'" width="18" height="5" rx="1" fill="#fff"/><text x="'+(w/2)+'" y="'+(w/2+1)+'" text-anchor="middle" direction="ltr" font-family="Arial,sans-serif" font-weight="700" font-size="2.8" textLength="16" lengthAdjust="spacingAndGlyphs" shape-rendering="geometricPrecision" fill="#1F1514">'+String(label).replace(/[^0-9]/g,"")+'</text>':'')+'</svg>'};
 </script>
 <script type="jk/def">
 (function(){
@@ -17825,7 +17826,7 @@ var hd='<div class="qx-hd"><button class="qx-bk" data-qbk="1" aria-label="رجو
 if(g)return '<div class="qx">'+hd+'<div class="qx-guest"><div class="ic">'+ic("qr")+'</div><b>سجّل الدخول لعرض رمزك</b><p>رمز QR الخاص بك يتولّد بعد تسجيل الدخول<br>ليتعرّف عليك التاجر بسرعة</p><button class="go" data-lo="1">تسجيل الدخول</button><div style="margin-top:14px"><button data-scan="1" style="color:var(--red);font-weight:700">أو امسح رمز QR</button></div></div></div>';
 var n0="";try{n0=String(JKDB.myNo()||"")}catch(e){}
 var hd2='<div class="qx-hd"><button class="qx-bk" data-qbk="1" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h1 style="text-align:center">رمز حسابي</h1><button type="button" class="qx-bk" data-qsh="1" aria-label="مشاركة"><svg viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button></div>';
-return '<div class="qx">'+hd2+'<div class="qv"><div class="qv-top" style="justify-content:center!important"><span class="qv-t" style="margin:0 auto;text-align:center">بطاقة تعريف الحساب</span></div><div class="qv-box" style="border:0!important;box-shadow:none!important;background:transparent!important"><div class="qz-qr" id="qxb">'+qrSvg(payload(s))+'</div></div><p class="qv-h">اعرض هذا الرمز للتاجر ليتعرّف على حسابك</p>'+(n0?'<div class="qv-line"></div><div class="qv-l">معرّف</div><button type="button" class="qv-id" data-qcp="'+esc(n0)+'" aria-label="نسخ معرف"><bdi>'+esc(n0)+'</bdi><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button><small class="qv-c">اضغط للنسخ</small>':'')+'</div></div>'};
+return '<div class="qx">'+hd2+'<div class="qv"><div class="qv-top" style="justify-content:center!important"><span class="qv-t" style="margin:0 auto;text-align:center">بطاقة تعريف الحساب</span></div><div class="qv-box" style="border:0!important;box-shadow:none!important;background:transparent!important"><div class="qz-qr" id="qxb">'+qrSvg(payload(s),window.JKDB&&JKDB.myNo&&JKDB.myNo())+'</div></div><p class="qv-h">اعرض هذا الرمز للتاجر ليتعرّف على حسابك</p>'+(n0?'<div class="qv-line"></div><div class="qv-l">معرّف</div><button type="button" class="qv-id" data-qcp="'+esc(n0)+'" aria-label="نسخ معرف"><bdi>'+esc(n0)+'</bdi><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></button><small class="qv-c">اضغط للنسخ</small>':'')+'</div></div>'};
 var _r=render;
 render=function(){if(tab!="qr")return _r();var t=tab,d=window.debtsV;tab="debts";window.debtsV=window.qrV;try{_r()}finally{window.debtsV=d;tab=t}};
 function img(cb){var svg=document.querySelector("#qxb svg");if(!svg)return;var x=new XMLSerializer().serializeToString(svg),im=new Image(),no="";try{no=String(JKDB.myNo()||"")}catch(e){}
@@ -18275,6 +18276,8 @@ var _pkI=window.mgiGet(),_pkManaged=[];
 try{_pkManaged=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(_pkE){}
 if(!T[_pkI]||_pkManaged.indexOf(_pkI)<0){if(_pkManaged.length&&T[_pkManaged[0]])_pkI=_pkManaged[0]}
 var sk0=String((T[_pkI]||{}).k||"").trim();
+/* القائمة المأخوذة وقت التشغيل قد تكون الاحتياطية (بلا نوع متجر): حدّثها من بيانات السيرفر عند العرض */
+try{var _pl=JKDB.plans();if(_pl&&_pl.length){window.PKS.length=0;Array.prototype.push.apply(window.PKS,_pl)}}catch(_e){}
 var srt=window.PKS.filter(function(p){
   if(!p.sk)return false;
   if(!sk0)return false;
