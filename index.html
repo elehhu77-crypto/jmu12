@@ -10917,10 +10917,10 @@ var URL_="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7
 var USE_GW=true,GWU=URL_+"/functions/v1/store-api",
 GWT={stores:1,products:1,store_categories:1,store_shipping:1,shipping_zones:1,store_subscriptions:1,plans:1,cities:1,follows:1,store_staff:1,store_customers:1,customer_requests:1,debts:1,debt_payments:1,debt_reminders:1,store_invoices:1,notifications:1,orders:1,wallets:1,wallet_transactions:1,profiles:1,app_versions:1};
 var GWR={place_order:1,subscribe_plan:1,redeem_card:1,request_topup:1,leave_store:1,lookup_user:1,respond_staff_invite:1};
-var PUR_RPC=/^\/rest\/v1\/rpc\/(set_order_buyer_store|store_purchases|receive_purchase)$|^\/rest\/v1\/orders\?select=buyer_store_id,received_at&/;
+var PUR_RPC=/^\/rest\/v1\/rpc\/(set_order_buyer_store|store_purchases|receive_purchase|my_dashboard)$|^\/rest\/v1\/orders\?select=buyer_store_id,received_at&/;
 function gwOK(path){return !!(USE_GW&&!PUR_RPC.test(path||"")&&/^\/rest\/v1\/(?:rpc\/[a-z_]+|[a-z_]+)(?:\?|$)/.test(path||""))}
 function gwAuthBody(p,body){return JSON.stringify({a:"auth",p:p,b:body})}
-function gwBody(method,path,body,prefer){return JSON.stringify({m:method,p:path,b:body==null?null:body,pf:prefer||null})}
+function gwBody(method,path,body,prefer){if(method!=="GET"&&!/\/rpc\/(my_store_stats|track_)/.test(path)&&typeof FRESH=="object")FRESH={};return JSON.stringify({m:method,p:path,b:body==null?null:body,pf:prefer||null})}
 var LS=window.localStorage,SP=Storage.prototype,rawGet=SP.getItem,rawSet=SP.setItem,rawRem=SP.removeItem;
 function lget(k){try{return rawGet.call(LS,k)}catch(e){return null}}
 function lset(k,v){try{rawSet.call(LS,k,v)}catch(e){}}
@@ -10992,6 +10992,11 @@ var PRE={},CACHEU=URL_+"/functions/v1/public-cache",PREV={},NOSYNC=0; /* PREV: �
 var JK_PAGE_SIZE=100;
 var JK_COOL=0; /* بعد رد 429 لا نرسل قراءات جديدة حتى تنتهي نافذة الحد (دقيقة) */
 function jkRateErr(){var e=new Error("prefetch HTTP 429");e.status=429;return e}
+/* بيانات لا تعرضها لوحة التاجر: لا يعاد جلبها منها إن جُلبت خلال 5 دقائق. أي حفظ يلغي ذلك. */
+var FRESH={},FRESH_MS=5*60000,SLOW=/^\/rest\/v1\/(follows|store_customers|customer_requests|wallets|product_private|store_categories|store_shipping|shipping_zones|store_subscriptions|rpc\/my_store_stats)\b/;
+function jkOnDash(){try{return tab==="tools"}catch(e){return false}}
+function jkFresh(k){return jkOnDash()&&!!FRESH[k]&&Date.now()-FRESH[k]<FRESH_MS}
+window.jkForceFresh=function(){FRESH={}};
 function directPrefetchPage(path){
   return (window.__jkAuthP||Promise.resolve()).then(function(){if(Date.now()<JK_COOL)throw jkRateErr();return fetch(GWU,{method:"POST",headers:hdr(),body:gwBody("GET",path)})})
     .then(function(r){if(r.status===429){JK_COOL=Date.now()+60000;throw jkRateErr()}if(!r.ok)throw new Error("prefetch HTTP "+r.status);return r.json()});
@@ -11075,8 +11080,14 @@ function prefetch(scope){
       var retry=function(path,n){var t=0;var run=function(){return directPrefetch(path).catch(function(e){if((e&&e.status===429)||++t>=n)throw e;return new Promise(function(r){setTimeout(r,700*t)}).then(run)})};return run()};
       var ownIds=null,ownBad=0,rowsKey="jk_ownrows_v1:"+ME.uid;
       var saved=[];try{saved=JSON.parse(lget(rowsKey)||"[]")||[]}catch(e){}
+      if(!window.JKDASH)try{window.JKDASH=JSON.parse(lget("jk_dash_v1:"+ME.uid)||"null")}catch(e){}
       jkShowOwn(saved); /* آخر نسخة محفوظة تظهر قبل انتظار الشبكة */
-      var mineTask=retry("/rest/v1/my_stores?select=*",3).then(function(a){
+      var oneCall=api("POST","/rest/v1/rpc/my_dashboard",{}).then(function(d){
+        if(!d||!Array.isArray(d.stores))throw new Error("bad dashboard");
+        window.JKDASH=d.stats||{};try{lset("jk_dash_v1:"+ME.uid,JSON.stringify(window.JKDASH))}catch(e){}
+        return d.stores},
+        function(e){console.warn("[jkdb] my_dashboard",e);return retry("/rest/v1/my_stores?select=*",3)});
+      var mineTask=oneCall.then(function(a){
         a=a||[];var own=[],meta={};
         a.forEach(function(x){meta[String(x.id)]=x;if(String(x.owner_id)===String(ME.uid))own.push(x.id)});
         ownIds=own;
@@ -11120,10 +11131,10 @@ function prefetch(scope){
   /* نطاق catalog (تحديث كل دقيقة): المتابَعون وعضوية الفريق فقط، بدون بقية بيانات الحساب */
   if(scope==="catalog")meP=meP.slice(0,2);
   P=P.concat(meP);
-  var rest=P.map(function(path){if(PRE[path]!==undefined)return Promise.resolve();return directPrefetch(path).then(function(j){if(j!=null)PRE[path]=j},function(e){console.warn("[jkdb] prefetch",path,e)})});
-  if(ME)rest.push(api("POST","/rest/v1/rpc/my_store_stats",{}).then(function(a){var o={s:{},p:{}};(a||[]).forEach(function(x){(x.kind=="s"?o.s:o.p)[x.id]=+x.n||0});window.JKSTATS=o}).catch(function(e){}));
+  var rest=P.map(function(path){if(PRE[path]!==undefined||(SLOW.test(path)&&PREV[path]!==undefined&&jkFresh(path)))return Promise.resolve();return directPrefetch(path).then(function(j){if(j!=null){PRE[path]=j;FRESH[path]=Date.now()}},function(e){console.warn("[jkdb] prefetch",path,e)})});
+  if(ME&&!(window.JKSTATS&&jkFresh("/rest/v1/rpc/my_store_stats")))rest.push(api("POST","/rest/v1/rpc/my_store_stats",{}).then(function(a){FRESH["/rest/v1/rpc/my_store_stats"]=Date.now();var o={s:{},p:{}};(a||[]).forEach(function(x){(x.kind=="s"?o.s:o.p)[x.id]=+x.n||0});window.JKSTATS=o}).catch(function(e){}));
   /* الجداول المحمّلة حسب الصفحة: تُحدَّث فقط إن سبق فتح صفحتها، ولا تُجلب أبداً من نطاق catalog */
-  if(ME&&scope!=="catalog")Object.keys(LZS).forEach(function(g){if(LZS[g]&&(LZS[g].ok||LZS[g].cached))rest.push(lzFetch(g).catch(function(){}))});
+  if(ME&&scope!=="catalog"&&!jkOnDash())Object.keys(LZS).forEach(function(g){if(LZS[g]&&(LZS[g].ok||LZS[g].cached))rest.push(lzFetch(g).catch(function(){}))});
   return Promise.all([storeTask,productTask,planTask,cityTask].concat(rest));
 }
 /* ===== عرض فوري: نسخة مخزّنة من آخر بيانات تُعرض مباشرة، ثم تتحدّث في الخلفية ===== */
@@ -17971,16 +17982,24 @@ function jkOwnKnown(){try{var me=window.JKDB&&JKDB.me&&JKDB.me();if(!me||!me.uid
 window.jkAutoOwn=function(){if(window.__jkAutoOwn)return;window.__jkAutoOwn=1;var n=0;(function go1(){var wait=Math.min(60000,5000*Math.pow(2,n));setTimeout(function(){if(tab!="tools"&&tab!="mgm"&&tab!="acct"){window.__jkAutoOwn=0;return}n++;try{JKDB.refresh("catalog+me").then(function(){if(!window.__jkOwnFail){window.__jkAutoOwn=0;if(window.jkApplyScope){try{jkApplyScope("catalog+me");return}catch(e){}}try{render()}catch(e){}}else go1()},go1)}catch(e){go1()}},wait)})()};window.jkRetryOwn=function(b){try{b.disabled=true;b.textContent="جارٍ التحميل…"}catch(e){}var done=function(){try{location.reload()}catch(e){}};
 try{JKDB.refresh("catalog+me").then(function(){if(window.jkApplyScope&&!window.__jkOwnFail){try{jkApplyScope("catalog+me");return}catch(e){}}done()},done)}catch(e){done()}};
 function jkMg(){var m=[];try{m=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}return m.filter(function(i){return T[i]})}
+/* أرقام المتجر: من my_dashboard، ومن البيانات المحلية إن لم تتوفر */
+function jkCnt(i){
+  var os=orders.filter(function(o){return o.st==i}),loc=P.filter(function(p){return p.t==i}).length;
+  var id=window.jkSid&&window.jkSid(i),d=window.JKDASH&&window.JKDASH[id];
+  var nw=os.filter(function(o){return window.moNew&&window.moNew(o)}).length,pp=os.filter(function(o){return !o.rj&&o.ac&&o.s==1}).length;
+  if(!d)return{products:loc,fresh:nw,preparing:pp};
+  var full=window.JKDB&&JKDB.has&&JKDB.has(i);
+  return{products:full?loc:d.products,fresh:Math.max(nw,d["new"]),preparing:d.preparing}}
 window.toolsV=function(){
 var s={};try{s=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){}
 var nm=String(s.name||"حسابي").replace(/[<>&"]/g,"");
 var mg=jkMg();
-var np=mg.reduce(function(a,i){return a+P.filter(function(p){return p.t==i}).length},0);
+var np=mg.reduce(function(a,i){return a+jkCnt(i).products},0);
 var ts=0;mg.forEach(function(i){orders.forEach(function(o){if(o.st==i)ts+=o.t})});var hero=mg.length?'<div class="ms-hero"><span><i class="hi"><svg class="i" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9h18M9 20v-6h6v6"/></svg></i><b>'+mg.length+'</b><small>متجر</small></span><span><i class="hi"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><b>'+np+'</b><small>منتج</small></span><span><i class="hi"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h16a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V7zM3 7l12-3v3M17 14h2"/></svg></i><b>'+f(ts)+'</b><small>إجمالي المبيعات</small></span></div>':'';
 var body,skel=0;
 if(mg.length){
 body=mg.map(function(i){var t=T[i],op=t.op!==false,sub=!!(window.pkCurG&&window.pkCurG(i));
-var np2=P.filter(function(p){return p.t==i}).length,os=orders.filter(function(o){return o.st==i}),sales=os.reduce(function(a,o){return a+o.t},0),nw=os.filter(function(o){return window.moNew&&window.moNew(o)}).length;var pp=os.filter(function(o){return !o.rj&&o.ac&&o.s==1}).length;
+var cnt=jkCnt(i),np2=cnt.products,os=orders.filter(function(o){return o.st==i}),sales=os.reduce(function(a,o){return a+o.t},0),nw=os.filter(function(o){return window.moNew&&window.moNew(o)}).length;var pp=cnt.preparing;nw=cnt.fresh;
 return '<div class="ms-c'+(nw?' hn':'')+'">'
 +'<button class="ms-h" data-mg="'+i+'"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></span>'+(nw?'':'<em class="ms-st'+(sub&&op?'':' off')+'">'+(!sub?'غير مفعّل':(op?'مفتوح الآن':'مغلق'))+'</em>')+(nw?'<span class="mo-rb mo-nw">'+nw+' طلب جديد</span>':'')+'</button>'
 +'<div class="ms-s"><span><i class="sx a"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><b>'+np2+'</b><small>منتج</small></span><span><i class="sx b"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>'+pp+'</b><small>قيد التجهيز</small></span><span><i class="sx c"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></i><b'+(nw?' style="color:var(--red)"':'')+'>'+nw+'</b><small>طلب جديد</small></span></div>'
@@ -20467,6 +20486,7 @@ function refresh(){
   /* تحديث بيانات السيرفر فقط، دون إعادة تحميل الصفحة (الإعلانات والبانر لا تتأثر) */
   if(!(window.JKDB&&JKDB.refresh)){location.reload();return}
   busy=true;var t0=Date.now(),fin=false;
+  try{window.jkForceFresh&&window.jkForceFresh()}catch(e){}
   el.style.transition="transform .2s,opacity .2s";el.style.opacity=1;el.style.transform="translateY(66px)";el.classList.add("spin");
   var done=function(){if(fin)return;fin=true;
     setTimeout(function(){el.classList.remove("spin");hide();busy=false},Math.max(0,1200-(Date.now()-t0)))};
@@ -20494,7 +20514,7 @@ var _g=go;go=function(t){try{
   else if(t=="prods")JKDB.needAll();
   else if(t=="orders"){JKDB.need((orders||[]).map(function(o){return o.st}))}
   else if(t=="cart"){JKDB.need(Object.keys(cart).map(function(i){var p=P.find(function(x){return x.id==i});return p&&p.t}))}
-  else if(t&&/^(m|tools|pkg|nst)/.test(t)){var m=[];try{m=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}JKDB.need(m)}
+  else if(t&&/^(m|pkg|nst)/.test(t)){var m=[];try{m=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}JKDB.need(m)}
 }catch(e){}return _g.apply(this,arguments)};
 })();</script>
 <script type="jk/def" id="jk-pager">(function(){
@@ -20607,7 +20627,7 @@ var P=window.__jkPre||Promise.resolve();if(document.documentElement.classList.co
 <script id="jk-sync-coordinator">(function(){
 /* مزامنة موحدة: تعمل في الواجهة فقط، وتستأنف عند العودة/الشبكة، مع منع التداخل وإعادة المحاولة بتدرج. */
 var last={catalog:0,me:0},busy={catalog:null,me:null},failed={catalog:0,me:0},retryAt={catalog:0,me:0},timer=null,lastUid="";
-var PERIOD={catalog:60000,me:300000},BASE=5000,MAX=120000;
+var PERIOD={catalog:180000,me:600000},BASE=5000,MAX=120000;
 var pend={catalog:0,me:0},touching=0,lastTouch=0;
 /* لا تعيد رسم الصفحة والمستخدم يكتب أو يلمس الشاشة (يسبب تجمّد/ضياع الإدخال) */
 document.addEventListener("touchstart",function(){touching=1;lastTouch=Date.now()},{passive:true,capture:true});
@@ -20630,10 +20650,12 @@ function run(kind,force){
  },function(e){failed[kind]=Math.min(failed[kind]+1,8);retryAt[kind]=Date.now()+delay(kind);console.warn("[jk-sync] "+kind+" refresh failed",e)}).then(function(){busy[kind]=null});
  busy[kind]=task;return task;
 }
+var lastResume=0;
 function resume(){
  if(!active())return;
  var uid=identity();if(uid!==lastUid){lastUid=uid;last.catalog=0;last.me=0;failed.catalog=0;failed.me=0;retryAt.catalog=0;retryAt.me=0}
- Promise.all([run("catalog",true),run("me",true)]).then(function(){
+ var now=Date.now();if(now-lastResume<30000)return;lastResume=now; /* visibility وfocus وpageshow تأتي معاً */
+  Promise.all([run("catalog",true),run("me",true)]).then(function(){
    if(!active()||identity()!==uid)return;
    return window.JKDB.refresh("orders").then(function(){if(window.jkApplyScope)window.jkApplyScope("orders")}).catch(function(e){console.warn("[jk-sync] orders resume failed",e)});
  });
@@ -20645,7 +20667,7 @@ function tick(){if(!active())return;
 function start(){if(timer)return;lastUid=identity();timer=setInterval(tick,10000);
  document.addEventListener("visibilitychange",function(){if(!document.hidden)resume()});
  window.addEventListener("pageshow",resume);window.addEventListener("focus",resume);
- window.addEventListener("online",function(){last.catalog=0;last.me=0;failed.catalog=0;failed.me=0;retryAt.catalog=0;retryAt.me=0;resume()});
+ window.addEventListener("online",function(){lastResume=0;last.catalog=0;last.me=0;failed.catalog=0;failed.me=0;retryAt.catalog=0;retryAt.me=0;resume()});
  window.addEventListener("offline",function(){});
  window.addEventListener("appStateChange",function(e){if(e&&e.detail&&e.detail.isActive)resume()});
 }
