@@ -6,7 +6,9 @@
     "contentInset": "always",
     "includePlugins": [
       "@capacitor-community/screen-brightness",
-      "onesignal-cordova-plugin"
+      "onesignal-cordova-plugin",
+      "@capacitor/filesystem",
+      "@capacitor/share"
     ]
   },
   "android": {
