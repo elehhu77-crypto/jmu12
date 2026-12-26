@@ -11115,7 +11115,7 @@ function prefetch(scope){
 
   productTask=Promise.all([storeTask,productTask]).then(function(){return pbFetch(ps,scope)});
   var P=["/rest/v1/store_categories?select=*&order=id","/rest/v1/store_shipping?select=*","/rest/v1/shipping_zones?select=*&order=id","/rest/v1/store_subscriptions?select=store_id,plan_id,started_at&is_current=eq.true"];
-  var meP=ME?(["/rest/v1/follows?select=store_id","/rest/v1/store_staff?select=store_id&user_id=eq."+ME.uid+"&status=eq.ok","/rest/v1/store_customers?select=*&order=id","/rest/v1/customer_requests?select=*&order=id","/rest/v1/store_staff?select=id,store_id,name&user_id=eq."+ME.uid+"&status=eq.pending","/rest/v1/notifications?select=*&order=created_at.desc&limit=200","/rest/v1/product_private?select=*","/rest/v1/profiles?select=*","/rest/v1/orders?select=id,store_id,cartons,pieces,total,delivery_fee,delivery_address,payment_method,delivery_mode,status,created_at,pickup_slot,pickup_code,city,customer_name,customer_phone,accepted,rejected,is_manual,request_id,order_items(product_id,qty,unit,unit_price)&order=id.desc&limit=10"]):[];
+  var meP=ME?(["/rest/v1/follows?select=store_id","/rest/v1/store_staff?select=store_id&user_id=eq."+ME.uid+"&status=eq.ok","/rest/v1/store_customers?select=*&order=id","/rest/v1/customer_requests?select=*&order=id","/rest/v1/store_staff?select=id,store_id,name&user_id=eq."+ME.uid+"&status=eq.pending","/rest/v1/notifications?select=*&order=created_at.desc&limit=200","/rest/v1/wallets?select=balance","/rest/v1/product_private?select=*","/rest/v1/profiles?select=*","/rest/v1/orders?select=id,store_id,cartons,pieces,total,delivery_fee,delivery_address,payment_method,delivery_mode,status,created_at,pickup_slot,pickup_code,city,customer_name,customer_phone,accepted,rejected,is_manual,request_id,order_items(product_id,qty,unit,unit_price)&order=id.desc&limit=10"]):[];
   /* نطاق catalog (تحديث كل دقيقة): المتابَعون وعضوية الفريق فقط، بدون بقية بيانات الحساب */
   if(scope==="catalog")meP=meP.slice(0,2);
   P=P.concat(meP);
@@ -11402,25 +11402,14 @@ function pbHas(i){var id=SIDS[i];return PB.complete||(id!=null&&!!PB.done[id])}
    الجداول الثقيلة لا تُجلب عند التشغيل. أول قراءة لأي مفتاح يخصها (من الصفحة نفسها) تبدأ جلبها:
    تظهر النسخة المحفوظة فوراً إن وُجدت، ثم تُحدَّث من الخادم وتُعاد الرسم. */
 var WTX_MORE=[],WTX_END=0,WTX_BUSY=0;
-/* اختيار محفظة الدولة المسجلة في ملف المستخدم، لا أول صف عشوائي */
-function walletCountry(){
-  var pr=(SNAP&&SNAP.prof)||(PRE["/rest/v1/profiles?select=*"]||[])[0]||(PREV["/rest/v1/profiles?select=*"]||[])[0]||{};
-  return String(pr.country_code||"LY").toUpperCase();
-}
-function walletReadPath(){return "/rest/v1/wallets?select=balance,country_code&user_id=eq."+encodeURIComponent(ME.uid)+"&country_code=eq."+encodeURIComponent(walletCountry())+"&limit=1"}
-function walletTxPath(){return "/rest/v1/wallet_transactions?select=*&country_code=eq."+encodeURIComponent(walletCountry())+"&order=created_at.desc&limit=10"}
-var WALP="",WAL_P=null;
+var WALP="/rest/v1/wallets?select=balance",WAL_P=null;
+/* رصيد وحركات جديدة من الخادم (عند كل دخول لصفحة المحفظة) */
 function walletFresh(){
   if(!ME||isOffline())return Promise.reject({offline:1});
   if(WAL_P)return WAL_P;
   load();lzReset();
-  var profilePath="/rest/v1/profiles?select=*&id=eq."+encodeURIComponent(ME.uid)+"&limit=1";
-  WAL_P=directPrefetch(profilePath).then(function(pr){
-    if(pr&&pr[0]){SNAP.prof=pr[0];PRE["/rest/v1/profiles?select=*"]=pr;}
-    WALP=walletReadPath();LZG.wallet.f.wtx=walletTxPath();
-    return Promise.all([directPrefetch(WALP),lzFetch("wallet")]);
-  }).then(function(a){
-    var r=a[0]||[];PREV[WALP]=r;SNAP.wal=r[0]||{balance:0,country_code:walletCountry()};VIEW={};WAL_P=null;
+  WAL_P=Promise.all([directPrefetch(WALP),lzFetch("wallet")]).then(function(a){
+    var r=a[0]||[];PREV[WALP]=r;SNAP.wal=r[0]||{balance:0};VIEW={};WAL_P=null;
     try{var o=jp(lget(SWRK),null);if(o&&o.pre&&o.u===swrUid()){o.pre[WALP]=r;lset(SWRK,JSON.stringify(o))}}catch(e){}
   },function(e){WAL_P=null;throw e});
   return WAL_P}
@@ -11428,7 +11417,7 @@ function moreWallet(){
   if(!ME||WTX_END||WTX_BUSY||isOffline())return Promise.resolve(0);
   var have=(LZD.wtx||[]).length;if(have<10){WTX_END=1;return Promise.resolve(0)}
   WTX_BUSY=1;
-  return api("GET","/rest/v1/wallet_transactions?select=*&country_code=eq."+encodeURIComponent(walletCountry())+"&order=created_at.desc&limit=10&offset="+(have+WTX_MORE.length)).then(function(rows){
+  return api("GET","/rest/v1/wallet_transactions?select=*&order=created_at.desc&limit=10&offset="+(have+WTX_MORE.length)).then(function(rows){
     rows=Array.isArray(rows)?rows:[];
     rows.forEach(function(t){WTX_MORE.push({t:t.title,a:+t.amount,d:ms(t.created_at)})});
     if(rows.length<10)WTX_END=1;WTX_BUSY=0;return rows.length},function(e){WTX_BUSY=0;throw e})}
@@ -11500,7 +11489,7 @@ function load(){
   SNAP.notes=gg("/rest/v1/notifications?select=*&order=created_at.desc&limit=200");
   SNAP.invs=(LZD.invs||[]).slice();
   SNAP.dists=(LZD.dists||[]).slice();
-  var wr=ME&&WALP?getSync(WALP):[];SNAP.wal=wr?(wr[0]||{balance:0,country_code:walletCountry()}):{balance:0,unk:1};
+  var wr=ME?getSync(WALP):[];SNAP.wal=wr?(wr[0]||{balance:0}):{balance:0,unk:1};
   SNAP.wtx=(LZD.wtx||[]).slice();
   SNAP.prof=ME?(g("/rest/v1/profiles?select=*")[0]||null):null;
   if(SNAP.prof&&SNAP.prof.deletion_requested_at&&!window.__delPending&&!window.__delCancelled){window.__delCancelled=true;api("POST","/rest/v1/rpc/cancel_account_deletion",{}).then(function(){SNAP.prof.deletion_requested_at=null;note("تم إلغاء طلب حذف حسابك")}).catch(function(e){console.error("[jkdb] cancel deletion",e)})}
@@ -18139,20 +18128,14 @@ go(from&&from!="debts"?from:"acct")});
 
 
 <script type="jk/def" id="wsh-js">(function(){
-var KEY="jk_wallet_v1:"+(ME&&ME.uid?ME.uid:"guest")+":"+walletCountry(),W={bal:0,tx:[],unk:1};
+var KEY="jk_wallet_v1",W={bal:0,tx:[]};
 try{var j=JSON.parse(localStorage.getItem(KEY)||"null");if(j&&typeof j.bal=="number"&&Array.isArray(j.tx))W=j}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(W))}catch(e){}}
 var seen=null;
 function sync(force){try{var s=localStorage.getItem(KEY);if(!force&&s===seen)return;seen=s;var j=JSON.parse(s||"null");if(j&&typeof j.bal=="number"&&Array.isArray(j.tx))W=j}catch(e){}}
 function fresh(){
   if(!window.JKDB||!JKDB.walletFresh)return;
-  JKDB.walletFresh().then(function(){
-    var sw=(window.SNAP&&SNAP.wal)||{balance:0},rows=(window.SNAP&&SNAP.wtx)||[];
-    W.bal=Number(sw.balance)||0;W.unk=0;
-    W.tx=rows.map(function(t){return{t:t.title,a:Number(t.amount)||0,d:(new Date(t.created_at)).getTime()}});
-    save();sync(true);
-    if(typeof tab!="undefined"&&tab==="wallet"&&document.querySelector(".wl2")){var y=scrollY;render();scrollTo(0,y)}
-  },function(e){console.warn("[wallet] refresh",e)})}
+  JKDB.walletFresh().then(function(){sync(true);if(typeof tab!="undefined"&&tab==="wallet"&&document.querySelector(".wl2")){var y=scrollY;render();scrollTo(0,y)}},function(e){console.warn("[wallet] refresh",e)})}
 var IC={
 plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M5 12h14M13 6l6 6-6 6"/>',
 ck:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',chev:'<path d="M15 6l-6 6 6 6"/>',
@@ -18167,8 +18150,7 @@ var GW=[
 {id:"ewallet",n:"محفظة إلكترونية",s:"الدفع عبر تطبيق المحفظة",i:"wal",fee:2},
 {id:"transfer",n:"تحويل مصرفي",s:"تحويل من حسابك البنكي",i:"bank",fee:2}];
 function dig(s){return String(s||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[^0-9]/g,"")}
-function walletCurrency(){var c=walletCountry();return c==="AE"?"د.إ":c==="EG"?"ج.م":c==="SA"?"ر.س":c==="KW"?"د.ك":c==="QA"?"ر.ق":c==="BH"?"د.ب":c==="OM"?"ر.ع":c==="US"?"$":"د.ل"}
-function fm(n){return (Number(n)||0).toLocaleString("en-US",{maximumFractionDigits:3})+" "+walletCurrency()}
+function fm(n){return typeof f=="function"?f(n*1000):n+" د.ل"}
 window.WALLET_BAL=function(){sync();return W.bal};
 window.WALLET_CREDIT=function(a,title){if(!(a>0))return false;W.bal+=a;W.tx.unshift({t:title,a:a,d:Date.now()});save();return true};
 window.WALLET_DEBIT=function(a,title){sync();if(!(a>0)||W.bal<a)return false;W.bal-=a;W.tx.unshift({t:title,a:-a,d:Date.now()});save();return true};
@@ -18180,7 +18162,7 @@ sync();if(!document.querySelector(".wl2"))setTimeout(fresh,0); /* دخول جد�
 var h=orig();var top=h.split('<div class="wl-c">')[0];
 var tot=W.tx.reduce(function(a,t){return a+((+t.a||0)>0?+t.a:0)},0),last=W.tx.filter(function(t){return t.a>0})[0];
 var o=top+'<div class="wl-c wl2">'
-+'<div class="wl-l"><div class="wl-hd"><small>الرصيد الحالي · '+walletCountry()+'</small></div><b class="wl-n"><span class="wl-v">'+(W.unk?"…":fm(W.bal).replace(/\s*[^ ]+$/,""))+'</span><span class="wl-u">'+walletCurrency()+'</span></b></div>'
++'<div class="wl-l"><div class="wl-hd"><small>الرصيد الحالي</small></div><b class="wl-n"><span class="wl-v">'+(W.unk?"…":fm(W.bal).replace(/\s*د\.ل\s*$/,""))+'</span><span class="wl-u">د.ل</span></b></div>'
 +'<div class="wl-ft">'
 +'<button class="wl-add" data-wadd="1">'+sv("plus")+'شحن الرصيد</button></div></div>'
 ;
@@ -18213,7 +18195,7 @@ var p=document.querySelector("#wsh .p");if(!p)return;var h="";
 if(step=="home"){
 SEL=SEL||GW[0].id;
 h=top(1,'data-wx="1"')
-+'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b></span><em>'+walletCountry()+'</em></div>'
++'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b></span><em>LYD</em></div>'
 +'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>'
 +'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv("ticket")+'</span><span class="x"><b>تعبئة كرت من المنصة</b><small class="tp-fee">قم بتعبئة كرت الدفع المسبق</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>'
 +GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small class="tp-fee">نسبة العمولة '+g.fee+'%</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
