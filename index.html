@@ -17088,7 +17088,7 @@ function jkSusGuard(){
   /* 2) صفحة متجر موقوف لغير مالكه: ارجع للرئيسية */
   if(tab=="store"&&T[sv]&&T[sv].sus&&jkSusMine().indexOf(sv)<0){tab="home";sv=0}
   /* الشخصي يفتح القطاعي فقط، والتجاري يفتح الجملة والمسوّقين والمصانع فقط (ومعاينة متجره) */
-  if(tab=="store"&&T[sv]&&(window.jkPers()?T[sv].k!="r":T[sv].k=="r"&&!window.jkHasStoreAt(sv))){tab="home";sv=0}
+  if(tab=="store"&&T[sv]&&!window.jkHasStoreAt(sv)&&(window.jkPers()?T[sv].k!="r":T[sv].k=="r")){tab="home";sv=0}
   /* 3) تجميد لوحة تحكم المالك */
   var mgt=(tab=="tools"||tab=="mgr"||/^mg/.test(tab)),mine=jkSusMine();
   if(mgt&&mine.length){jkSusShow(T[mine[0]])}else jkSusHide()}
@@ -17206,7 +17206,11 @@ let sq="",skc="all";
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-kf]");if(!b)return;kf=kf==b.dataset.kf?"all":b.dataset.kf;sf="all";render()});
 document.addEventListener("click",e=>{const b=e.target.closest("button[data-sf]");if(!b)return;sf=b.dataset.sf;render()});
 function sgrid(){const q=sq.trim(),L=P.filter(p=>p.t==sv&&(skc=="all"||p.cat==skc)&&p.n.includes(q));
+if(!L.length&&!q&&window.JKDB&&JKDB.has&&!JKDB.has(sv)&&!P.some(p=>p.t==sv)){JKDB.need([sv]);return skel()}
 return L.length?L.map(card).join(""):`<div class="empty" style="grid-column:1/-1">${ic("search")}<p>ما لقينا منتجات.</p></div>`}
+/* بطاقات تحميل إلى أن تصل منتجات المتجر من السيرفر */
+function skel(){const c='<div class="p jksk" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>';
+return '<style>.jksk{pointer-events:none}.jksk i{display:block;border-radius:10px;background:linear-gradient(90deg,var(--line) 25%,var(--card) 50%,var(--line) 75%);background-size:200% 100%;animation:jksk 1.3s linear infinite}.jksk .a{aspect-ratio:1}.jksk .b{height:14px;width:75%;margin-top:10px}.jksk .c{height:14px;width:45%;margin-top:8px}.jksk .d{height:38px;margin-top:10px}@keyframes jksk{from{background-position:200% 0}to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.jksk i{animation:none}}</style>'+c.repeat(4)+'<span role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">جارٍ تحميل المنتجات</span>'}
 function storeV(){const t=T[sv],ps=P.filter(p=>p.t==sv),cs=window.jkCats?window.jkCats(sv):[];if(cs.indexOf(skc)<0)skc="all";
 return `<div class="sv-wrap"><section><div class="sv-cov"><button class="sv-back" data-bk="1" aria-label="رجوع">${ic("back")}</button><button class="sv-back sv-share" data-shr="${t.n}" aria-label="مشاركة المتجر"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="sv-back sv-menu" id="svm" aria-label="القائمة" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="sv-mn" id="svmn" hidden><button type="button" data-lat="${t.lat==null?'':t.lat}" data-lng="${t.lng==null?'':t.lng}" data-nm="${encodeURIComponent(t.n||'')}" data-loc="${encodeURIComponent(t.n+' '+(t.adr||'')+' '+t.city)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>موقع المتجر</span></button>${t.k=="w"?`<button type="button" data-dl="${sv}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg><span>الوكلاء والموزعون</span></button>`:""}<button data-shr="${t.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>مشاركة المتجر</span></button><button data-cpl="${t.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>نسخ الرابط</span></button></div></div>
 <div class="sv-info"><div class="sv-lg">${jkLG(t)}</div><div class="sv-t"><h1>${t.n}${ic("ok")}</h1><p class="sv-sub">${[t.city,((window.jkSecs?window.jkSecs():[]).filter(x=>x[0]==t.sec)[0]||[])[1]].filter(Boolean).join(" · ")}</p></div></div></section>
@@ -17668,7 +17672,7 @@ return h+L.map(function(o){return '<div class="card"><div class="oh"><b>طلب #
 window.profV=function(){var se={};try{se=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){}
 var g=!se.ph;var nm=(se.name||"زائر").replace(/[<>&]/g,"");
 var row=function(k,v){return '<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>'+k+'</small><b>'+v+'</b></div>'};
-var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><small style="display:block;margin-bottom:8px">نوع الحساب</small><div style="display:flex;gap:8px">'+[["p","شخصي"],["biz","تجاري"]].map(function(t){var on=window.atype()==t[0];return '<button data-at="'+t[0]+'" class="atg" style="'+(t[0]=="biz"&&!window.jkHasStore()?"opacity:.45;":"")+'flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px;border-radius:12px;font-weight:700;border:1.5px solid var(--red);'+(on?'background:var(--red);color:#fff':'color:var(--red)')+'">'+ic(t[0]=="biz"?"store":"user")+t[1]+'</button>'}).join("")+'</div>'+(window.jkHasStore()?'':'<small style="display:block;margin-top:8px;color:var(--mut)">الحساب التجاري يتطلب امتلاك متجر (قطاعي، جملة، مصنع أو مسوّق)</small>')+'</div>'+'</div>';
+var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><div class="oh"><small>نوع الحساب</small><b>'+window.atypeL()+'</b></div></div></div>';
 if(g)h+='<div class="card" style="text-align:center"><p style="color:var(--mut);font-size:13px;margin-bottom:10px">سجّل الدخول عشان تحفظ بياناتك وطلباتك</p><button class="acr" data-lo="1" style="justify-content:center;margin-top:0">'+ic("user")+'<span>تسجيل الدخول</span></button></div>';
 if(!g)h+='<button class="acr" data-del="1" style="color:var(--red);justify-content:center">'+'<span style="text-align:center">حذف الحساب</span></button>';return h};
 (function(){
@@ -17695,7 +17699,7 @@ d.addEventListener("click",function(e){if(e.target===d||e.target.closest("[data-
 document.body.appendChild(d);document.documentElement.style.overflow="hidden"};
 window.atype=function(){try{return(localStorage.getItem("jk_atype")=="biz"&&window.jkHasStore())?"biz":"p"}catch(e){return "p"}};
 window.atypeL=function(){return window.atype()=="biz"?"حساب تجاري":"حساب شخصي"};
-document.addEventListener("click",function(e){var b=e.target.closest("[data-at]");if(!b)return;var v=b.getAttribute("data-at");if(v=="biz"&&!window.jkHasStore()){e.stopImmediatePropagation();e.preventDefault();window.nsFrom="acct";go("tools");return}try{localStorage.setItem("jk_atype",v)}catch(x){}if(v=="biz")go("tools");else if(tab=="tools")go("acct");else render()});
+document.addEventListener("click",function(e){var b=e.target.closest("#axsw [data-at]");if(!b)return;var v=b.getAttribute("data-at");if(v=="biz"&&!window.jkHasStore()){e.stopImmediatePropagation();e.preventDefault();window.nsFrom="acct";go("tools");return}try{localStorage.setItem("jk_atype",v)}catch(x){}if(v=="biz")go("tools");else if(tab=="tools")go("acct");else render()});
 (function(){var ok=false;
 function sess(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){return {}}}
 function ask(){if(document.getElementById("lco"))return;var d=document.createElement("div");d.id="lco";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");
@@ -19902,7 +19906,7 @@ var b=e.target.closest&&e.target.closest("button.ax-row");if(!b)return;
 var n=b.getAttribute("data-n"),at=b.getAttribute("data-at");
 if(n!="tools"&&at!="biz")return;
 e.stopImmediatePropagation();e.preventDefault();
-if(at=="biz"&&!window.jkHasStore()){window.nsFrom="acct";go("tools");return}if(at=="biz"){try{localStorage.setItem("jk_atype","biz")}catch(x){}}
+if(at=="biz"&&!window.jkHasStore())window.nsFrom="acct";
 go("tools")},true);
 </script>
 
