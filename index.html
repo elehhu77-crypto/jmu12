@@ -14,6 +14,11 @@ var list=get("jk_countries")||[LY],code=get("jk_country")||"LY",nativeFetch=wind
 function cur(){return list.filter(function(c){return c.code===code})[0]||LY}
 function byDial(d){return list.filter(function(c){return c.dial_code===String(d)})[0]}
 window.jkCountry=cur;
+/* مدن بلد الحساب فقط: يتجاهل القائمة المخزّنة إن كانت لبلد آخر */
+window.jkCountryCities=function(db){var c=cur(),own=c.cities||[];db=db||[];
+  if(c.code==="LY"){var other=list.some(function(x){return x.code!=="LY"&&(x.cities||[]).indexOf(db[0])>-1});return other?[]:db}
+  if(!own.length)return db;
+  return db.some(function(n){return own.indexOf(n)>-1})?db:own.slice()};
 window.jkDefCity=function(){var c=cur();return c.code==="LY"?"طرابلس":((c.cities||[])[0]||"")};
 window.jkCCList=function(){return list.map(function(c){return{code:c.dial_code,name:c.name,flag:c.flag||"",pattern:c.phone_pattern,example:c.phone_example}})};
 function use(c){if(!c||c===code)return false;code=c;set("jk_country",c);money(document.body);return true}
@@ -16613,7 +16618,7 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${S[n]}</svg>
 const phi=p=>p.img?`<img class="pimg" alt="" decoding="async" src="${p.img}">`:ic(p.k);window.phi=phi;
 const P=[];
 const CITIES=(function(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}return ["طرابلس","بنغازي","مصراتة","البيضاء","الزاوية","زليتن","الخمس","غريان","صبراتة","سرت","أجدابيا","المرج","درنة","طبرق","سبها","أوباري","غات","مرزق","الكفرة","يفرن"]})();
-function jkCities(){try{var c=JKDB.cities();if(c&&c.length)return c}catch(e){}return CITIES}
+function jkCities(){try{var c=window.jkCountryCities(JKDB.cities());if(c&&c.length)return c}catch(e){}return CITIES}
 const T=[];
 const PAY=[["cash","الدفع عند الاستلام","نقداً عند الاستلام"],["credit","دفع آجل 15 يوم","للتجار الموثّقين فقط"],["bank","تحويل بنكي","تأكيد الطلب بعد التحويل"]];
 const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم التسليم"],STP=["وصل الطلب","قيد التجهيز","جاهز للاستلام","تم الاستلام"];
@@ -20663,7 +20668,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   /* إحداثيات [الاسم، خط العرض، خط الطول] لمراكز المدن */
   var CC=[["طرابلس",32.8872,13.1913],["بنغازي",32.1167,20.0667],["مصراتة",32.3754,15.0925],["البيضاء",32.7624,21.755],["الزاوية",32.7515,12.7278],["زليتن",32.4668,14.5687],["الخمس",32.648,14.263],["غريان",32.1714,13.0209],["صبراتة",32.7947,12.488],["سرت",31.2089,16.5887],["أجدابيا",30.7546,20.2263],["المرج",32.4935,20.839],["درنة",32.7676,22.6386],["طبرق",32.0836,23.9764],["سبها",27.0377,14.4283],["أوباري",26.5886,12.776],["غات",24.9667,10.1833],["مرزق",25.9167,13.9167],["الكفرة",24.1833,23.3],["يفرن",31.95,12.5333]];
   var LIST=[];
-  function syncList(){var c=null;try{c=JKDB.cities()}catch(e){}
+  function syncList(){var c=null;try{c=window.jkCountryCities(JKDB.cities())}catch(e){}
     LIST=(c&&c.length)?c.slice():CC.map(function(x){return x[0]})}
   syncList();
   var sel=(window.jkCityGet&&window.jkCityGet())||LIST[0];
@@ -20706,6 +20711,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
   function paint(){
     list.innerHTML="";
     syncList();
+    if(LIST.indexOf(sel)<0)sel=LIST[0];
     LIST.forEach(function(c){
       var b=document.createElement("button");
       b.type="button";b.className="jkcp-c";b.setAttribute("role","radio");
@@ -21944,6 +21950,8 @@ window.jkDistSales=function(idx,u){
  document.body.appendChild(w);draw();load()};
 </script>
 <style id="jk-tight-empty">html body .empty.tight{min-height:0;margin:0;padding:12px 12px 8px}</style>
+<style id="jk-bn-fit">html body .banner .bns.fit{transition:height .3s}html body .banner .bns.fit .bs:first-child{position:absolute;inset:0}</style>
+<script id="jk-bn-fit-js">setInterval(function(){document.querySelectorAll('.banner .bns').forEach(function(b){var best=null,o=-1;b.querySelectorAll('.bs').forEach(function(x){var v=+getComputedStyle(x).opacity;if(v>o){o=v;best=x}});var p=best&&best.querySelector('p');if(p&&p.offsetHeight){b.classList.add('fit');var h=p.offsetHeight+'px';if(b.style.height!==h)b.style.height=h}})},200)</script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
