@@ -18479,9 +18479,9 @@ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'};
 function sv(k){return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
 /* ---- edit this list to rename / add gateways ---- */
 var GW=[
-{id:"bank_card",n:"بطاقة مصرفية",s:"فيزا / ماستركارد / بطاقات محلية",i:"card"},
-{id:"ewallet",n:"محفظة إلكترونية",s:"الدفع عبر تطبيق المحفظة",i:"wal"},
-{id:"transfer",n:"تحويل مصرفي",s:"تحويل من حسابك البنكي",i:"bank"}];
+{id:"bank_card",n:"بطاقة مصرفية",s:"فيزا / ماستركارد / بطاقات محلية",i:"card",fee:2},
+{id:"ewallet",n:"محفظة إلكترونية",s:"الدفع عبر تطبيق المحفظة",i:"wal",fee:2},
+{id:"transfer",n:"تحويل مصرفي",s:"تحويل من حسابك البنكي",i:"bank",fee:2}];
 /* ---- demo API: replace with real server calls ---- */
 window.WALLET_API=window.WALLET_API||{
 redeemCard:function(code){return new Promise(function(r){setTimeout(function(){r({ok:true,amount:50})},900)})},
@@ -18518,7 +18518,7 @@ function obs(){if(io){io.disconnect();io=null}var el=document.getElementById("jk
 render=function(){_r.apply(this,arguments);try{obs()}catch(e){}}})();
 /* ---- sheet ---- */
 var S=null,SEL=null;
-function top(n,back){return '<div class="tp-h"><button class="tp-bk" '+back+' aria-label="رجوع">'+sv("back")+'</button><b>شحن المحفظة</b></div><div class="tp-steps"><div class="on">طريقة الدفع</div><div'+(n==2?' class="on"':'')+'>قيمة الشحن</div></div>'}
+function top(n,back){return '<div class="tp-h"><button class="tp-bk" '+back+' aria-label="رجوع">'+sv("back")+'</button><b>شحن المحفظة</b></div>'}
 function closeS(){var d=document.getElementById("wsh");if(!d)return;d.classList.remove("on");setTimeout(function(){d.remove()},280)}
 function openS(){
 if(document.getElementById("wsh"))return;
@@ -18532,10 +18532,10 @@ var p=document.querySelector("#wsh .p");if(!p)return;var h="";
 if(step=="home"){
 SEL=SEL||GW[0].id;
 h=top(1,'data-wx="1"')
-+'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b><small>الرصيد الحالي '+fm(W.bal)+'</small></span><em>LYD</em></div>'
++'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b></span><em>LYD</em></div>'
 +'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>'
-+'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv("ticket")+'</span><span class="x"><b>تعبئة كرت من المنصة</b><small>قم بتعبئة كرت الدفع المسبق</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>'
-+GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small>'+g.s+'</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
++'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv("ticket")+'</span><span class="x"><b>تعبئة كرت من المنصة</b><small class="tp-fee">قم بتعبئة كرت الدفع المسبق</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>'
++GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small class="tp-fee">نسبة العمولة '+g.fee+'%</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
 +'<div class="tp-foot"><button class="tp-next" data-ws="next">التالي: إدخال قيمة الشحن ←</button></div>';
 }
 else if(step=="card"){
@@ -18545,7 +18545,7 @@ h=hd("تعبئة كرت",1)+'<div class="pi"><span class="ic">'+sv("ticket")+'</
 }
 else if(step=="gw"){
 S=GW.filter(function(g){return g.id==arg})[0]||GW[0];
-h=top(2,'data-ws="home"')+'<div class="pi"><span class="ic">'+sv(S.i)+'</span><span class="x"><b>'+S.n+'</b><small>'+S.s+'</small></span></div>'
+h=top(2,'data-ws="home"')+'<div class="pi"><span class="ic">'+sv(S.i)+'</span><span class="x"><b>'+S.n+'</b><small class="tp-fee">نسبة العمولة '+S.fee+'%</small></span></div>'
 +'<div class="lb">المبلغ المراد شحنه</div><div class="amt"><input class="in" id="wamt" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="5"><span>د.ل</span></div>'
 +'<div class="chips">'+[50,100,200,500].map(function(n){return '<button data-wamt="'+n+'">'+n+'</button>'}).join("")+'</div>'
 +'<div class="hint">الحد الأدنى 10 د.ل · الحد الأقصى 5000 د.ل</div><div class="er" id="wer"></div><button class="go2" data-ws="pay">متابعة للدفع</button>';
@@ -22997,6 +22997,27 @@ html body .mz-g.fh-l .fh-r>svg{position:absolute;top:22px;inset-inline-end:14px;
 #wsh .tp-go-ic{width:22px;flex:none;color:var(--mut);display:grid;place-items:center}
 #wsh .tp-foot{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);border-top:1px solid var(--line);padding:12px 18px calc(12px + var(--sab,env(safe-area-inset-bottom,0px)))}
 #wsh .tp-next{display:block;width:100%;max-width:484px;margin:0 auto;height:54px;border-radius:16px;background:var(--red);color:#fff;font-size:15.5px;font-weight:800}
+#wsh#wsh.ctr .p:has(>.tp-h){background:var(--card)!important}
+#wsh#wsh.ctr .p>.tp-h{display:grid;grid-template-columns:40px 1fr 40px;gap:8px;padding:calc(8px + var(--sat,env(safe-area-inset-top,0px))) 18px 10px}
+#wsh#wsh .tp-h b{text-align:center;font-size:15px;font-weight:700}
+#wsh#wsh .tp-h .tp-bk{width:38px;height:38px;border-radius:10px;background:var(--bg)}
+#wsh#wsh .tp-top b{font-size:13.5px}
+#wsh#wsh .tp-sec{font-size:13.5px}
+#wsh#wsh .tp-op b{font-size:13px}
+#wsh#wsh .tp-op small{font-size:11px}
+#wsh#wsh .tp-next{font-size:14px;height:50px}
+#wsh#wsh .tp-op small.tp-fee{color:var(--mut);opacity:.7;font-weight:600}
+#wsh#wsh .tp-top b,#wsh#wsh .tp-sec,#wsh#wsh .tp-op b{font-size:12.5px;font-weight:600}
+#wsh#wsh .tp-top em{font-size:11.5px;font-weight:600}
+#wsh#wsh .tp-op small,#wsh#wsh .tp-op small.tp-fee{font-size:10.5px;font-weight:400}
+#wsh#wsh .tp-next{font-size:13px;font-weight:700}
+#wsh#wsh.ctr .p:has(>.tp-h)>.pi b{font-size:12.5px;font-weight:600}
+#wsh#wsh.ctr .p:has(>.tp-h)>.pi small.tp-fee{display:block;font-size:10.5px;font-weight:400;color:var(--mut);opacity:.7}
+#wsh#wsh.ctr .p:has(>.tp-h)>.lb{font-size:12px!important;font-weight:600!important}
+#wsh#wsh.ctr .p:has(>.tp-h)>.amt :is(input,span){font-size:15px!important;font-weight:600!important}
+#wsh#wsh.ctr .p:has(>.tp-h)>.chips button{font-size:12.5px!important;font-weight:600!important}
+#wsh#wsh.ctr .p:has(>.tp-h)>.hint{font-size:10.5px!important;font-weight:400!important}
+#wsh#wsh.ctr .p:has(>.tp-h)>.go2{font-size:13px!important;font-weight:700!important}
 </style>
 <style id="jk-fd-css">
 .fn-seg .fn-dt{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:38px;border-radius:10px;font-size:13px;font-weight:700;color:var(--mut)}
