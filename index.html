@@ -17893,6 +17893,7 @@ var sub2=!!(window.pkCurG&&window.pkCurG(window.mgiGet()));var g='<div class="mx
 +mz('data-mgo="o"','r',sv('ord'),'الفواتير',(window.moNew?orders.filter(function(o){return window.moNew(o)&&o.st==i}).length:0))
 +mz('data-mgo="c"','b',sv('usr'),'العملاء',rq)
 +mz('data-mfin="1"','g',ic('<path d="M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V7zM3 7l11-3v3M16.5 13.5h.01"/>'),'المالية')
++mz('data-msal="1"','g',ic('<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>'),'المبيعات')
 +mz('data-mgq="1"','b',ic('<rect x="4" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.4"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.4"/><path d="M14 14h2.5v2.5H14zM18 18h2M18 14v.01M14 19v1"/>'),'مشاركة')
 +mz('data-ms="1"','o',ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),'إعدادات المتجر',(window.jkNeedLoc&&window.jkNeedLoc(window.mgiGet()))?'!':'')
 +mz('data-s="'+i+'"','r',ic('<path d="M4 9V5h16v4M4 9c0 1.5 1 2.5 2.7 2.5S9.3 10.500 9.300 9c0 1.500 1 2.5 2.7 2.5s2.700-1 2.700-2.500c0 1.500 1 2.500 2.7 2.500S20 10.5 20 9M5 11.500V20h14v-8.500M10 20v-5h4v5"/>'),'معاينة')
@@ -18652,8 +18653,9 @@ function finPage(){var i=window.mgiGet(),now=new Date(),d0=new Date(now.getFullY
   pays.forEach(function(x){tx.push({l:"سداد دين"+(pyL(x.y)?" · "+pyL(x.y):""),n:x.name||x.ph,t:x.t,dt:x.dt,c:"fx-grn"})});
   rd("jk_ledger",[]).forEach(function(x){if(x.st==i&&inR(x))tx.push({l:"دين مضاف",n:x.name||x.ph,t:x.t,dt:x.dt,c:"fx-amb"})});
   tx.sort(function(a,b){return b.dt-a.dt});
-  return HD("المبيعات",'data-fs=""')+SEG
-  +sum("المبيعات",f(S),'<small>'+N+' فاتورة'+(N?' · المتوسط '+f(Math.round(S/N)):'')+'</small>'+chg)
+  return HD("المبيعات",'data-n="mgm"')+SEG
+  +sum("المبيعات",f(S),'<small>'+N+' فاتورة'+(N?' · المتوسط '+f(Math.round(S/N)):'')+'</small>'+chg
+   +'<div class="fx-lines">'+line("المستلم "+PL[FP],f(by.cash+by.bank+col))+line("ربح المبيعات",known?f(pr):"—")+line("المصاريف",XT?"− "+f(XT):f(0))+line("صافي الربح",known?f(pr-XT):"—",pr-XT<0?"fx-red":"fx-grn")+'</div>')
   +(S||col?head("طريقة الدفع")+box(line("نقداً",f(by.cash))+line("تحويل مصرفي",f(by.bank))+line("آجل (دين)",f(by.credit),"fx-amb")+line("تحصيل ديون سابقة",f(col),"fx-grn")):'')
   +(S?head("الربح التقديري")+box(line("ربح المبيعات",known?f(pr):"—",pr<0?"fx-red":"fx-grn",tp?"الأكثر ربحاً: "+cl(tp):"")+partial):'')
   +head("الحركات",tx.length?tx.length+" حركة":"")
@@ -18677,10 +18679,7 @@ function finPage(){var i=window.mgiGet(),now=new Date(),d0=new Date(now.getFullY
  var net=pr-XT;
  return HD("المالية",'data-n="mgm"')
   +'<div class="fx-two" style="margin-bottom:12px"><button class="fx-btn" data-dadd="1">+ دين</button><button class="fx-btn fx-alt" data-xadd="1">+ مصروف</button></div>'
-  +box(nav('data-fs="s"',"sal","المبيعات",N+" فاتورة",S)+nav('data-mdb="1"',"debt","الديون",L.length+" عميل مدين",tot,tot?"fx-red":"")+nav('data-fs="x"',"exp","المصاريف",PL[FP],XT)+nav('data-fs="k"',"cap","رأس المال","المخزون بسعر الشراء",CP),"fx-list")
-  +'<div style="margin-top:14px">'+SEG+'</div>'
-  +box('<small>المبيعات · '+PL[FP]+'</small><b class="fx-big">'+f(S)+'</b><small>'+N+' فاتورة</small>'+chg
-   +'<div class="fx-lines">'+line("المستلم "+PL[FP],f(by.cash+by.bank+col))+line("ربح المبيعات",known?f(pr):"—")+line("المصاريف",XT?"− "+f(XT):f(0))+line("صافي الربح",known?f(net):"—",net<0?"fx-red":"fx-grn")+'</div>'+partial,"fx-sum")+'</div>'}
+  +box(nav('data-mdb="1"',"debt","الديون",L.length+" عميل مدين",tot,tot?"fx-red":"")+nav('data-fs="x"',"exp","المصاريف",PL[FP],XT)+nav('data-fs="k"',"cap","رأس المال","المخزون بسعر الشراء",CP),"fx-list")+'</div>'}
 (function(){if(document.getElementById("fx-css"))return;var st=document.createElement("style");st.id="fx-css";st.textContent=[
 '.fx{padding-bottom:24px}.fx small{color:var(--mut);font-size:12.5px;font-weight:600}.fx button{font-family:inherit;color:inherit}',
 '.fx-seg{display:flex;gap:2px;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}.fx-seg>*{flex:1;min-width:0;height:36px;display:grid;place-items:center;border-radius:9px;font-size:13px;font-weight:700;white-space:nowrap}.fx .fx-seg>*{color:var(--mut)}.fx .fx-seg>.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}.fx-seg label{position:relative;flex:1.35;cursor:pointer}.fx-seg label input{position:absolute;inset:0;width:100%;height:100%;opacity:0}',
@@ -18750,7 +18749,8 @@ window.jkDebtFor=function(n,p,no){var nm=cl(n),ph=cl(p),ac=cl(no),today=new Date
 document.addEventListener("change",function(e){var t=e.target;if(t&&t.dataset&&t.dataset.fd&&t.value){FD=t.value;FP="c";go("mfin")}});
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var d=b.dataset;
  if(d.mfin){FP="d";FD="";FS="";go("mfin");return}
- if(d.fs!==undefined){FS=d.fs;go("mfin");window.scrollTo(0,0);return}
+ if(d.msal){FP="d";FD="";FS="s";go("mfin");window.scrollTo(0,0);return}
+ if(d.fs!==undefined){FS=d.fs;if(!d.fs){FP="d";FD=""}go("mfin");window.scrollTo(0,0);return}
  if(d.fp){FP=d.fp;go("mfin");return}
  if(d.mdb){FS="";go("mdb");return}
  if(d.xadd){var td=ymd(new Date());sheet('<h3>إضافة مصروف</h3><section class="ap-card"><div class="ap-f"><label for="xav">المبلغ (د.ل)</label><input id="xav" type="number" inputmode="decimal" placeholder="أدخل المبلغ"></div><div class="ap-f"><label for="xar">الوصف</label><input id="xar" placeholder="مثال: إيجار، كهرباء، نقل" autocomplete="off"></div><div class="fx-chips">'+["إيجار","كهرباء","نقل","رواتب"].map(function(t){return '<button type="button" data-xq="'+t+'">'+t+'</button>'}).join("")+'</div><div class="ap-f"><label for="xad">التاريخ</label><input id="xad" type="date" value="'+td+'"></div></section><div class="bz-r"><button class="bz-p" id="xs">حفظ المصروف</button><button class="bz-sw" id="dbx">إلغاء</button></div>');return}
@@ -19148,7 +19148,7 @@ render=function(){if(tab!="mgp")return _r();var t=tab,w=window.walletV;window.wa
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var PL=[["o","الطلبات"],["p","المنتجات وإضافة منتج"],["i","إنشاء الفواتير"],["c","العملاء"],["d","الديون"],["e","بيانات المتجر"],["q","مشاركة المتجر"],["k","الباقات"]];
-var MAP={"data-newinv":"i","data-ap":"p","data-mdb":"d","data-mfin":"d","data-es":"e","data-mgq":"q","data-pk":"k"};
+var MAP={"data-newinv":"i","data-ap":"p","data-mdb":"d","data-mfin":"d","data-msal":"d","data-es":"e","data-mgq":"q","data-pk":"k"};
 function norm(p){p=String(p||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\s\-]/g,"");return p.replace(/^\+?218/,"0")}
 function staff(i){var a=(rd("jk_staff",{}))[i];return Array.isArray(a)?a:[]}
 function saveStaff(i,a){var m=rd("jk_staff",{});var was=(m[i]||[]).map(function(x){return x.ph});m[i]=a;wr("jk_staff",m);var sn=(typeof T!=="undefined"&&T[i]&&T[i].n)||"المتجر";}
