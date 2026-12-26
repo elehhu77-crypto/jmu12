@@ -11621,7 +11621,7 @@ W.jk_newstores=function(o,n){
   var have={};o.forEach(function(s){have[s.no]=1});
   n.forEach(function(s){
     if(have[s.no])return;
-    var row={store_no:s.no,slug:s.sl||("s"+s.no),name:s.n,kind:s.k||"w",city:s.city,address:s.adr||null,rating:0,min_order:+s.min||100,delivery_time:s.d||"48 ساعة",is_open:s.o!==0,product_focus:s.cat||"all",section:s.sec||null,lat:(s.lat!=null?+s.lat:null),lng:(s.lng!=null?+s.lng:null),owner_id:ME.uid,is_active:false,phone:s.ph||null};
+    var row={store_no:s.no,slug:s.sl||("s"+s.no),name:s.n,kind:s.k||"w",city:s.city,address:s.adr||null,rating:0,min_order:+s.min||100,delivery_time:s.d||"48 ساعة",is_open:s.o!==0,product_focus:s.cat||"all",section:s.sec||null,lat:(s.lat!=null?+s.lat:null),lng:(s.lng!=null?+s.lng:null),owner_id:ME.uid,is_active:false,phone:s.ph||null,country_code:window.jkCountry().code};
     var local={id:"tmp"+s.no+Date.now(),store_no:s.no,slug:row.slug,name:row.name,kind:row.kind,city:row.city,address:row.address,rating:0,min_order:row.min_order,delivery_time:row.delivery_time,is_open:row.is_open,product_focus:row.product_focus,section:row.section,lat:row.lat,lng:row.lng,owner_id:ME.uid,is_active:false,logo_url:pendLogo[s.no]||null};
     row.logo_url=local.logo_url;
     SNAP.stores.push(local);reindex();
@@ -21952,6 +21952,8 @@ window.jkDistSales=function(idx,u){
 <style id="jk-tight-empty">html body .empty.tight{min-height:0;margin:0;padding:12px 12px 8px}</style>
 <style id="jk-bn-fit">html body .banner .bns.fit{transition:height .3s}html body .banner .bns.fit .bs:first-child{position:absolute;inset:0}</style>
 <script id="jk-bn-fit-js">setInterval(function(){document.querySelectorAll('.banner .bns').forEach(function(b){var best=null,o=-1;b.querySelectorAll('.bs').forEach(function(x){var v=+getComputedStyle(x).opacity;if(v>o){o=v;best=x}});var p=best&&best.querySelector('p');if(p&&p.offsetHeight){b.classList.add('fit');var h=p.offsetHeight+'px';if(b.style.height!==h)b.style.height=h}})},200)</script>
+<style id="jk-loc-fit">html body .search #loc:has(select.fit){flex:0 0 auto;width:auto;min-width:0}</style>
+<script id="jk-loc-fit-js">setInterval(function(){var e=document.getElementById("city");if(!e||!e.offsetWidth||!e.options.length||e.selectedIndex<0)return;var c=getComputedStyle(e),t=e.options[e.selectedIndex].text,k=t+c.fontSize+c.fontFamily;var x=document.createElement("canvas").getContext("2d");x.font=c.fontWeight+" "+c.fontSize+" "+c.fontFamily;var w=Math.ceil(x.measureText(t).width+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+4)+"px";e.classList.add("fit");if(e.style.getPropertyValue("width")!==w){e.style.setProperty("width",w,"important");e.style.setProperty("min-width","0","important");e.style.setProperty("flex","0 0 auto","important")}},200)</script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
