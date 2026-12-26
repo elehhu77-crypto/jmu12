@@ -17390,34 +17390,6 @@ document.addEventListener("click",function(e){
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&cur!=null)close()});
 })();
 </script>
-<style id="iz-css">#pd .pdh .ph{cursor:zoom-in}#iz{position:fixed;inset:0;z-index:200;background:#000;display:flex;align-items:center;justify-content:center}#iz[hidden]{display:none}#iz img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;padding:80px 12px 110px;box-sizing:border-box}#iz button{position:absolute;border:0;background:#fff;color:#D93627;box-shadow:0 2px 10px rgba(0,0,0,.3);font:inherit;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}#iz svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#iz .iz-x{top:calc(12px + var(--sat,env(safe-area-inset-top,0px)));left:14px;width:44px;height:44px;border-radius:50%}#iz .iz-s{bottom:calc(28px + var(--sab,env(safe-area-inset-bottom,0px)));left:50%;transform:translateX(-50%);height:50px;padding:0 26px;border-radius:16px;white-space:nowrap}#iz .iz-s:disabled{opacity:.6}#iz p{position:absolute;bottom:calc(92px + var(--sab,env(safe-area-inset-bottom,0px)));left:0;right:0;margin:0;text-align:center;color:#fff}</style>
-<script type="jk/def" id="jk-imgzoom">
-(function(){
-var v=document.createElement("div");v.id="iz";v.hidden=true;v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label","صورة المنتج");
-v.innerHTML='<img alt="صورة المنتج"><button type="button" class="iz-x" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><p role="status"></p><button type="button" class="iz-s"><svg viewBox="0 0 24 24"><path d="M12 4v11m-5-4l5 5 5-5M5 20h14"/></svg><span>حفظ الصورة</span></button>';
-document.body.appendChild(v);
-var img=v.querySelector("img"),msg=v.querySelector("p"),btn=v.querySelector(".iz-s"),blob=null,seq=0;
-function say(t){msg.textContent=t||""}
-function load(src){
- if(src.indexOf("data:")!==0)return fetch(src).then(function(r){if(!r.ok)throw 0;return r.blob()});
- return new Promise(function(ok){var a=src.split(","),type=a[0].slice(5).split(";")[0],bin=/;base64/.test(a[0])?atob(a[1]):decodeURIComponent(a[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);ok(new Blob([u],{type:type}))})}
-function open(src){var n=++seq;blob=null;img.src=src;say("");v.hidden=false;btn.disabled=true;
- load(src).then(function(b){if(n==seq){blob=b;btn.disabled=false}}).catch(function(){if(n==seq)say("تعذّر تجهيز الصورة للحفظ، تحقق من الاتصال")})}
-function close(){seq++;v.hidden=true;img.removeAttribute("src")}
-function failed(e){if(!/cancel|abort/i.test(String(e&&(e.name+" "+e.message))))say("تعذّر حفظ الصورة")}
-function save(){if(!blob)return;say("");
- var ext=(blob.type.split("/")[1]||"jpg").replace("jpeg","jpg").replace("+xml",""),name="jumlati-product."+ext;
- var f=new File([blob],name,{type:blob.type}),C=window.Capacitor,P=C&&C.Plugins||{};
- if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(failed);return}
- if(C&&C.isNativePlatform&&C.isNativePlatform()){if(!P.Share||!P.Filesystem){failed();return}
-  var r=new FileReader();r.onload=function(){P.Filesystem.writeFile({path:name,data:String(r.result).split(",")[1],directory:"CACHE"}).then(function(w){return P.Share.share({files:[w.uri]})}).catch(failed)};r.readAsDataURL(blob);return}
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();say("تم تنزيل الصورة")}
-v.querySelector(".iz-x").onclick=close;btn.onclick=save;
-document.addEventListener("click",function(e){var h=e.target.closest("#pd .pdh .ph"),t=h&&h.querySelector(".pimg");if(t){e.stopPropagation();open(t.currentSrc||t.src)}},true);
-document.addEventListener("keydown",function(e){if(e.key=="Escape"&&!v.hidden){e.stopPropagation();close()}},true);
-})();
-</script>
-
 <script type="jk/def">
 (function(){
 var CH='<span class="ax-ch"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span>';
@@ -17596,7 +17568,7 @@ body=mg.map(function(i){var t=T[i],op=t.op!==false,sub=!!(window.pkCurG&&window.
 var cnt=jkCnt(i),np2=cnt.products,os=orders.filter(function(o){return o.st==i}),sales=os.reduce(function(a,o){return a+o.t},0),nw=os.filter(function(o){return window.moNew&&window.moNew(o)}).length;var pp=cnt.preparing;nw=cnt.fresh;
 return '<div class="ms-c'+(nw?' hn':'')+'">'
 +'<button class="ms-h" data-mg="'+i+'"><span class="bz-av">'+window.jkLG(t)+'</span><span class="bz-i"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></span>'+(nw?'':'<em class="ms-st'+(sub&&op?'':' off')+'">'+(!sub?'غير مفعّل':(op?'مفتوح الآن':'مغلق'))+'</em>')+(nw?'<span class="mo-rb mo-nw">'+nw+' طلب جديد</span>':'')+'</button>'
-+'<div class="ms-s"><span><i class="sx a"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><b>'+np2+'</b><small>منتج</small></span><span><i class="sx b"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>'+pp+'</b><small>قيد التجهيز</small></span><span><i class="sx c"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></i><b'+(nw?' style="color:var(--red)"':'')+'>'+nw+'</b><small>طلب جديد</small></span></div>'
++'<div class="ms-s"><span role="button" tabindex="0" data-msg="p" data-msi="'+i+'"><i class="sx a"><svg class="i" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8"/></svg></i><b>'+np2+'</b><small>منتج</small></span><span role="button" tabindex="0" data-msg="o" data-msi="'+i+'"><i class="sx b"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></i><b>'+pp+'</b><small>قيد التجهيز</small></span><span role="button" tabindex="0" data-msg="o" data-msi="'+i+'"><i class="sx c"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg></i><b'+(nw?' style="color:var(--red)"':'')+'>'+nw+'</b><small>طلب جديد</small></span></div>'
 +'<div class="ms-a"><button class="ms-p" data-mg="'+i+'"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>إدارة المتجر</button><button class="ms-q" data-s="'+i+'"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>معاينة</button></div></div>'}).join("");
 }else if(window.__jkOwnFail||jkOwnKnown()){
 body='<header class="ms-bar"><button class="mg-bk" data-n="acct" aria-label="رجوع">'+ic("back")+'</button><b class="ms-bt">لوحة تحكم تاجر</b><button class="mg-bk ms-mn" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header><div aria-busy="true" aria-label="جارٍ التحميل"><style>#v .mssk .k{font-style:normal;color:transparent!important;border-radius:8px;display:inline-block;user-select:none}#v .mssk .k,#v .mssk .bz-av,#v .mssk .ms-a button,#v .mssk .ms-st{background:linear-gradient(90deg,rgba(150,120,105,.07) 25%,rgba(150,120,105,.025) 50%,rgba(150,120,105,.07) 75%)!important;background-size:200% 100%!important;animation:mssk 1.2s ease-in-out infinite;box-shadow:none!important;border-color:transparent!important;color:transparent!important;pointer-events:none}#v .mssk .ms-st::before{display:none}@keyframes mssk{0%{background-position:200% 0}100%{background-position:-200% 0}}</style><div class="ms-c mssk" aria-hidden="true"><div class="ms-h"><span class="bz-av"></span><span class="bz-i"><b><i class="k">شركة المستقبل</i></b><small><i class="k">شركة جملة</i></small></span><em class="ms-st">مفتوح الآن</em></div><div class="ms-s"><span><b><i class="k">00</i></b><small><i class="k">منتج</i></small></span><span><b><i class="k">00</i></b><small><i class="k">قيد التجهيز</i></small></span><span><b><i class="k">00</i></b><small><i class="k">طلب جديد</i></small></span></div><div class="ms-a"><button class="ms-p" tabindex="-1">إدارة المتجر</button><button class="ms-q" tabindex="-1">معاينة</button></div></div><div class="ms-c mssk" aria-hidden="true"><div class="ms-h"><span class="bz-av"></span><span class="bz-i"><b><i class="k">شركة المستقبل</i></b><small><i class="k">شركة جملة</i></small></span><em class="ms-st">مفتوح الآن</em></div><div class="ms-s"><span><b><i class="k">00</i></b><small><i class="k">منتج</i></small></span><span><b><i class="k">00</i></b><small><i class="k">قيد التجهيز</i></small></span><span><b><i class="k">00</i></b><small><i class="k">طلب جديد</i></small></span></div><div class="ms-a"><button class="ms-p" tabindex="-1">إدارة المتجر</button><button class="ms-q" tabindex="-1">معاينة</button></div></div><div class="ms-c mssk" aria-hidden="true"><div class="ms-h"><span class="bz-av"></span><span class="bz-i"><b><i class="k">شركة المستقبل</i></b><small><i class="k">شركة جملة</i></small></span><em class="ms-st">مفتوح الآن</em></div><div class="ms-s"><span><b><i class="k">00</i></b><small><i class="k">منتج</i></small></span><span><b><i class="k">00</i></b><small><i class="k">قيد التجهيز</i></small></span><span><b><i class="k">00</i></b><small><i class="k">طلب جديد</i></small></span></div><div class="ms-a"><button class="ms-p" tabindex="-1">إدارة المتجر</button><button class="ms-q" tabindex="-1">معاينة</button></div></div></div>';skel=1;setTimeout(window.jkAutoOwn,0);
@@ -21603,6 +21575,20 @@ new MutationObserver(function(){[].forEach.call(document.querySelectorAll(".pp-b
  var c=C[sid];if(!c||Date.now()-c.t>30000){c=C[sid]={t:Date.now(),p:pending(sid)};c.p.catch(function(){delete C[sid]})}
  c.p.then(function(list){show(bar,list)},function(){})})}).observe(document.documentElement,{childList:true,subtree:true});
 
+})();
+</script>
+<style>.ms-s [data-msg]{cursor:pointer;-webkit-tap-highlight-color:transparent}.ms-s [data-msg]:active{opacity:.55}</style>
+<script>
+/* أرقام بطاقة المتجر تفتح صفحتها داخل إدارة المتجر */
+(function(){
+function open(el){
+  var m=el.closest(".ms-c"),b=m&&m.querySelector('[data-mg="'+el.getAttribute("data-msi")+'"]');
+  if(!b)return;
+  b.click(); /* يحدد المتجر */
+  if(el.getAttribute("data-msg")=="p"){window.mgTab("p");go("mgp")}else go("mgo");
+}
+document.addEventListener("click",function(e){var el=e.target.closest&&e.target.closest("[data-msg]");if(el)open(el)});
+document.addEventListener("keydown",function(e){if((e.key=="Enter"||e.key==" ")&&e.target.matches&&e.target.matches("[data-msg]")){e.preventDefault();open(e.target)}});
 })();
 </script>
 </body>
