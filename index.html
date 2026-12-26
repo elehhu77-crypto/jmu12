@@ -3,6 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://nphzmrfblrabqkczqgka.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://unpkg.com https://www.gstatic.com https://www.google.com; connect-src 'self' data: blob: https://nphzmrfblrabqkczqgka.supabase.co wss://nphzmrfblrabqkczqgka.supabase.co https://nominatim.openstreetmap.org https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; script-src-attr 'none'; base-uri 'self'; form-action 'self'">
+<script id="jk-country">
+/* تعدد البلدان: القائمة تأتي من جدول countries؛ ليبيا هي الافتراضي */
+(function(){
+var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y";
+var LY={code:"LY",name:"ليبيا",flag:"🇱🇾",dial_code:"218",currency_symbol:"د.ل",phone_pattern:"^9[1-6]\\d{7}$",phone_example:"0912345678",cities:[]};
+function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var list=get("jk_countries")||[LY],code=get("jk_country")||"LY",nativeFetch=window.fetch.bind(window);
+function cur(){return list.filter(function(c){return c.code===code})[0]||LY}
+function byDial(d){return list.filter(function(c){return c.dial_code===String(d)})[0]}
+window.jkCountry=cur;
+window.jkDefCity=function(){var c=cur();return c.code==="LY"?"طرابلس":((c.cities||[])[0]||"")};
+window.jkCCList=function(){return list.map(function(c){return{code:c.dial_code,name:c.name,flag:c.flag||"",pattern:c.phone_pattern,example:c.phone_example}})};
+function use(c){if(!c||c===code)return false;code=c;set("jk_country",c);money(document.body);return true}
+function val(id){var e=document.getElementById(id);return e?e.value:""}
+window.fetch=function(input,init){
+  var url=typeof input==="string"?input:(input&&input.url)||"";
+  if(typeof input==="string"&&url.indexOf(SB+"/functions/v1/public-cache")===0){input=url+(url.indexOf("?")>-1?"&":"?")+"country="+code}
+  else if(url.indexOf(SB+"/functions/v1/phone-signup")===0&&init&&init.body){
+    try{var b=JSON.parse(init.body),c=byDial(val("rcc"));if(c){b.country_code=c.code;use(c.code);init=Object.assign({},init,{body:JSON.stringify(b)})}}catch(e){}
+  }
+  return nativeFetch(input,init);
+};
+/* رمز العملة: لا يتغير شيء في ليبيا */
+var shown="د.ل";
+function swap(s){return s.split(shown).join(cur().currency_symbol)}
+function money(root){
+  var next=cur().currency_symbol;if(!root||next===shown)return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;
+  while((n=w.nextNode())){var p=n.parentNode&&n.parentNode.nodeName;if(p!=="SCRIPT"&&p!=="STYLE"&&n.nodeValue.indexOf(shown)>-1)n.nodeValue=swap(n.nodeValue)}
+  if(root.querySelectorAll)[].forEach.call(root.querySelectorAll("[placeholder]"),function(e){if(e.placeholder.indexOf(shown)>-1)e.placeholder=swap(e.placeholder)});
+}
+document.addEventListener("DOMContentLoaded",function(){
+  money(document.body);
+  new MutationObserver(function(ms){if(cur().currency_symbol===shown)return;ms.forEach(function(m){
+    if(m.type==="characterData"){var t=m.target;if(t.nodeValue.indexOf(shown)>-1)t.nodeValue=swap(t.nodeValue)}
+    else [].forEach.call(m.addedNodes,function(x){if(x.nodeType===3){if(x.nodeValue.indexOf(shown)>-1)x.nodeValue=swap(x.nodeValue)}else if(x.nodeType===1)money(x)})
+  })}).observe(document.body,{childList:true,subtree:true,characterData:true});
+  /* بلد الحساب المسجل */
+  var a=get("jk_sb");
+  if(a&&a.uid&&a.at)nativeFetch(SB+"/rest/v1/profiles?select=country_code&id=eq."+encodeURIComponent(a.uid),{headers:{apikey:KEY,Authorization:"Bearer "+a.at}})
+    .then(function(r){return r.ok?r.json():[]}).then(function(r){if(r[0]&&use(r[0].country_code))location.reload()}).catch(function(){});
+  nativeFetch(SB+"/rest/v1/countries?select=*&is_active=eq.true&order=sort_order",{headers:{apikey:KEY}})
+    .then(function(r){return r.ok?r.json():null}).then(function(r){
+      if(!r||!r.length)return;r=r.filter(function(c){return c.phone_pattern&&c.phone_example});if(!r.length)return;
+      list=r;set("jk_countries",r);window.jkApplyCC&&window.jkApplyCC();
+    }).catch(function(){});
+});
+})();
+</script>
 <script id="jk-dom-guard">
 (function(){
 /* طبقة ثانية ضد XSS: معالجات on* يمنعها CSP (script-src-attr)، وهنا نعطّل الإطارات المحقونة وروابط javascript: */
@@ -11330,7 +11380,7 @@ setTimeout(function(){try{wqRun()}catch(e){}},1500);
 /* ===== جلب المنتجات على دفعات (كل دفعة 10 متاجر) =====
    عند التشغيل: دفعة واحدة فقط (متاجر مدينتك أولاً + متاجرك). بعدها تتابع الدفعات تباعاً في الخلفية،
    وأي متاجر تظهر في القائمة تُقدَّم في الدور. بعد اكتمال الدفعات يعود التحديث الدوري لطلب الكاش العام الواحد. */
-function pbCity(){var u="guest";try{var a=JSON.parse(lget("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return lget("jk_city_"+u)||"طرابلس"}
+function pbCity(){var u="guest";try{var a=JSON.parse(lget("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return lget("jk_city_"+u)||window.jkDefCity()}
 function pbNum(id){return /^\d+$/.test(String(id))}
 function pbChunk(ids,since){return directPrefetch("/rest/v1/products?select=*&order=id&store_id=in.("+ids.join(",")+")"+(since?"&updated_at=gt."+encodeURIComponent(since):""))}
 /* ===== تحديث تفاضلي (delta) =====
@@ -12254,7 +12304,7 @@ plan_slogans:{titles:["ابدأ البيع بثقة","الأنسب لنمو مت
 privacy_policy:null,ads:[]};
 var C={};try{C=JSON.parse(localStorage.getItem(CK))||{}}catch(e){}
 function t(v){return String(v==null?"":v).replace(/[<>&"]/g,"")}
-function get(k){var v=C[k];return v&&(!Array.isArray(v)||v.length)?v:DEF[k]}
+function get(k){if(k=="country_codes"&&window.jkCCList)return window.jkCCList();var v=C[k];return v&&(!Array.isArray(v)||v.length)?v:DEF[k]}
 window.jkCfg=function(k){return get(k)};
 window.jkCat=function(c){return t((get("categories")||{})[c]||DEF.categories[c]||"")};
 window.jkSecs=function(){return get("sections").map(function(x){return[t(x.code),t(x.label)]})};
@@ -16568,7 +16618,7 @@ const T=[];
 const PAY=[["cash","الدفع عند الاستلام","نقداً عند الاستلام"],["credit","دفع آجل 15 يوم","للتجار الموثّقين فقط"],["bank","تحويل بنكي","تأكيد الطلب بعد التحويل"]];
 const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم التسليم"],STP=["وصل الطلب","قيد التجهيز","جاهز للاستلام","تم الاستلام"];
 window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u};
-window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&jkCities().indexOf(c)>=0)return c}catch(e){}return "طرابلس"};
+window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&jkCities().indexOf(c)>=0)return c}catch(e){}return window.jkDefCity()};
 window.jkCitySet=function(c){try{localStorage.setItem(window.jkCityKey(),c)}catch(e){}};
 let kf="w",sf="all";const sfH=()=>(kf=="all"||window.jkPers())?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(window.jkSecs()).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const KF=[["w","شركات جملة"],["m","مسوّقين"],["f","مصانع"]],kfH=()=>window.jkPers()?"":`<div class="chips kfw" role="group" aria-label="نوع المتجر">${KF.map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
 let city=window.jkCityGet(),tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=(window.JKDB?JKDB.loadOrders():[]);
