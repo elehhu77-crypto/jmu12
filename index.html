@@ -17401,7 +17401,7 @@ if(!document.getElementById("ax-qr-css")){var st=document.createElement("style")
 if(!window.__axSw){window.__axSw=1;document.addEventListener("click",function(e){var b=e.target.closest(".ax-sw[data-sw]");if(!b)return;var v=b.getAttribute("data-sw"),z=v=="biz",d=document.createElement("div");d.id="axsw";d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","axsw-t");
 d.style.cssText="position:fixed;inset:0;z-index:132;background:rgba(20,8,6,.55);display:grid;place-items:center;padding:24px";
 var bt="width:100%;min-height:50px;border-radius:14px;font-weight:800;font-size:15px;";
-d.innerHTML='<div style="width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:24px;padding:24px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><b id="axsw-t" style="display:block;font-size:18px;margin-bottom:10px">'+(z?"التبديل إلى الحساب التجاري":"التبديل إلى الحساب الشخصي")+'</b><p style="margin:0 0 18px;font-size:14.5px;line-height:1.9;color:var(--mut)">'+(z?"سيتم تبديل حسابك إلى التجاري، وستظهر لك الشركات ومتاجر الجملة.":"سيتم تبديل حسابك إلى الشخصي، وستظهر لك متاجر القطاعي والمحلات والأسواق.")+'</p><button type="button" data-at="'+v+'" style="'+bt+'background:var(--red);color:#fff;border:0;margin-bottom:8px">تأكيد التبديل</button><button type="button" data-swx="1" style="'+bt+'background:transparent;color:var(--ink);border:1.5px solid var(--line)">إلغاء</button></div>';
+d.innerHTML='<div style="width:100%;max-width:340px;background:var(--card);color:var(--ink);border-radius:24px;padding:24px 18px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)">'+(z?'<span aria-hidden="true" style="display:grid;place-items:center;width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:#fcebea;color:var(--red)"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v8H8zM3 13h8v8H3zM13 13h8v8h-8zM12 3v3M7 13v3M17 13v3"/></svg></span><span style="display:inline-block;margin-bottom:12px;padding:2px 14px;border-radius:99px;background:var(--red);color:#fff;font-size:12.5px;font-weight:800">جملة</span>':'<span aria-hidden="true" style="display:grid;place-items:center;width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:#fcebea;color:var(--red)"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 13H6zM9 10V6a3 3 0 0 1 6 0v4"/></svg></span><span style="display:inline-block;margin-bottom:12px;padding:2px 14px;border-radius:99px;background:var(--red);color:#fff;font-size:12.5px;font-weight:800">قطاعي</span>')+'<b id="axsw-t" style="display:block;font-size:18px;margin-bottom:10px">'+(z?"التبديل إلى الحساب التجاري":"التبديل إلى الحساب الشخصي")+'</b><p style="margin:0 0 18px;font-size:14.5px;line-height:1.9;color:var(--mut)">'+(z?"سيتم تبديل حسابك إلى التجاري، وستظهر لك الشركات ومتاجر الجملة.":"سيتم تبديل حسابك إلى الشخصي، وستظهر لك متاجر القطاعي والمحلات والأسواق.")+'</p><button type="button" data-at="'+v+'" style="'+bt+'background:var(--red);color:#fff;border:0;margin-bottom:8px">تأكيد التبديل</button><button type="button" data-swx="1" style="'+bt+'background:transparent;color:var(--ink);border:1.5px solid var(--line)">إلغاء</button></div>';
 d.addEventListener("click",function(x){if(x.target===d||x.target.closest("[data-swx],[data-at]"))d.remove()});document.body.appendChild(d)})}
 acctV=function(){
 var s=sv(),g=!s.ph,nm=esc(s.name||"زائر");
@@ -21677,6 +21677,29 @@ html body button.mo-ok[data-mos][data-v="2"]:not(#_a):not(#_b){background:#9a6a0
 html body button.mo-ok[data-mos][data-v="3"]:not(#_a):not(#_b){background:#1f6fd1!important;border-color:#1f6fd1!important;color:#fff!important;box-shadow:none!important}
 </style>
 <style id="done-bar">html body .bz-r:empty{display:none!important}</style>
+<style id="arch-redesign">
+html body .bz.ar2:not(#_a):not(#_b) {background:#fff!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-g{margin:0 0 6px!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-g h4{margin:12px 4px 8px!important;font-size:13px!important;color:var(--mut)!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-c{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;overflow:visible!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-r{display:flex!important;align-items:center!important;gap:10px!important;margin:0 0 8px!important;padding:12px!important;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card)!important;box-shadow:none!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-av{flex:none!important;width:40px!important;height:40px!important;border-radius:12px!important;background:#fcebea!important;font-size:0!important;display:grid!important;place-items:center!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-av>*{display:none!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-av::before{content:"";width:22px;height:22px;background:var(--red);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6'/%3E%3C/svg%3E") center/contain no-repeat}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-n{flex:1!important;min-width:0!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-n b{display:block!important;font-size:14.5px!important;line-height:1.5!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-n small{display:block!important;margin:0!important;font-size:12px!important;color:var(--mut)!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-n small::before{content:"فاتورة "}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-e{flex:none!important;display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:3px!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-e b{font-size:15px!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-r:not(.x) .ar2-e::after{content:"مكتملة";padding:1px 9px;border-radius:99px;background:#e3f3e9;color:#147a41;font-size:11px;font-weight:800}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-av{position:relative!important;padding:0!important}
+html body .bz.ar2:not(#_a):not(#_b) .ar2-av::before{position:absolute!important;top:50%!important;left:50%!important;margin:0!important;transform:translate(-50%,-50%)!important}
+</style>
+<style id="sheet-white">
+html body #nsw .mo-i,html body #nsw [aria-label="رجوع"]{background:#fff!important}
+html body #nsw .bz-r:not(:has(button,a,input)){display:none!important}
+</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
