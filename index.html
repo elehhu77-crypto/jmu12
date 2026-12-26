@@ -18323,6 +18323,11 @@ function limClose(){var o=document.getElementById("limpop");if(o)o.remove()}
 function limPop(r,al){limClose();limCss();var o=document.createElement("div");o.id="limpop";o.innerHTML='<div class="lp" role="dialog" aria-modal="true" aria-label="سقف الدين"><div class="lp-ic">'+cdi("gg")+'</div><h3>'+(al?"السماح بالدين":"سقف الدين")+'</h3><p>'+(al?"أدخل المبلغ المسموح كحد أقصى لـ ":"")+r.name+'</p><input id="cuq" type="number" inputmode="decimal" min="0" aria-label="أقصى دين مسموح بالدينار" placeholder="0" value="'+(al&&!(r.lim>0)?"":r.lim/1000)+'"><small>أقصى دين مسموح (د.ل) · 0 يعني بدون سقف</small><div class="lp-r"><button type="button" id="culs" data-ci="'+r.id+'"'+(al?' data-al="1"':'')+'>'+(al?"تأكيد":"حفظ")+'</button><button type="button" id="culx">إلغاء</button></div></div>';o.onclick=function(e){if(e.target==o)limClose()};document.body.appendChild(o)}
 function cuOpen(i,id){var r=list(i).find(function(x){return x.id==id});if(!r)return;if(!r.no&&r.ph&&window.JKDB&&JKDB.user){JKDB.user(r.ph).then(function(_u){if(!_u||!_u.no)return;var _a=list(i);var _q=_a.find(function(x){return x.id==id});if(_q){_q.no=_u.no;put(i,_a);if(window.__cuOpen==id)cuRefresh()}}).catch(function(_e){console.warn(_e)})}mod('<div class="fp-h"><button type="button" id="cux" aria-label="رجوع">→</button></div>'+cuDet(i,r));window.__cuOpen=id}
 window.cuRefresh=cuRefresh;
+window.jkCuView=function(u){var i=window.mgiGet?window.mgiGet():null;if(i==null)return false;
+var k=function(p){return String(p||"").replace(/\D/g,"").slice(-9)},a=list(i),
+r=a.find(function(x){return u.ph&&k(x.ph)?k(x.ph)==k(u.ph):x.name==u.name});
+var ch=false;if(!r){r=mk(u.name,u.ph);a.push(r);ch=true}
+if(!r.no&&u.no){r.no=u.no;ch=true}if(ch)put(i,a);cuOpen(i,r.id);return window.__cuOpen==r.id&&!!document.getElementById("cuw")};
 function cuRefresh(){var w=document.querySelector("#cuw>.bz-m");if(!w||!window.__cuOpen)return;var i=window.mgiGet(),r=list(i).find(function(x){return x.id==window.__cuOpen});if(!r)return;w.innerHTML='<div class="fp-h"><button type="button" id="cux" aria-label="رجوع">→</button></div>'+cuDet(i,r)}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#dbs,#dads,#mns");if(b)setTimeout(cuRefresh,80)});
 var _m=window.mgrV;
@@ -22316,7 +22321,16 @@ function css(){if(document.getElementById("jkp-css"))return;var s=document.creat
 'html body #jkp .jkp-grp>button.jkp-u:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p),html body #jkp .jkp-u>span.jkp-go:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p){border-radius:0!important;box-shadow:none!important}'+
 'html body #jkp .jkp-u>span.jkp-go:not(#_a):not(#_b):not(#_c):not(#_d):not(#_e):not(#_f):not(#_g):not(#_h):not(#_i):not(#_j):not(#_k):not(#_l):not(#_m):not(#_n):not(#_o):not(#_p){width:8px!important;height:8px!important;min-width:0!important;min-height:0!important;flex:none!important;padding:0!important}'+
 '#jkp .jkp-em{text-align:center;color:var(--mut,#8A7D79);padding:48px 12px;font-weight:700;line-height:1.8}'+
-'#jkp .jkp-new{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:16px;background:var(--red,#D93627);color:#fff;box-shadow:0 6px 14px rgba(217,54,39,.25)}';
+'#jkp .jkp-new{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:16px;background:var(--red,#D93627);color:#fff;box-shadow:0 6px 14px rgba(217,54,39,.25)}'+
+'#jkp{background:var(--card,#fff)}html body #jkp>.jkp-hd{position:static;flex:none;display:flex;align-items:center;justify-content:flex-start;gap:12px;margin:0;padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 20px 14px;background:var(--card,#fff);border-bottom:1px solid var(--line,#EEE6E2)}#jkp .jkp-hd b{flex:1;text-align:center;margin-inline-end:54px}html body #jkp>.jkp-hd>button.jkp-bk{display:flex;align-items:center;justify-content:center;flex:none;width:42px!important;height:42px!important;margin:0;padding:0;border-radius:12px!important}html body #jkp>.jkp-hd>button.jkp-bk::before,html body #jkp>.jkp-hd>button.jkp-bk::after{content:none!important}'+
+'#jkp .jkp-bar{margin:0;padding:14px 16px 0;background:var(--card,#fff)}'+
+'#jkp .jkp-sb{flex:1;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px;border-radius:14px;background:var(--card,#fff);border:1px solid var(--line,#EEE6E2);color:var(--mut,#8A7D79)}'+
+'html body #jkp .jkp-sb input{height:100%;border:0!important;background:transparent!important;box-shadow:none!important;padding:0;font-size:16px}'+
+'html body #jkp>button.jkp-new{flex:none;display:flex;align-items:center;gap:12px;width:auto;height:auto;min-height:68px;margin:14px 16px 0;padding:12px 14px;border:1px solid var(--line,#EEE6E2);border-radius:18px;background:var(--card,#fff);color:inherit;box-shadow:none;text-align:start;font-family:inherit}'+
+'#jkp .jkp-ni{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:13px;background:var(--red,#D93627);color:#fff}'+
+'#jkp .jkp-ni+span{flex:1}#jkp .jkp-new b{display:block;font-size:15px;font-weight:800}#jkp .jkp-new small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut,#8A7D79)}'+
+'#jkp .jkp-new .jkp-go{width:8px;height:8px}#jkp .jkp-cnt{flex:none;margin:18px 22px 0;font-size:13.5px;font-weight:800;color:var(--mut,#8A7D79)}'+
+'#jkp .jkp-ls{padding-top:8px}#jkp .jkp-u{min-height:72px}#jkp .jkp-av{background:var(--bg,#FAF7F3);border:1px solid var(--line,#EEE6E2);color:var(--ink,#1F1514)}';
 document.head.appendChild(s)}
 function close(){if(cur){cur.el.remove();cur=null}}
 function say(t){if(typeof window.toast=="function")window.toast(t)}
@@ -22356,15 +22370,17 @@ var SCREENS=[
 function open(sc,host){
  close();css();
  var all=users(),el=document.createElement("div");el.id="jkp";el.setAttribute("role","dialog");el.setAttribute("aria-label",sc.title);
- el.innerHTML='<div class="jkp-hd"><button type="button" class="jkp-bk" aria-label="رجوع">→</button><b>'+sc.title+'</b></div>'
-  +'<div class="jkp-bar"><input type="search" placeholder="ابحث بالاسم أو معرف" aria-label="بحث" autocomplete="off">'
-  +'<button type="button" class="jkp-new" aria-label="مستخدم جديد"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></button></div>'
+ el.innerHTML='<div class="jkp-hd fp-h"><button type="button" class="jkp-bk" aria-label="رجوع"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button><b>'+sc.title+'</b></div>'
+  +'<div class="jkp-bar"><label class="jkp-sb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="ابحث بالاسم أو الهاتف أو المعرف" aria-label="بحث" autocomplete="off"></label></div>'
+  +'<button type="button" class="jkp-new"><span class="jkp-ni"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg></span><span><b>إضافة مستخدم جديد</b><small>بالمعرف أو رمز QR</small></span><span class="jkp-go" aria-hidden="true"></span></button>'
+  +'<div class="jkp-cnt"></div>'
   +'<div class="jkp-ls" style="padding-bottom:calc(16px + var(--sab,env(safe-area-inset-bottom,0px)))"></div>';
  var ls=el.querySelector(".jkp-ls"),term="";
- function idLine(u){return 'معرف: '+(u.no?'<bdi dir="ltr">'+esc(u.no)+'</bdi>':u.wait?'…':'غير متوفر')}
+ function idLine(u){return (u.ph?'<bdi dir="ltr">'+esc(u.ph)+'</bdi> · ':'')+'معرف: '+(u.no?'<bdi dir="ltr">'+esc(u.no)+'</bdi>':u.wait?'…':'غير متوفر')}
  function draw(t){term=t;t=lat(t).trim().toLowerCase();
   var rows=all.map(function(u,k){if(t&&lat(u.name+" "+u.no+" "+u.ph).toLowerCase().indexOf(t)<0)return "";
    return '<button type="button" class="jkp-u" data-jkp="'+k+'"><span class="jkp-av" aria-hidden="true">'+esc(window.jkIni(u.name))+'</span><span><b>'+esc(u.name)+'</b>'+'<small>'+idLine(u)+'</small></span><span class="jkp-go" aria-hidden="true"></span></button>'}).join("");
+  var c=el.querySelector(".jkp-cnt");if(c)c.textContent="المستخدمون ("+ls.ownerDocument.createRange().createContextualFragment(rows).querySelectorAll(".jkp-u").length+")";
   ls.innerHTML=rows?'<div class="jkp-grp">'+rows+'</div>':'<div class="jkp-em">'+(all.length?"لا توجد نتائج":"لا يوجد مستخدمون سابقون بعد.<br>اضغط أيقونة الإضافة بجانب البحث للبحث بالمعرف.")+'</div>'}
  /* جلب معرفات الحسابات الناقصة من السيرفر، 4 طلبات في كل مرة */
  var queue=all.filter(function(u){return !u.no&&u.ph&&window.JKDB&&JKDB.userAsync});
@@ -22378,7 +22394,27 @@ function open(sc,host){
  el.addEventListener("click",function(e){e.stopPropagation();var b=e.target.closest("button");if(!b)return;
   if(b.classList.contains("jkp-new")){queue.length=0;close();if(sc.fresh)sc.fresh();return}
   if(b.classList.contains("jkp-bk")){close();if(sc.cancel){sc.cancel();return}var x=host.querySelector(sc.back);if(x)x.click();else host.remove();return}
-  if(b.dataset.jkp!=null){var u=all[+b.dataset.jkp];close();if(host.isConnected)sc.pick(host,u)}});
+  if(b.dataset.jkp!=null)file(all[+b.dataset.jkp])});
+ /* ملف الحساب: نخفي الاختيار مؤقتاً ونعود إليه عند الرجوع */
+ function file(u){
+  if(!window.jkCuView||!window.jkCuView(u)){say("تعذّر فتح ملف الحساب");return}
+  var hide=host!==document.body,back=false;
+  el.style.display="none";if(hide)host.style.visibility="hidden";
+  function tap(e){var w=document.getElementById("cuw");back=!!(e.target===w||e.target.closest("#cux,#cudy"))}
+  document.addEventListener("click",tap,true);
+  var mo=new MutationObserver(function(){if(document.getElementById("cuw")){bar();return}
+   done();
+   if(!cur||cur.el!==el)return;
+   if(back&&host.isConnected)open(sc,host);else close()});
+  function done(){mo.disconnect();document.removeEventListener("click",tap,true);if(hide)host.style.visibility=""}
+  /* زر تأكيد الاختيار ثابت أسفل الملف (يُعاد وضعه إذا أعيد رسم الملف) */
+  function bar(){var w=document.getElementById("cuw");if(!w||w.querySelector(".jk-cfm"))return;
+   var f=document.createElement("div");f.className="jk-cfm";
+   f.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:2;padding:12px 16px calc(14px + var(--sab,env(safe-area-inset-bottom,0px)));background:var(--card,#fff);border-top:1px solid var(--line,#EEE6E2)";
+   f.innerHTML='<button type="button" style="width:100%;min-height:52px;margin:0;border:0;border-radius:16px;background:var(--red,#D93627);color:#fff;font-family:inherit;font-size:16px;font-weight:800">تأكيد الاختيار</button>';
+   f.firstChild.onclick=function(e){e.stopPropagation();done();w.remove();window.__cuOpen=null;close();if(host.isConnected)sc.pick(host,u)};
+   w.appendChild(f);var m=w.querySelector(".bz-m");if(m)m.style.paddingBottom="100px"}
+  bar();mo.observe(document.body,{childList:true})}
  document.body.appendChild(el);cur={el:el,host:host};
  for(var n=0;n<4;n++)next()}
 function scan(){
