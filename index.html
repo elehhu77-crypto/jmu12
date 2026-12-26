@@ -48,7 +48,7 @@ document.addEventListener("DOMContentLoaded",function(){
   nativeFetch(SB+"/rest/v1/countries?select=*&is_active=eq.true&order=sort_order",{headers:{apikey:KEY}})
     .then(function(r){return r.ok?r.json():null}).then(function(r){
       if(!r||!r.length)return;r=r.filter(function(c){return c.phone_pattern&&c.phone_example});if(!r.length)return;
-      list=r;set("jk_countries",r);window.jkApplyCC&&window.jkApplyCC();
+      list=r;set("jk_countries",r);var g=get("jk_sb");if(!(g&&g.uid)&&!r.some(function(c){return c.code===code}))use("LY");window.jkApplyCC&&window.jkApplyCC();
     }).catch(function(){});
 });
 })();
@@ -10867,7 +10867,7 @@ html.jk-upd,html.jk-upd body{overflow:hidden!important}
 (function(){
 /* ---- الإعدادات: عدّل هذه القيم فقط ---- */
 var CFG={
-  VERSION:"1.0.6",   /* رقم نسخة هذا التطبيق، ارفعه مع كل إصدار جديد */
+  VERSION:"1.0.7",   /* رقم نسخة هذا التطبيق، ارفعه مع كل إصدار جديد */
   /* مصدر الحد الأدنى للنسخة: اختر واحدًا */
   CONFIG_URL:"",     /* رابط ملف JSON عام (انظر الشرح) */
   SUPA_URL:"https://nphzmrfblrabqkczqgka.supabase.co",       /* أو Supabase: https://xxxx.supabase.co */

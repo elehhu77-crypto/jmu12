@@ -20,7 +20,7 @@ workflows:
           for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
             if [ -f "$f" ]; then mv "$f" www/; fi
           done
-          grep -q 'VERSION:"1.0.6",' www/index.html
+          grep -q 'VERSION:"1.0.7",' www/index.html
       - name: Install
         script: npm install
       - name: Add iOS
@@ -57,7 +57,7 @@ workflows:
         script: |
           BN=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
           xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App \
-            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1)) MARKETING_VERSION=1.0.6" || {
+            --archive-flags="CURRENT_PROJECT_VERSION=$((${BN:-0}+1)) MARKETING_VERSION=1.0.7" || {
               echo "===== ERRORS ====="
               grep -h -i -A3 "error:" /tmp/xcodebuild_logs/*.log | head -60
               exit 65
@@ -88,7 +88,7 @@ workflows:
           for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
             if [ -f "$f" ]; then mv "$f" www/; fi
           done
-          grep -q 'VERSION:"1.0.6",' www/index.html
+          grep -q 'VERSION:"1.0.7",' www/index.html
       - name: Install
         script: npm install
       - name: Add Android
@@ -101,7 +101,7 @@ workflows:
           # --- التوقيع ورقم الإصدار ---
           G=android/app/build.gradle
           perl -pi -e "s/versionCode 1/versionCode $BUILD_NUMBER/" "$G"
-          perl -pi -e 's/versionName "1.0"/versionName "1.0.6"/' "$G"
+          perl -pi -e 's/versionName "1.0"/versionName "1.0.7"/' "$G"
           perl -0pi -e 's/(buildTypes \{\s*release \{)/$1\n            signingConfig signingConfigs.release/; s/buildTypes \{/signingConfigs {\n        release {\n            storeFile file(System.getenv("CM_KEYSTORE_PATH"))\n            storePassword System.getenv("CM_KEYSTORE_PASSWORD")\n            keyAlias System.getenv("CM_KEY_ALIAS")\n            keyPassword System.getenv("CM_KEY_PASSWORD")\n        }\n    }\n    buildTypes {/' "$G"
       - name: Android icon
         script: |
@@ -117,7 +117,7 @@ workflows:
       - name: Check target SDK
         script: |
           grep -q "targetSdkVersion = 36" android/variables.gradle
-          grep -q 'versionName "1.0.6"' android/app/build.gradle
+          grep -q 'versionName "1.0.7"' android/app/build.gradle
       - name: Build AAB
         script: |
           cd android
