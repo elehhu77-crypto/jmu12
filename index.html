@@ -12463,16 +12463,25 @@ window.jkTypes=function(){return get("store_types").filter(function(x){return x&
 window.jkSecs=function(){return get("sections").map(function(x){return[t(x.code),t(x.label)]})};
 window.jkSecOpts=function(){return jkSecs().map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")};
 window.jkAds=function(){var cc=window.jkCountry?window.jkCountry().code:"LY";return(C.cc===cc?get("ads"):[]).filter(function(u){return /^https:\/\/[^"'<>\s]+$/.test(u)}).map(function(i){return{img:i}})};
-window.jkTexts=function(){var cc=window.jkCountry?window.jkCountry().code:"LY";return C.cc===cc&&Array.isArray(C.texts)?C.texts:[]};
+window.jkTexts=function(){var cc=window.jkCountry?window.jkCountry().code:"LY",L=C.cc===cc&&Array.isArray(C.texts)?C.texts:[];if(!(document.body&&document.body.classList.contains("jk-pers")))return L;return L.map(function(x){return x.retail_title?{title:x.retail_title,highlight:x.retail_highlight,subtitle:x.retail_subtitle}:x})};
 window.jkTextsPending=function(){var cc=window.jkCountry?window.jkCountry().code:"LY";return !(C.cc===cc&&Array.isArray(C.texts))&&!window.jkAdsFail&&navigator.onLine!==false};
 window.jkAdsPending=function(){var cc=window.jkCountry?window.jkCountry().code:"LY";return C.cc!==cc&&!window.jkAdsFail&&navigator.onLine!==false};
 /* شريط المزايا: مفتاح app_settings بالشكل LY:trust = ["نص 1","نص 2","نص 3"] */
 var TRUST=["تجار موثّقون","استلام من المتجر","أسعار الجملة"];
 function ccNow(){return window.jkCountry?window.jkCountry().code:"LY"}
-window.jkTrust=function(i){var v=C.cc===ccNow()&&Array.isArray(C.trust)?C.trust[i]:"";return t(typeof v==="string"&&v.trim()?v.trim():TRUST[i])};
+/* نسخة شخصي/تجاري: الكلاس jk-pers يضعه التطبيق على body */
+function isPers(){return !!(document.body&&document.body.classList.contains("jk-pers"))}
+/* trust: مصفوفة (للنسختين) أو {"trade":[..],"retail":[..]} */
+window.jkTrust=function(i){var T=C.cc===ccNow()?C.trust:null;if(T&&!Array.isArray(T))T=isPers()&&Array.isArray(T.retail)?T.retail:T.trade;var v=Array.isArray(T)?T[i]:"";return t(typeof v==="string"&&v.trim()?v.trim():TRUST[i])};
 /* بطاقات التحميل للشريط والأقسام: كلاس على <html> حتى لا تتغير وسوم الصفحة */
 function pending(){return !(C.cc===ccNow()&&C.trust!==undefined)&&!window.jkAdsFail&&navigator.onLine!==false}
-function trust(){document.documentElement.classList.toggle("jk-rcw",pending());[].forEach.call(document.querySelectorAll(".trust"),function(b){[].forEach.call(b.children,function(s,i){var n=s.lastChild;if(i<3&&n&&n.nodeType===3){var x=jkTrust(i);if(n.nodeValue!==x)n.nodeValue=x}})})}
+function trust(){slogan();document.documentElement.classList.toggle("jk-rcw",pending());[].forEach.call(document.querySelectorAll(".trust"),function(b){[].forEach.call(b.children,function(s,i){var n=s.lastChild;if(i<3&&n&&n.nodeType===3){var x=jkTrust(i);if(n.nodeValue!==x)n.nodeValue=x}})})}
+/* العبارة تحت اسم التطبيق: دول الخليج من app_settings مثل AE:slogan، وليبيا بدون صف تبقى كما هي */
+function slogan(){var cc=ccNow(),v=C.cc===cc?C.slogan:null,css="",H=':not(.cs1):not([data-tab="fol"]):not([data-tab="cart"]):not([data-tab="orders"]):not([data-tab="prof"]) .hello:after';
+ function q(x){return '"'+String(x||"").replace(/["\\<>\n\r]/g,"")+'"'}
+ if(v&&v.trade&&v.retail)css="html body"+H+"{content:"+q(v.trade)+"}html body.jk-pers"+H+"{content:"+q(v.retail)+"}";
+ else if(cc!=="LY"&&pending())css="html body"+H+"{color:transparent;align-self:flex-start;border-radius:6px;background:linear-gradient(100deg,#EEE8E5 30%,#FAF7F5 50%,#EEE8E5 70%);background-size:300% 100%;animation:jkadsk 1.2s linear infinite}";
+ var s=document.getElementById("jk-slogan");if(!s){s=document.createElement("style");s.id="jk-slogan";document.documentElement.appendChild(s)}if(s.textContent!==css)s.textContent=css}
 trust();window.addEventListener("offline",trust);
 window.jkApplyCC=function(){var M=window.jkCCS;if(!M)return;var L=[];get("country_codes").forEach(function(c){try{var code=String(c.code).replace(/\D/g,"");M[code]=[t(c.name),new RegExp(c.pattern),t(c.example)];L.push({code:code,flag:t(c.flag)})}catch(e){}});
  if(!L.length)return;Object.keys(M).forEach(function(k){if(!L.some(function(x){return x.code==k}))delete M[k]});
@@ -12482,9 +12491,11 @@ function privacy(){var p=get("privacy_policy"),b=document.querySelector("#lgpp .
  b.textContent="";el("p",p.intro).className="pp-i";p.sections.forEach(function(x){el("h3",x.title);el("p",x.body)})}
 function dom(){privacy();jkApplyCC();trust();["f","c"].forEach(function(c){[].forEach.call(document.querySelectorAll('.chip.fc[data-c="'+c+'"] .fl'),function(e){e.textContent=jkCat(c)})})}
 document.addEventListener("DOMContentLoaded",dom);
+/* عند التبديل بين الشخصي والتجاري أعد رسم النصوص */
+document.addEventListener("DOMContentLoaded",function(){var was=isPers();new MutationObserver(function(){var now=isPers();if(now===was)return;was=now;trust();try{if(typeof render=="function")render()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]})});
 function load(path){return window.jkServerRequest("GET","/rest/v1/"+path)}
-function refreshRemoteConfig(){return Promise.all([load("app_settings?select=key,value&limit=100"),load("ads?select=image_url&is_active=eq.true&order=sort_order,id"),load("text_ads?select=title,highlight,subtitle&is_active=eq.true&order=sort_order,id&limit=20").catch(function(){return (C&&C.texts)||[]})]).then(function(r){
- var n={},cc=window.jkCountry?window.jkCountry().code:"LY";r[0].forEach(function(x){if(x.key.indexOf(":")<0)n[x.key]=x.value});r[0].forEach(function(x){if(x.key.indexOf(cc+":")===0)n[x.key.slice(cc.length+1)]=x.value});n.ads=r[1].map(function(x){return x.image_url}).filter(Boolean);n.cc=cc;n.texts=r[2]||[];if(n.trust===undefined)n.trust=null;
+function refreshRemoteConfig(){return Promise.all([load("app_settings?select=key,value&limit=100"),load("ads?select=image_url&is_active=eq.true&order=sort_order,id"),load("text_ads?select=title,highlight,subtitle,retail_title,retail_highlight,retail_subtitle&is_active=eq.true&order=sort_order,id&limit=20").catch(function(){return (C&&C.texts)||[]})]).then(function(r){
+ var n={},cc=window.jkCountry?window.jkCountry().code:"LY";r[0].forEach(function(x){if(x.key.indexOf(":")<0)n[x.key]=x.value});r[0].forEach(function(x){if(x.key.indexOf(cc+":")===0)n[x.key.slice(cc.length+1)]=x.value});n.ads=r[1].map(function(x){return x.image_url}).filter(Boolean);n.cc=cc;n.texts=r[2]||[];if(n.trust===undefined)n.trust=null;if(n.slogan===undefined)n.slogan=null;
  if(JSON.stringify(n)===JSON.stringify(C))return;C=n;try{localStorage.setItem(CK,JSON.stringify(n))}catch(e){}
  function apply(){if(window.jkAD){var a=jkAds(window.__jkIMG);jkAD.length=0;a.forEach(function(x){jkAD.push(x)})}dom();try{if(typeof render=="function")render()}catch(e){}}
  if(document.readyState=="complete")apply();else window.addEventListener("load",apply)
