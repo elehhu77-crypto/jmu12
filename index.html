@@ -38,7 +38,7 @@ window.jkBrowseSet=function(cc){
   if(next)keep("jk_browse",next);else{drop("jk_browse");restoreCart()}
   dropCatalogCache();location.reload();return true};
 /* القراءات التي تعتمد على البلد تذهب مباشرة لقاعدة البيانات مع ترويسة بلد التصفح */
-var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|rpc\/catalog_[a-z0-9_]+)(\?|$)/;
+var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|wallets|wallet_transactions|rpc\/request_topup|rpc\/catalog_[a-z0-9_]+)(\?|$)/;
 window.jkBrowseRead=function(body){
   if(!browsing()||typeof body!=="string")return null;
   try{var q=JSON.parse(body),p=String(q.p||"");if(!GEO.test(p))return null;
@@ -22090,7 +22090,7 @@ html body[data-tab="home"]:not(.cs1) .top #jkcb~#qb{margin-inline-start:0!import
 <script id="jk-browse-ui">
 /* أيقونة تغيير البلد — التصفح في بلد آخر للمشاهدة فقط (السيرفر يرفض الطلب من خارج بلد الحساب) */
 (function(){
-var LOCKED=/^(debts|wallet|tools|mgr)$/;
+var LOCKED=/^(debts|tools|mgr)$/;
 function say(m){try{toast(m)}catch(e){alert(m)}}
 function el(t,a,x){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
 function go(cc){if(!window.jkBrowseSet(cc))say(navigator.onLine===false?"تغيير البلد يحتاج اتصالاً بالإنترنت":"لديك طلب لم يُرسل بعد، انتظر إرساله ثم غيّر البلد")}
