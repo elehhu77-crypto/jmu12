@@ -2,6 +2,108 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<style id="jk-blurup-css">
+img.jk-wait{background:linear-gradient(115deg,#c9a284,#b08478 55%,#bd9a86)}
+img.jk-wait.jk-skimg{animation:none}
+img.jk-in{animation:jkIn .45s ease-out}
+@keyframes jkIn{from{opacity:.35;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
+@media (prefers-reduced-motion:reduce){img.jk-in{animation:none}}
+</style>
+<script id="jk-blurup">
+(function(){
+var seen=new Set(),KEY="img_colors",map={};
+try{map=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+window.jkCol=function(src){
+return fetch(src,{cache:"force-cache"}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(createImageBitmap).then(function(bm){
+var c=document.createElement("canvas");c.width=c.height=16;
+var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,16,16);x.drawImage(bm,0,0,16,16);
+var d=x.getImageData(0,0,16,16).data,out="_c";
+[[0,0],[8,0],[0,8],[8,8]].forEach(function(q){
+var t=[0,0,0];
+for(var y=q[1];y<q[1]+8;y++)for(var k=q[0];k<q[0]+8;k++)for(var n=0;n<3;n++)t[n]+=d[(y*16+k)*4+n];
+t.forEach(function(v){out+=(256+Math.round(v/64)).toString(16).slice(1)});
+});
+return out;
+}).catch(function(){return""});
+};
+function paint(i,s){
+var m=/_c([0-9a-f]{24})/.exec(s),h=m?m[1]:map[s];
+if(!h){i.style.backgroundImage=i.style.backgroundColor="";return}
+var c=h.match(/.{6}/g),p=["0 0","100% 0","0 100%","100% 100%"];
+i.style.backgroundImage=c.map(function(v,n){return"radial-gradient(at "+p[n]+",#"+v+",transparent 75%)"}).join(",");
+i.style.setProperty("background-color","#"+c[0],"important");
+}
+function learn(s){
+if(!/^https?:/.test(s)||s.indexOf("/storage/v1/object/public/")<0||map[s]||/_c[0-9a-f]{24}/.test(s))return;
+window.jkCol(s).then(function(k){
+if(!k)return;map[s]=k.slice(2);
+var ks=Object.keys(map);if(ks.length>300)delete map[ks[0]];
+try{localStorage.setItem(KEY,JSON.stringify(map))}catch(e){}
+});
+}
+/* حفظ الصور في ملفات التطبيق (iOS + Android) لتظهر دون إنترنت */
+var C=window.Capacitor,FS=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Filesystem;
+var DIR=FS&&C.getPlatform()==="ios"?"LIBRARY_NO_CLOUD":"DATA",FKEY="img_files",MAX=600,files={},base="",queue=[],busy=0,queued=new Set();
+try{files=JSON.parse(localStorage.getItem(FKEY))||{}}catch(e){}
+function store(){try{localStorage.setItem(FKEY,JSON.stringify(files))}catch(e){}}
+function remote(s){return/^https:/.test(s)&&s.indexOf("/storage/v1/object/public/")>0}
+function get(s){
+var ok=function(r){if(!r.ok)throw 0;return r.blob()};
+return fetch(s,{cache:"force-cache"}).then(ok).catch(function(){return fetch(s+(s.indexOf("?")<0?"?":"&")+"jkf=1").then(ok)});
+}
+function save(s){
+if(!FS||!remote(s)||files[s]||queued.has(s))return;
+queued.add(s);queue.push(s);next();
+}
+function next(){
+if(busy>=2||!queue.length)return;
+busy++;
+var s=queue.shift(),name=s.split("/storage/v1/object/public/")[1].replace(/[^A-Za-z0-9._-]/g,"_");
+get(s).then(function(b){
+return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1])};r.onerror=no;r.readAsDataURL(b)});
+}).then(function(d){return FS.writeFile({path:"jkimg/"+name,data:d,directory:DIR,recursive:true})}).then(function(){
+files[s]=name;
+var ks=Object.keys(files);
+while(ks.length>MAX){var old=ks.shift();FS.deleteFile({path:"jkimg/"+files[old],directory:DIR}).catch(function(){});delete files[old]}
+store();
+}).catch(function(){}).then(function(){busy--;queued.delete(s);next()});
+}
+function watch(i){
+var s=i.getAttribute("src");
+if(!s||/^data:/.test(s)||(base&&s.indexOf(base)===0))return;
+if(base&&files[s]){i.setAttribute("data-jksrc",s);i.setAttribute("src",base+"/"+files[s]);return}
+i.removeAttribute("data-jksrc");
+if(seen.has(s))return;
+if(i.complete&&i.naturalWidth){seen.add(s);save(s);return}
+i.classList.remove("jk-in");i.classList.add("jk-wait");paint(i,s);
+}
+function done(e){
+var i=e.target;
+if(!i||i.tagName!=="IMG")return;
+var o=i.getAttribute("data-jksrc");
+if(o&&e.type==="error"){delete files[o];store();i.removeAttribute("data-jksrc");i.setAttribute("src",o);return}
+if(e.type==="load")save(i.getAttribute("src")||"");
+if(!i.classList.contains("jk-wait"))return;
+i.classList.remove("jk-wait");i.style.backgroundImage=i.style.backgroundColor="";
+if(e.type==="load"){var s=i.getAttribute("src");seen.add(s);i.classList.add("jk-in");learn(s)}
+}
+document.addEventListener("load",done,true);
+document.addEventListener("error",done,true);
+new MutationObserver(function(rs){
+rs.forEach(function(r){
+if(r.type==="attributes"){if(r.target.tagName==="IMG")watch(r.target);return}
+r.addedNodes.forEach(function(n){
+if(n.nodeType!==1)return;
+if(n.tagName==="IMG")watch(n);else n.querySelectorAll("img").forEach(watch);
+});
+});
+}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:["src"]});
+if(FS)FS.mkdir({path:"jkimg",directory:DIR,recursive:true}).catch(function(){}).then(function(){
+return FS.getUri({path:"jkimg",directory:DIR});
+}).then(function(r){base=C.convertFileSrc(r.uri);document.querySelectorAll("img").forEach(watch)}).catch(function(){});
+})();
+</script>
+
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://nphzmrfblrabqkczqgka.supabase.co https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://*.basemaps.cartocdn.com https://server.arcgisonline.com https://unpkg.com https://www.gstatic.com https://www.google.com; connect-src 'self' data: blob: https://nphzmrfblrabqkczqgka.supabase.co wss://nphzmrfblrabqkczqgka.supabase.co https://nominatim.openstreetmap.org https://fonts.googleapis.com https://fonts.gstatic.com https://www.gstatic.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; media-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; script-src-attr 'none'; base-uri 'self'; form-action 'self'">
 <script id="jk-country">
 /* تعدد البلدان: القائمة تأتي من جدول countries؛ ليبيا هي الافتراضي */
@@ -11267,12 +11369,12 @@ function getSync(path){
   }catch(e){console.warn("[jkdb] GET failed",path,e)}
   return null}
 /* ---------- الصور: تُرفع إلى Storage ويُحفظ رابطها فقط ---------- */
-function upImg(bucket,sid,data,retried){
+function upImg(bucket,sid,data,retried,col){if(col==null&&window.jkCol)return window.jkCol(data).then(function(k){return upImg(bucket,sid,data,retried,k)});
   var m=/^data:(image\/(jpeg|png|webp));base64,(.+)$/.exec(data);
   if(!m)return Promise.reject({status:415,message:"صيغة الصورة غير مدعومة"});
   if(!AUTH)return Promise.reject({status:401,message:"no session"});
   var bin=atob(m[3]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
-  var path=sid+"/"+wqId()+"."+(m[2]==="jpeg"?"jpg":m[2]),c=window.AbortController?new AbortController():null,t=c&&setTimeout(function(){c.abort()},30000);
+  var path=sid+"/"+wqId()+(col||"")+"."+(m[2]==="jpeg"?"jpg":m[2]),c=window.AbortController?new AbortController():null,t=c&&setTimeout(function(){c.abort()},30000);
   return fetch(URL_+"/storage/v1/object/"+bucket+"/"+path,{method:"POST",signal:c?c.signal:undefined,headers:{apikey:KEY,Authorization:"Bearer "+AUTH.at,"Content-Type":m[1],"cache-control":"max-age=31536000"},body:new Blob([u],{type:m[1]})}).then(function(r){
     clearTimeout(t);
     if(r.ok)return URL_+"/storage/v1/object/public/"+bucket+"/"+path;
@@ -16749,6 +16851,7 @@ const morph=(a,html)=>{const t=document.createElement("template");t.innerHTML=ht
 function mc(a,b){let x=a.firstChild,y=b.firstChild;while(y){const ny=y.nextSibling,nx=x&&x.nextSibling;
 if(!x){a.appendChild(y)}else if(x.nodeType!=y.nodeType||x.nodeName!=y.nodeName){a.replaceChild(y,x)}
 else if(x.nodeType==3||x.nodeType==8){if(x.data!=y.data)x.data=y.data}
+else if(x.nodeName=="IMG"&&y.getAttribute("src")&&x.getAttribute("data-jksrc")===y.getAttribute("src")){}
 else{if(x.nodeName=="svg"||x.nodeName=="IMG"&&x.src!=y.src){if(x.outerHTML!=y.outerHTML)a.replaceChild(y,x)}else{
 const xa=x.attributes,ya=y.attributes;for(let i=xa.length-1;i>=0;i--){const n=xa[i].name;if(!y.hasAttribute(n))x.removeAttribute(n)}
 for(let i=0;i<ya.length;i++){const n=ya[i].name,v=ya[i].value;if(x.getAttribute(n)!==v)x.setAttribute(n,v)}
