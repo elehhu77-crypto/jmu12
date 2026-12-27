@@ -12407,7 +12407,7 @@ function auth(mode,ph,pw,name){
       if(!x.ok){
         if(x.j.error=="exists")throw"هذا الرقم مسجّل مسبقاً، سجّل الدخول";
         if(x.j.error=="bad_phone")throw"رقم هاتف بصيغة غير صحيحة";
-        throw"تعذّر إنشاء الحساب ("+(x.j.detail||x.j.error||"خطأ")+")"}
+        throw x.j.message||"تعذّر إنشاء الحساب، حاول مرة أخرى"}
       return signIn(ph,pw,"signup").then(function(u){u.name=u.name||name;return u})})}
 
 var SCOPE={catalog:["stores","prods","cats","ship","zones","subs","fol","staff","plans","cities"],me:["cust","reqs","debts","pays","rems","stf","inv","notes","invs","dists","wal","wtx","prof"]};
@@ -17450,7 +17450,7 @@ $l("#lgeye").onclick=function(){show=!show;setEye()};
 $l("#lgf").addEventListener("submit",function(e){e.preventDefault();
 var P=parse($l("#lgph").value,"#lgcc"),ph=P.k,pw=$l("#lgpw").value,nm=$l("#lgname").value.trim(),us=rd(K,{});
 if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
-if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
+var mn=mode=="up"?7:6;if(pw.length<mn)return err("كلمة المرور "+mn+" أحرف على الأقل","#lgpwb");
 if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
 Promise.resolve().then(function(){return JKDB.auth(mode,ph,pw,nm)}).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});if(window.jkConsent)jkConsent(u.ph);window.__jkPostSignup=1;if(window.jkShowCityPick)window.jkShowCityPick();else setTimeout(function(){location.reload()},30)}else{window.__jkCatOk=0;try{render()}catch(e){}login(u);setTimeout(function(){location.reload()},250)}}).catch(function(m){err(typeof m=="string"?m:(m&&m.message)||"تعذّر الاتصال بالخادم. حاول مرة أخرى.","#lgpwb")}).then(function(){b.disabled=false})});
