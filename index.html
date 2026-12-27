@@ -13644,6 +13644,8 @@ h2+.empty.big{margin-top:-64px}
 .chips .chip.fc[aria-pressed=true]{background:var(--card);border-color:var(--red);color:var(--red);box-shadow:none}
 .chips .chip.fc[aria-pressed=true] .fi{transform:none}
 .chips .chip.fc[data-c=all][aria-pressed=true]{border-color:var(--line);color:var(--ink)}
+html body .chips .chip.fc[aria-pressed=true]{border-color:var(--line)!important;color:var(--ink)!important}
+html body .chips .chip.fc[aria-pressed=true] .cc{color:var(--mut)!important;background:var(--bg)!important}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chips .chip.fc .fi.all{background:linear-gradient(145deg,#4A2420,#5E2C26);color:#FF9C8E}:root:not([data-theme="light"]) .chips .chip.fc .fi.f{background:linear-gradient(145deg,#4A3C14,#5E4B14);color:#FFD27A}:root:not([data-theme="light"]) .chips .chip.fc .fi.c{background:linear-gradient(145deg,#173843,#1B4A58);color:#7DD3E8}}
 :root[data-theme="dark"] .chips .chip.fc .fi.all{background:linear-gradient(145deg,#4A2420,#5E2C26);color:#FF9C8E}
 :root[data-theme="dark"] .chips .chip.fc .fi.f{background:linear-gradient(145deg,#4A3C14,#5E4B14);color:#FFD27A}
@@ -16967,7 +16969,7 @@ card=p=>_card(p);
 home=()=>{let h=_home();if($("#q").value.trim())return h;
 const top=T.map((t,i)=>({t,i})).filter(({t,i})=>!window.jkHid(i)&&t.city==city).sort((a,b)=>window.jkOrd(a.t.dor,b.t.dor)||b.t.r-a.t.r).map(({t,i})=>`<button class="ts" data-s="${i}"><span class="lg">${jkLG(t)}</span><b>${t.n}</b><small>${t.city}</small><span class="rt">★ ${t.r}</span></button>`).join("");
 const fv=fav.size?`<h2>مفضلتي <span class="cnt">${fav.size}</span></h2><div class="hs">${[...fav].map(id=>card(P.find(x=>x.id==id))).join("")}</div>`:"";
-const bm=h.match(/<div class="banner">[\s\S]*?<\/svg><\/div>/);let bn="";if(bm){h=h.replace(bm[0],"");const ps=bm[0].match(/<p>([\s\S]*?)<\/p>/);const sl=[ps[1],'أسعار الجملة مباشرة من التجار <em>بدون وسيط</em>','تجار موثّقون <em>وتوصيل لباب محلك</em><small>اطلب الآن وتابع طلبك من قسم الفواتير</small>'];
+const bm=h.match(/<div class="banner">[\s\S]*?<\/svg><\/div>/);let bn="";if(bm){h=h.replace(bm[0],"");const ps=bm[0].match(/<p>([\s\S]*?)<\/p>/);const sl=[ps[1],'أسعار الجملة مباشرة من التجار <em style="white-space:nowrap">بدون وسيط</em>','تجار موثّقون <em>وتوصيل لباب محلك</em><small>اطلب الآن وتابع طلبك من قسم الفواتير</small>'];
 const tx=window.jkTexts?window.jkTexts():[],L=tx.length?tx.map(x=>txEsc(x.title)+(x.highlight?' <em>'+txEsc(x.highlight)+'</em>':'')+(x.subtitle?'<small>'+txEsc(x.subtitle)+'</small>':'')):sl,on=txAt(L.length);
 bn=window.jkTextsPending&&window.jkTextsPending()?'<div class="banner jk-tsk" aria-busy="true" aria-label="جاري تحميل الإعلانات"></div>':bm[0].replace(ps[0],()=>'<div class="bns jktx">'+L.map((x,j)=>'<div class="bs'+(j==on?" on":"")+'"><p>'+x+'</p></div>').join("")+'</div>')}
 return adHtml()+h.replace('<div class="chips fcw">',bn+fv+`<div class="chips fcw">`)};
