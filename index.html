@@ -10956,7 +10956,7 @@ alignmentPatterns.length ? alignmentPatterns[0] : expectedAlignmentPattern;
 <link rel="manifest" href="manifest.json">
 <script id="pwa-register">(function(){try{if(!("serviceWorker" in navigator))return;var ok=location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";if(!ok)return;window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}})();</script>
 <style id="fullscreen-fix">html{height:100%;min-height:100%;min-height:-webkit-fill-available;background:var(--bg,#F6F2F0)}body{box-sizing:border-box!important;min-height:calc(100vh - var(--sat,env(safe-area-inset-top,0px)) + 1px)!important;min-height:calc(100dvh - var(--sat,env(safe-area-inset-top,0px)) + 1px)!important}
-nav#nv{position:fixed!important;bottom:0!important;left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;transform:none!important}
+nav#nv{position:fixed!important;bottom:0!important;left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important;transform:translate3d(0,0,0)!important;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform}
 nav#nv::after{content:"";position:absolute;left:0;right:0;top:100%;height:200px;background:var(--card,#fff);pointer-events:none}</style>
 <meta name="theme-color" content="#ffffff">
 <title>جملتي kr</title>
@@ -22421,6 +22421,19 @@ function mount(){var box=document.querySelector("#v .ax"),a=auth(),id=a?a.uid:""
 var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<style id="wsh-bigger">@media screen{
+html body #wsh#wsh#wsh .p .tp-h b{font-size:18px!important}
+html body #wsh#wsh#wsh .p .tp-top .x b{font-size:16px!important}
+html body #wsh#wsh#wsh .p .tp-top em{font-size:14px!important}
+html body #wsh#wsh#wsh .p .tp-sec,html body #wsh#wsh#wsh .p .tp-sec span{font-size:16px!important}
+html body #wsh#wsh#wsh .p .tp-op .x b,html body #wsh#wsh#wsh .p .pi .x b{font-size:16px!important}
+html body #wsh#wsh#wsh .p .tp-op .x small,html body #wsh#wsh#wsh .p .pi .x small{font-size:13.5px!important}
+html body #wsh#wsh#wsh .p .lb{font-size:15.5px!important}
+html body #wsh#wsh#wsh .p .amt input,html body #wsh#wsh#wsh .p .amt span{font-size:18px!important}
+html body #wsh#wsh#wsh .p .chips button{font-size:16px!important}
+html body #wsh#wsh#wsh .p .hint,html body #wsh#wsh#wsh .p .er{font-size:13.5px!important}
+html body #wsh#wsh#wsh .p .go2,html body #wsh#wsh#wsh .p .tp-next{font-size:17px!important}
+}</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
