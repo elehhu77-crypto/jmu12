@@ -127,7 +127,7 @@ function uidNow(){var a=get("jk_sb");return(a&&a.uid)||""}
 function stashCart(){set("jk_cart_home",{u:uidNow(),c:raw("jk_cart"),cu:raw("jk_cartu")});drop("jk_cart");drop("jk_cartu")}
 function restoreCart(){var h=get("jk_cart_home");if(!h)return;if(h.u===uidNow()){if(h.c)keep("jk_cart",h.c);if(h.cu)keep("jk_cartu",h.cu)}drop("jk_cart_home")}
 if(!browsing()){if(browse){browse="";drop("jk_browse")}restoreCart()}
-function dropCatalogCache(){drop("jk_swr_v2");drop("jk_swr_long_v1");drop("jk_apdone");try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_own_v1:")===0||k.indexOf("jk_ownrows_v1:")===0)drop(k)})}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_orders_cache_v1:")===0)drop(k)})}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_dash_v1:")===0)drop(k)})}catch(e){}}
+function dropCatalogCache(){drop("jk_swr_v2");drop("jk_swr_long_v1");drop("jk_apdone");drop("jkrc_v1");try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_own_v1:")===0||k.indexOf("jk_ownrows_v1:")===0)drop(k)})}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_orders_cache_v1:")===0)drop(k)})}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_dash_v1:")===0)drop(k)})}catch(e){}}
 window.jkHomeCountry=home;
 window.jkBrowsing=function(){return browsing()?browse:""};
 window.jkCountries=function(){return list.slice()};
@@ -12470,8 +12470,8 @@ function privacy(){var p=get("privacy_policy"),b=document.querySelector("#lgpp .
 function dom(){privacy();jkApplyCC();["f","c"].forEach(function(c){[].forEach.call(document.querySelectorAll('.chip.fc[data-c="'+c+'"] .fl'),function(e){e.textContent=jkCat(c)})})}
 document.addEventListener("DOMContentLoaded",dom);
 function load(path){return window.jkServerRequest("GET","/rest/v1/"+path)}
-function refreshRemoteConfig(){return Promise.all([load("app_settings?select=key,value"),load("ads?select=image_url&is_active=eq.true&order=sort_order,id")]).then(function(r){
- var n={};r[0].forEach(function(x){n[x.key]=x.value});n.ads=r[1].map(function(x){return x.image_url}).filter(Boolean);
+function refreshRemoteConfig(){return Promise.all([load("app_settings?select=key,value&limit=100"),load("ads?select=image_url&is_active=eq.true&order=sort_order,id")]).then(function(r){
+ var n={},cc=window.jkCountry?window.jkCountry().code:"LY";r[0].forEach(function(x){if(x.key.indexOf(":")<0)n[x.key]=x.value});r[0].forEach(function(x){if(x.key.indexOf(cc+":")===0)n[x.key.slice(cc.length+1)]=x.value});n.ads=r[1].map(function(x){return x.image_url}).filter(Boolean);
  if(JSON.stringify(n)===JSON.stringify(C))return;C=n;try{localStorage.setItem(CK,JSON.stringify(n))}catch(e){}
  function apply(){if(window.jkAD){var a=jkAds(window.__jkIMG);jkAD.length=0;a.forEach(function(x){jkAD.push(x)})}dom();try{if(typeof render=="function")render()}catch(e){}}
  if(document.readyState=="complete")apply();else window.addEventListener("load",apply)
@@ -22258,6 +22258,53 @@ function mount(){
   row.insertBefore(btn,qb)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 window.addEventListener("load",function(){setTimeout(mount,1500)});
+})();
+</script>
+<script id="jk-agent">
+/* لوحة وكيل البلد: الصلاحيات كلها يفرضها السيرفر */
+(function(){
+var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y",who="",cc=null,pg;
+function auth(){try{var a=JSON.parse(localStorage.getItem("jk_sb"));return a&&a.at?a:null}catch(e){return null}}
+function call(path,body,type,again){var a=auth();if(!a)return Promise.reject(new Error("سجّل الدخول"));
+  return fetch(SB+path,{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+a.at,"Content-Type":type||"application/json"},body:type?body:JSON.stringify(body||{})}).then(function(r){
+    if(r.status==401&&!again)return window.jkServerRequest("GET","/rest/v1/notifications?select=id&limit=1").then(function(){return call(path,body,type,1)});
+    return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error(j&&/[\u0600-\u06FF]/.test(j.message||"")?j.message:"تعذّر تنفيذ العملية");return j})})}
+function rpc(n,b){return call("/rest/v1/rpc/"+n,b)}
+function el(t,txt,css){var x=document.createElement(t);if(txt!=null)x.textContent=txt;if(css)x.style.cssText=css;return x}
+var BOX="background:var(--card,#fff);border:1px solid var(--line,#eee6e2);border-radius:18px;padding:14px;margin-bottom:12px",
+FIELD="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#eee6e2);font:inherit;font-size:16px;margin-top:8px;background:var(--card,#fff);color:inherit",
+BTN="min-height:44px;padding:0 16px;border-radius:12px;border:0;font:inherit;font-weight:800;background:#D63323;color:#fff;margin-top:8px";
+function btn(t,f){var b=el("button",t,BTN);b.type="button";b.onclick=function(e){e.stopPropagation();b.disabled=true;Promise.resolve().then(f).catch(function(x){alert(x.message)}).then(function(){b.disabled=false})};return b}
+function field(tag,ph){var i=el(tag,null,FIELD);i.placeholder=ph;return i}
+function open(){
+  pg=el("div",null,"position:fixed;inset:0;z-index:100002;background:var(--bg,#FAF7F5);color:var(--ink,#261A18);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))");pg.dir="rtl";
+  pg.appendChild(btn("→ رجوع",function(){pg.remove()}));pg.appendChild(el("h2","لوحة الوكيل · "+cc));
+  var s=el("div",null,BOX),q=field("input","ابحث باسم المتجر أو رقمه"),list=el("div");
+  function stores(){return rpc("agent_stores",{p_q:q.value.trim()}).then(function(L){list.textContent="";if(!L.length)list.appendChild(el("p","لا توجد متاجر"));
+    L.forEach(function(t){var r=el("div",null,"border-top:1px solid var(--line,#eee6e2);padding:10px 0");
+      r.appendChild(el("b",t.name,"display:block"));r.appendChild(el("small","#"+t.store_no+" · "+(t.city||"")+(t.is_suspended?" · موقوف: "+(t.suspend_reason||""):""),"display:block"));
+      r.appendChild(btn(t.is_suspended?"تفعيل":"إيقاف",function(){var why="";if(t.is_suspended){if(!confirm("تفعيل "+t.name+"؟"))return}else{why=prompt("سبب إيقاف "+t.name+"؟");if(why===null)return}
+        return rpc("agent_set_store",{p_store:t.id,p_suspend:!t.is_suspended,p_reason:why}).then(stores)}));list.appendChild(r)})})}
+  s.appendChild(el("b","المتاجر"));s.appendChild(q);s.appendChild(btn("بحث",stores));s.appendChild(list);pg.appendChild(s);
+  var a=el("div",null,BOX),file=field("input",""),ads=el("div");file.type="file";file.accept="image/*";
+  function loadAds(){return rpc("agent_ads").then(function(L){ads.textContent="";L.forEach(function(d){var r=el("div",null,"display:flex;align-items:center;gap:10px;margin-top:10px"),im=el("img",null,"width:110px;height:60px;object-fit:cover;border-radius:10px");im.src=d.image_url;r.appendChild(im);
+    r.appendChild(btn(d.is_active?"إخفاء":"إظهار",function(){return rpc("agent_ad",{p_id:d.id,p_url:null,p_active:!d.is_active}).then(loadAds)}));ads.appendChild(r)})})}
+  function upload(){var f=file.files[0];if(!f)throw new Error("اختر صورة أولاً");
+    return createImageBitmap(f).then(function(m){var k=Math.min(1,1200/m.width),c=el("canvas");c.width=m.width*k;c.height=m.height*k;c.getContext("2d").drawImage(m,0,0,c.width,c.height);
+      return new Promise(function(ok){c.toBlob(ok,"image/jpeg",.82)})}).then(function(blob){var p=auth().uid+"/ad-"+Date.now()+".jpg";
+      return call("/storage/v1/object/media/"+p,blob,"image/jpeg").then(function(){return rpc("agent_ad",{p_id:null,p_url:SB+"/storage/v1/object/public/media/"+p,p_active:true})})}).then(function(){file.value="";return loadAds()})}
+  a.appendChild(el("b","الإعلانات"));a.appendChild(file);a.appendChild(btn("نشر الإعلان",upload));a.appendChild(ads);pg.appendChild(a);
+  var n=el("div",null,BOX),ti=field("input","عنوان الإشعار"),ms=field("textarea","نص الإشعار");ti.maxLength=80;ms.maxLength=300;
+  n.appendChild(el("b","إشعار لكل حسابات بلدك (5 في اليوم)"));n.appendChild(ti);n.appendChild(ms);
+  n.appendChild(btn("إرسال",function(){if(!ti.value.trim()||!ms.value.trim())throw new Error("اكتب العنوان والنص");if(!confirm("إرسال الإشعار الآن؟"))return;
+    return call("/functions/v1/agent-push",{title:ti.value,message:ms.value}).then(function(r){ti.value=ms.value="";alert("تم الإرسال إلى "+r.targeted+" حساب")})}));pg.appendChild(n);
+  document.body.appendChild(pg);stores().catch(function(x){alert(x.message)});loadAds().catch(function(){})}
+/* الزر يظهر في صفحة "حسابي" للوكيل فقط */
+function mount(){var box=document.querySelector("#v .ax"),a=auth(),id=a?a.uid:"";
+  if(id!==who){who=id;cc=null;if(id)rpc("agent_me").then(function(r){if(who===id){cc=r;mount()}},function(){who=""})}
+  var old=document.getElementById("agbtn");if(!cc){if(old)old.remove();return}
+  if(box&&!old){var b=btn("لوحة الوكيل",open);b.id="agbtn";b.style.width="100%";box.appendChild(b)}}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body>
