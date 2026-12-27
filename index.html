@@ -11,7 +11,39 @@ var LY={code:"LY",name:"ليبيا",flag:"🇱🇾",dial_code:"218",currency_sym
 function get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var list=get("jk_countries")||[LY],code=get("jk_country")||"LY",nativeFetch=window.fetch.bind(window);
-function cur(){return list.filter(function(c){return c.code===code})[0]||LY}
+/* بلد التصفح (للمشاهدة فقط) منفصل عن بلد الحساب */
+function raw(k){try{return localStorage.getItem(k)||""}catch(e){return""}}
+function drop(k){try{localStorage.removeItem(k)}catch(e){}}
+function keep(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var browse=raw("jk_browse");
+function find(cc){return list.filter(function(c){return c.code===cc})[0]}
+function home(){return find(code)||LY}
+function browsing(){return !!(browse&&browse!==code&&find(browse))}
+function cur(){return browsing()?find(browse):home()}
+function uidNow(){var a=get("jk_sb");return(a&&a.uid)||""}
+/* سلة بلد الحساب تُحفظ جانباً أثناء التصفح ثم تُستعاد */
+function stashCart(){set("jk_cart_home",{u:uidNow(),c:raw("jk_cart"),cu:raw("jk_cartu")});drop("jk_cart");drop("jk_cartu")}
+function restoreCart(){var h=get("jk_cart_home");if(!h)return;if(h.u===uidNow()){if(h.c)keep("jk_cart",h.c);if(h.cu)keep("jk_cartu",h.cu)}drop("jk_cart_home")}
+if(!browsing()){if(browse){browse="";drop("jk_browse")}restoreCart()}
+function dropCatalogCache(){drop("jk_swr_v2");drop("jk_swr_long_v1")}
+window.jkHomeCountry=home;
+window.jkBrowsing=function(){return browsing()?browse:""};
+window.jkCountries=function(){return list.slice()};
+window.jkBrowseSet=function(cc){
+  var next=(!cc||cc===code)?"":cc;
+  if(next===(browsing()?browse:""))return true;
+  if(navigator.onLine===false||raw("jk_outbox_v1:"+uidNow()))return false;
+  if(next&&!browsing())stashCart();
+  browse=next;
+  if(next)keep("jk_browse",next);else{drop("jk_browse");restoreCart()}
+  dropCatalogCache();location.reload();return true};
+/* القراءات التي تعتمد على البلد تذهب مباشرة لقاعدة البيانات مع ترويسة بلد التصفح */
+var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|rpc\/catalog_[a-z0-9_]+)(\?|$)/;
+window.jkBrowseRead=function(body){
+  if(!browsing()||typeof body!=="string")return null;
+  try{var q=JSON.parse(body),p=String(q.p||"");if(!GEO.test(p))return null;
+    var rpc=p.indexOf("/rest/v1/rpc/")===0;if(q.m!=="GET"&&!(rpc&&q.m==="POST"))return null;
+    return{url:SB+p,method:q.m,body:rpc?JSON.stringify(q.b||{}):null}}catch(e){return null}};
 function byDial(d){return list.filter(function(c){return c.dial_code===String(d)})[0]}
 window.jkCountry=cur;
 /* مدن بلد الحساب فقط: يتجاهل القائمة المخزّنة إن كانت لبلد آخر */
@@ -25,9 +57,16 @@ function use(c){if(!c||c===code)return false;code=c;set("jk_country",c);money(do
 function val(id){var e=document.getElementById(id);return e?e.value:""}
 window.fetch=function(input,init){
   var url=typeof input==="string"?input:(input&&input.url)||"";
+  if(browsing()){
+    /* الكاش العام يتبع بلد الحساب: نتخطاه ليقرأ التطبيق مباشرة */
+    if(url.indexOf(SB+"/functions/v1/public-cache")===0&&/type=(stores|products|cities)/.test(url))return Promise.reject(new TypeError("browse: skip cache"));
+    var rd=url===SB+"/functions/v1/store-api"&&init?window.jkBrowseRead(init.body):null;
+    if(rd){var h=Object.assign({},init.headers,{"x-jk-country":browse});
+      return nativeFetch(rd.url,{method:rd.method,headers:h,body:rd.body,signal:init.signal})}
+  }
   if(typeof input==="string"&&url.indexOf(SB+"/functions/v1/public-cache")===0){input=url+(url.indexOf("?")>-1?"&":"?")+"country="+code}
   else if(url.indexOf(SB+"/functions/v1/phone-signup")===0&&init&&init.body){
-    try{var b=JSON.parse(init.body),c=byDial(val("rcc"));if(c){b.country_code=c.code;use(c.code);init=Object.assign({},init,{body:JSON.stringify(b)})}}catch(e){}
+    try{var b=JSON.parse(init.body),c=byDial(val("rcc"));if(c){b.country_code=c.code;drop("jk_browse");browse="";use(c.code);init=Object.assign({},init,{body:JSON.stringify(b)})}}catch(e){}
   }
   return nativeFetch(input,init);
 };
@@ -11217,7 +11256,9 @@ function getSync(path){
   /* store-api يعيد 10 صفوف فقط لطلب بلا limit، لذلك نجلب على صفحات من 100 حتى تكتمل القائمة (مدن، متاجر...) */
   try{var paged=!/[?&](limit|offset)=/.test(path),rows=[],n=0;
     for(;;){var p=paged?path+(path.indexOf("?")<0?"?":"&")+"limit=100&offset="+rows.length:path;
-      var x=new XMLHttpRequest();x.open("POST",GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);x.send(gwBody("GET",p));
+      var x=new XMLHttpRequest(),gb=gwBody("GET",p),rd=window.jkBrowseRead&&window.jkBrowseRead(gb);
+      x.open(rd?"GET":"POST",rd?rd.url:GWU,false);var h=hdr();for(var k in h)x.setRequestHeader(k,h[k]);
+      if(rd)x.setRequestHeader("x-jk-country",window.jkBrowsing());x.send(rd?null:gb);
       if(!(x.status>=200&&x.status<300)){console.warn("[jkdb] GET",path,x.status);break}
       var batch=JSON.parse(x.responseText||"[]");
       if(!paged||!Array.isArray(batch))return batch;
@@ -11385,7 +11426,7 @@ setTimeout(function(){try{wqRun()}catch(e){}},1500);
 /* ===== جلب المنتجات على دفعات (كل دفعة 10 متاجر) =====
    عند التشغيل: دفعة واحدة فقط (متاجر مدينتك أولاً + متاجرك). بعدها تتابع الدفعات تباعاً في الخلفية،
    وأي متاجر تظهر في القائمة تُقدَّم في الدور. بعد اكتمال الدفعات يعود التحديث الدوري لطلب الكاش العام الواحد. */
-function pbCity(){var u="guest";try{var a=JSON.parse(lget("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return lget("jk_city_"+u)||window.jkDefCity()}
+function pbCity(){var u="guest";try{var a=JSON.parse(lget("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return lget("jk_city_"+u+(window.jkBrowsing&&window.jkBrowsing()?"_"+window.jkBrowsing():""))||window.jkDefCity()}
 function pbNum(id){return /^\d+$/.test(String(id))}
 function pbChunk(ids,since){return directPrefetch("/rest/v1/products?select=*&order=id&store_id=in.("+ids.join(",")+")"+(since?"&updated_at=gt."+encodeURIComponent(since):""))}
 /* ===== تحديث تفاضلي (delta) =====
@@ -11621,7 +11662,7 @@ W.jk_newstores=function(o,n){
   var have={};o.forEach(function(s){have[s.no]=1});
   n.forEach(function(s){
     if(have[s.no])return;
-    var row={store_no:s.no,slug:s.sl||("s"+s.no),name:s.n,kind:s.k||"w",city:s.city,address:s.adr||null,rating:0,min_order:+s.min||100,delivery_time:s.d||"48 ساعة",is_open:s.o!==0,product_focus:s.cat||"all",section:s.sec||null,lat:(s.lat!=null?+s.lat:null),lng:(s.lng!=null?+s.lng:null),owner_id:ME.uid,is_active:false,phone:s.ph||null,country_code:window.jkCountry().code};
+    var row={store_no:s.no,slug:s.sl||("s"+s.no),name:s.n,kind:s.k||"w",city:s.city,address:s.adr||null,rating:0,min_order:+s.min||100,delivery_time:s.d||"48 ساعة",is_open:s.o!==0,product_focus:s.cat||"all",section:s.sec||null,lat:(s.lat!=null?+s.lat:null),lng:(s.lng!=null?+s.lng:null),owner_id:ME.uid,is_active:false,phone:s.ph||null,country_code:window.jkHomeCountry().code};
     var local={id:"tmp"+s.no+Date.now(),store_no:s.no,slug:row.slug,name:row.name,kind:row.kind,city:row.city,address:row.address,rating:0,min_order:row.min_order,delivery_time:row.delivery_time,is_open:row.is_open,product_focus:row.product_focus,section:row.section,lat:row.lat,lng:row.lng,owner_id:ME.uid,is_active:false,logo_url:pendLogo[s.no]||null};
     row.logo_url=local.logo_url;
     SNAP.stores.push(local);reindex();
@@ -16622,7 +16663,7 @@ function jkCities(){try{var c=window.jkCountryCities(JKDB.cities());if(c&&c.leng
 const T=[];
 const PAY=[["cash","الدفع عند الاستلام","نقداً عند الاستلام"],["credit","دفع آجل 15 يوم","للتجار الموثّقين فقط"],["bank","تحويل بنكي","تأكيد الطلب بعد التحويل"]];
 const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم التسليم"],STP=["وصل الطلب","قيد التجهيز","جاهز للاستلام","تم الاستلام"];
-window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u};
+window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u+(window.jkBrowsing&&window.jkBrowsing()?"_"+window.jkBrowsing():"")};
 window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&jkCities().indexOf(c)>=0)return c}catch(e){}return window.jkDefCity()};
 window.jkCitySet=function(c){try{localStorage.setItem(window.jkCityKey(),c)}catch(e){}};
 let kf="w",sf="all";const sfH=()=>(kf=="all"||window.jkPers())?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(window.jkSecs()).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const KF=[["w","شركات جملة"],["m","مسوّقين"],["f","مصانع"]],kfH=()=>window.jkPers()?"":`<div class="chips kfw" role="group" aria-label="نوع المتجر">${KF.map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
@@ -22027,6 +22068,61 @@ function run(){q=0;document.querySelectorAll(".bz-m>.fp-h").forEach(function(h){
 function ask(){if(!q)q=requestAnimationFrame(run)}
 new MutationObserver(ask).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["hidden","class"]});
 document.addEventListener("animationend",ask,true);ask()})();
+</script>
+<style id="jk-browse-css">
+#jkcb{display:none}
+html body[data-tab="home"]:not(.cs1) .top #jkcb{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;order:3;margin-inline-start:auto;margin-inline-end:0}
+html body[data-tab="home"]:not(.cs1) .top #jkcb~#qb{margin-inline-start:0!important}
+#jkbb{position:fixed;left:12px;right:12px;bottom:calc(74px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:40;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:#2B2220;color:#fff;font-size:13px;font-weight:700;direction:rtl}
+#jkbb span{flex:1}
+#jkbb button{border:0;border-radius:10px;padding:7px 12px;background:#fff;color:#2B2220;font:inherit;cursor:pointer}
+#jkcs{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;direction:rtl}
+#jkcs .b{width:100%;background:var(--card,#fff);color:var(--ink,#2B2220);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + var(--sab,env(safe-area-inset-bottom,0px)))}
+#jkcs h3{margin:0 0 6px;font-size:17px;text-align:center}
+#jkcs p{margin:0 0 12px;font-size:13px;text-align:center;opacity:.7}
+#jkcs button{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:13px 14px;border-radius:14px;border:1px solid var(--line,#EEE6E2);background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+#jkcs button[aria-checked="true"]{border-color:var(--red,#D93627);color:var(--red,#D93627)}
+#jkcs button.x{justify-content:center;border:0;opacity:.7}
+</style>
+<script id="jk-browse-ui">
+/* أيقونة تغيير البلد — التصفح في بلد آخر للمشاهدة فقط (السيرفر يرفض الطلب من خارج بلد الحساب) */
+(function(){
+var LOCKED=/^(orders|cart|acct|debts|wallet|prof|tools|mgr)$/;
+function say(m){try{toast(m)}catch(e){alert(m)}}
+function el(t,a,x){var e=document.createElement(t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
+function go(cc){if(!window.jkBrowseSet(cc))say(navigator.onLine===false?"تغيير البلد يحتاج اتصالاً بالإنترنت":"لديك طلب لم يُرسل بعد، انتظر إرساله ثم غيّر البلد")}
+function shut(){var s=document.getElementById("jkcs");if(s)s.remove()}
+function open(title,note,rows){
+  shut();var w=el("div",{id:"jkcs",role:"dialog","aria-modal":"true"}),b=el("div",{class:"b"});
+  b.appendChild(el("h3",{},title));b.appendChild(el("p",{},note));
+  rows.forEach(function(r){var x=el("button",r.on==null?{type:"button"}:{type:"button",role:"radio","aria-checked":String(r.on)},r.t);x.onclick=function(){shut();r.f&&r.f()};b.appendChild(x)});
+  var c=el("button",{type:"button",class:"x"},"إلغاء");c.onclick=shut;b.appendChild(c);
+  w.appendChild(b);w.onclick=function(e){if(e.target===w)shut()};document.body.appendChild(w)}
+function pick(){
+  var now=window.jkCountry().code,mine=window.jkHomeCountry().code;
+  open("اختر بلد التصفح","خارج بلد حسابك يمكنك المشاهدة فقط",window.jkCountries().map(function(c){
+    return{t:(c.flag||"")+" "+c.name+(c.code===mine?" (بلدك)":""),on:c.code===now,f:function(){go(c.code)}}}))}
+function leave(){var h=window.jkHomeCountry();
+  open("هذه الصفحة لبلد حسابك","ارجع إلى "+h.name+" لفتحها",[{t:(h.flag||"")+" ارجع إلى "+h.name,f:function(){go(h.code)}}])}
+window.addEventListener("click",function(e){
+  if(!window.jkBrowsing()||!e.target.closest)return;
+  var n=e.target.closest("[data-n]"),buy=e.target.closest("[data-a],[data-ut],[data-ck]");
+  var stop=function(){e.preventDefault();e.stopImmediatePropagation()};
+  if(n&&LOCKED.test(n.getAttribute("data-n"))){stop();leave()}
+  else if(buy&&(buy.hasAttribute("data-ut")||buy.hasAttribute("data-ck")||/^\d+$/.test(buy.getAttribute("data-a")))){stop();say("التصفح في هذا البلد للمشاهدة فقط")}
+},true);
+function mount(){
+  var row=document.querySelector("header.top .row"),qb=document.getElementById("qb");if(!row||!qb)return;
+  var c=window.jkCountry(),btn=document.getElementById("jkcb");
+  if(!btn){btn=el("button",{id:"jkcb",type:"button"});btn.onclick=pick;row.insertBefore(btn,qb)}
+  btn.textContent=c.flag||"🌍";btn.setAttribute("aria-label","تغيير البلد ("+c.name+")");
+  if(window.jkBrowsing()&&!document.getElementById("jkbb")){
+    var bar=el("div",{id:"jkbb"});bar.appendChild(el("span",{},"تتصفح "+c.name+" — للمشاهدة فقط"));
+    var back=el("button",{type:"button"},"رجوع لبلدي");back.onclick=function(){go(window.jkHomeCountry().code)};bar.appendChild(back);document.body.appendChild(bar)}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+window.addEventListener("load",function(){setTimeout(mount,1500)});
+})();
 </script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
