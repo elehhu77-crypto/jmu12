@@ -18411,10 +18411,29 @@ wal:'<path d="M3 7a2 2 0 0 1 2-2h12v3M3 7v11a2 2 0 0 0 2 2h14V8H5a2 2 0 0 1-2-1z
 bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>'};
 function sv(k){return '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg>'}
 /* ---- edit this list to rename / add gateways ---- */
-var GW=[
-{id:"bank_card",n:"بطاقة مصرفية",s:"فيزا / ماستركارد / بطاقات محلية",i:"card",fee:2},
-{id:"ewallet",n:"محفظة إلكترونية",s:"الدفع عبر تطبيق المحفظة",i:"wal",fee:2},
-{id:"transfer",n:"تحويل مصرفي",s:"تحويل من حسابك البنكي",i:"bank",fee:2}];
+var LYPM=[
+{id:"card",n:"تعبئة كرت من المنصة",s:"قم بتعبئة كرت الدفع المسبق",i:"ticket",fee:0},
+{id:"bank_card",n:"بطاقة مصرفية",s:"",i:"card",fee:2},
+{id:"ewallet",n:"محفظة إلكترونية",s:"",i:"wal",fee:2},
+{id:"transfer",n:"تحويل مصرفي",s:"",i:"bank",fee:2}];
+/* وسائل الدفع تأتي من جدول payment_methods حسب بلد الحساب */
+var GW=[],CARD=null,PMST="load";
+function CC(){return window.jkCountry?window.jkCountry():{code:"LY",currency_symbol:"د.ل"}}
+function CUR(){return cl(CC().currency_symbol||"د.ل")}
+function cl(v){return String(v==null?"":v).replace(/[<>&"']/g,"")}
+function setPM(l){CARD=l.filter(function(m){return m.id=="card"})[0]||null;GW=l.filter(function(m){return m.id!="card"});
+if(!GW.some(function(g){return g.id==SEL}))SEL=GW[0]?GW[0].id:null}
+function cached(){var cc=CC().code,l=null;try{l=JSON.parse(localStorage.getItem("jk_pm_"+cc))}catch(e){}
+if(!Array.isArray(l))l=cc=="LY"?LYPM:null;PMST=l?"ok":"load";setPM(l||[])}
+function loadPM(){var cc=CC().code;
+fetch("https://nphzmrfblrabqkczqgka.supabase.co/rest/v1/payment_methods?select=code,name,subtitle,icon,fee_percent&is_active=eq.true&country_code=eq."+encodeURIComponent(cc)+"&order=sort_order",{headers:{apikey:"sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y"}})
+.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(r){
+var l=r.map(function(x){return{id:cl(x.code),n:cl(x.name),s:cl(x.subtitle),i:/^(ticket|card|wal|bank)$/.test(x.icon)?x.icon:"wal",fee:+x.fee_percent||0}});
+try{localStorage.setItem("jk_pm_"+cc,JSON.stringify(l))}catch(e){}
+if(cc!=CC().code)return;var same=PMST=="ok"&&JSON.stringify(l)==JSON.stringify((CARD?[CARD]:[]).concat(GW));PMST="ok";setPM(l);if(!same)redraw()})
+.catch(function(){if(PMST=="load"){PMST="err";redraw()}})}
+function redraw(){if(document.querySelector("#wsh .tp-top"))show("home")}
+function sub(g){return g.fee>0?"نسبة العمولة "+g.fee+"%":g.s}
 function dig(s){return String(s||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[^0-9]/g,"")}
 function fm(n){return typeof f=="function"?f(n*1000):n+" د.ل"}
 window.WALLET_BAL=function(){sync();return W.bal};
@@ -18453,19 +18472,18 @@ function openS(){
 if(document.getElementById("wsh"))return;
 var d=document.createElement("div");d.id="wsh";
 d.innerHTML='<div class="o" data-wx="1"></div><div class="p" role="dialog" aria-label="شحن الرصيد"></div>';
-document.body.appendChild(d);show("home");
+document.body.appendChild(d);cached();show("home");loadPM();
 requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on")})})}
 function hd(t,back){return '<div class="h">'+(back?'<button class="ib" data-ws="home" aria-label="رجوع">'+sv("back")+'</button>':'')+'<b>'+t+'</b><button class="ib" data-wx="1" aria-label="إغلاق">'+sv("x")+'</button></div>'}
 function show(step,arg){
 var p=document.querySelector("#wsh .p");if(!p)return;var h="";
 if(step=="home"){
-SEL=SEL||GW[0].id;
 h=top(1,'data-wx="1"')
-+'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b></span><em>LYD</em></div>'
-+'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>'
-+'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv("ticket")+'</span><span class="x"><b>تعبئة كرت من المنصة</b><small class="tp-fee">قم بتعبئة كرت الدفع المسبق</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>'
-+GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small class="tp-fee">نسبة العمولة '+g.fee+'%</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
-+'<div class="tp-foot"><button class="tp-next" data-ws="next">التالي: إدخال قيمة الشحن ←</button></div>';
++'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b></span><em>'+CUR()+'</em></div>'
++(CARD||GW.length?'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>':'<div class="tp-sec"><span>'+(PMST=="load"?"جاري تحميل وسائل الدفع…":PMST=="err"?"تعذر تحميل وسائل الدفع، تحقق من الاتصال وأعد المحاولة":"لا توجد وسائل دفع متاحة في بلدك حالياً")+'</span></div>')
++(CARD?'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv(CARD.i)+'</span><span class="x"><b>'+CARD.n+'</b><small class="tp-fee">'+CARD.s+'</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>':'')
++GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small class="tp-fee">'+sub(g)+'</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
++(GW.length?'<div class="tp-foot"><button class="tp-next" data-ws="next">التالي: إدخال قيمة الشحن ←</button></div>':'');
 }
 else if(step=="card"){
 h=hd("تعبئة كرت",1)+'<div class="pi"><span class="ic">'+sv("ticket")+'</span><span class="x"><b>تعبئة كرت من المنصة</b><small>أدخل رقم الكرت لإضافة رصيده فوراً</small></span></div>'
@@ -18473,11 +18491,11 @@ h=hd("تعبئة كرت",1)+'<div class="pi"><span class="ic">'+sv("ticket")+'</
 +'<div class="hint">رقم الكرت من 12 إلى 16 رقماً، ويُستخدم مرة واحدة فقط</div><div class="er" id="wer"></div><button class="go2" data-ws="redeem">شحن</button>';
 }
 else if(step=="gw"){
-S=GW.filter(function(g){return g.id==arg})[0]||GW[0];
-h=top(2,'data-ws="home"')+'<div class="pi"><span class="ic">'+sv(S.i)+'</span><span class="x"><b>'+S.n+'</b><small class="tp-fee">نسبة العمولة '+S.fee+'%</small></span></div>'
-+'<div class="lb">المبلغ المراد شحنه</div><div class="amt"><input class="in" id="wamt" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="5"><span>د.ل</span></div>'
+S=GW.filter(function(g){return g.id==arg})[0]||GW[0];if(!S){show("home");return}
+h=top(2,'data-ws="home"')+'<div class="pi"><span class="ic">'+sv(S.i)+'</span><span class="x"><b>'+S.n+'</b><small class="tp-fee">'+sub(S)+'</small></span></div>'
++'<div class="lb">المبلغ المراد شحنه</div><div class="amt"><input class="in" id="wamt" inputmode="numeric" autocomplete="off" placeholder="0" maxlength="5"><span>'+CUR()+'</span></div>'
 +'<div class="chips">'+[50,100,200,500].map(function(n){return '<button data-wamt="'+n+'">'+n+'</button>'}).join("")+'</div>'
-+'<div class="hint">الحد الأدنى 10 د.ل · الحد الأقصى 5000 د.ل</div><div class="er" id="wer"></div><button class="go2" data-ws="pay">متابعة للدفع</button>';
++'<div class="hint">الحد الأدنى 10 '+CUR()+' · الحد الأقصى 5000 '+CUR()+'</div><div class="er" id="wer"></div><button class="go2" data-ws="pay">متابعة للدفع</button>';
 }
 else if(step=="done"){
 var _t=(W.tx[0]&&W.tx[0].t)||"شحن الرصيد",_d=W.tx[0]?W.tx[0].d:Date.now(),_r="JK"+String(_d).slice(-9);
@@ -18521,7 +18539,7 @@ if(r&&r.ok&&r.amount>0)done("تعبئة كرت",r.amount);else{b.disabled=false;
 return}
 if(k=="pay"){
 var n=parseInt(dig(document.getElementById("wamt").value),10);
-if(!n||n<10||n>5000){err("أدخل مبلغاً بين 10 و 5000 د.ل");return}
+if(!n||n<10||n>5000){err("أدخل مبلغاً بين 10 و 5000 "+CUR());return}
 b.disabled=true;b.textContent="جاري المعالجة...";var g=S;
 window.WALLET_API.pay(g.id,n).then(function(r){
 if(r&&r.ok&&r.pending){closeS();if(typeof toast=="function")toast("تم إرسال طلب الشحن، يُضاف الرصيد بعد تأكيد الدفع")}else if(r&&r.ok)done("شحن عبر "+g.n,n);else{b.disabled=false;b.textContent="متابعة للدفع";err((r&&r.msg)||"فشلت العملية")}
@@ -22434,6 +22452,46 @@ html body #wsh#wsh#wsh .p .chips button{font-size:16px!important}
 html body #wsh#wsh#wsh .p .hint,html body #wsh#wsh#wsh .p .er{font-size:13.5px!important}
 html body #wsh#wsh#wsh .p .go2,html body #wsh#wsh#wsh .p .tp-next{font-size:17px!important}
 }</style>
+<script id="jk-pm-admin">
+/* إدارة وسائل الدفع: الزر يظهر في «حسابي» للمدير فقط (جدول app_admins) */
+(function(){
+var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y",who="",ok=false,pg,cc="LY",list;
+function auth(){try{var a=JSON.parse(localStorage.getItem("jk_sb"));return a&&a.at?a:null}catch(e){return null}}
+function api(m,path,body,again){var a=auth();if(!a)return Promise.reject(new Error("سجّل الدخول"));
+return fetch(SB+"/rest/v1/"+path,{method:m,headers:{apikey:KEY,Authorization:"Bearer "+a.at,"Content-Type":"application/json",Prefer:"return=representation"},body:body?JSON.stringify(body):undefined}).then(function(r){
+if(r.status==401&&!again)return window.jkServerRequest("GET","/rest/v1/notifications?select=id&limit=1").then(function(){return api(m,path,body,1)});
+return r.json().then(function(j){if(!r.ok)throw new Error(r.status==409?"هذا الرمز مضاف من قبل لهذا البلد":"تعذّر تنفيذ العملية");if(m!="GET"&&!j.length)throw new Error("ليست لديك صلاحية");return j})})}
+function el(t,txt,css){var x=document.createElement(t);if(txt!=null)x.textContent=txt;if(css)x.style.cssText=css;return x}
+var BOX="background:var(--card,#fff);border:1px solid var(--line,#eee6e2);border-radius:16px;padding:14px;margin-bottom:10px",
+FIELD="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line,#eee6e2);font:inherit;font-size:16px;margin-top:8px;background:var(--card,#fff);color:inherit",
+BTN="min-height:44px;padding:0 16px;border-radius:12px;border:0;font:inherit;font-weight:800;background:#D63323;color:#fff;margin:8px 0 0 8px";
+function btn(t,f){var b=el("button",t,BTN);b.type="button";b.onclick=function(){b.disabled=true;Promise.resolve().then(f).catch(function(x){alert(x.message)}).then(function(){b.disabled=false})};return b}
+function path(c){return "payment_methods?country_code=eq."+encodeURIComponent(cc)+(c?"&code=eq."+encodeURIComponent(c):"")}
+function load(){var at=cc;return api("GET",path()+"&order=sort_order").then(function(L){if(at!==cc)return;list.textContent="";if(!L.length)list.appendChild(el("p","لا توجد وسائل لهذا البلد"));
+L.forEach(function(x){var r=el("div",null,BOX);r.appendChild(el("b",x.name,"display:block"));r.appendChild(el("small",x.code+" · العمولة "+x.fee_percent+"% · "+(x.is_active?"ظاهرة":"مخفية"),"display:block"));
+r.appendChild(btn(x.is_active?"إخفاء":"إظهار",function(){return api("PATCH",path(x.code),{is_active:!x.is_active}).then(load)}));
+r.appendChild(btn("تعديل",function(){var n=prompt("اسم الوسيلة",x.name);if(n===null||!n.trim())return;var f=prompt("نسبة العمولة %",x.fee_percent);if(f===null)return;
+return api("PATCH",path(x.code),{name:n.trim(),fee_percent:num(f)}).then(load)}));
+r.appendChild(btn("حذف",function(){if(confirm("حذف "+x.name+"؟"))return api("DELETE",path(x.code)).then(load)}));list.appendChild(r)})})}
+function num(v){v=parseFloat(String(v).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace("٫","."));if(!(v>=0&&v<=100))throw new Error("العمولة من 0 إلى 100");return v}
+function select(opts){var s=el("select",null,FIELD);opts.forEach(function(o){var p=el("option",o[1]);p.value=o[0];s.appendChild(p)});return s}
+function open(){pg=el("div",null,"position:fixed;inset:0;z-index:100003;background:var(--bg,#FAF7F5);color:var(--ink,#261A18);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))");pg.dir="rtl";
+pg.appendChild(btn("→ رجوع",function(){pg.remove()}));pg.appendChild(el("h2","وسائل الدفع"));
+var co=select([]);list=el("div");co.onchange=function(){cc=co.value;load().catch(function(e){alert(e.message)})};pg.appendChild(co);
+var add=el("div",null,BOX),name=el("input",null,FIELD),code=el("input",null,FIELD),fee=el("input",null,FIELD),icon=select([["wal","أيقونة محفظة"],["card","أيقونة بطاقة"],["bank","أيقونة مصرف"],["ticket","أيقونة كرت"]]);
+name.placeholder="اسم الوسيلة";code.placeholder="الرمز بالإنجليزية، مثل mada";fee.placeholder="نسبة العمولة %";fee.inputMode="decimal";
+[el("b","إضافة وسيلة"),name,code,fee,icon].forEach(function(n){add.appendChild(n)});
+add.appendChild(btn("إضافة",function(){var c=code.value.trim().toLowerCase();if(!name.value.trim()||!/^[a-z0-9_]{2,30}$/.test(c))throw new Error("اكتب الاسم، والرمز بحروف إنجليزية");
+return api("POST","payment_methods",{country_code:cc,code:c,name:name.value.trim(),icon:icon.value,fee_percent:num(fee.value||0),sort_order:list.children.length+1}).then(function(){name.value=code.value=fee.value="";return load()})}));
+list.style.marginTop="12px";pg.appendChild(list);pg.appendChild(add);document.body.appendChild(pg);
+api("GET","countries?select=code,name&order=sort_order").then(function(L){L.forEach(function(c){var p=el("option",c.name);p.value=c.code;co.appendChild(p)});co.value=cc;return load()}).catch(function(e){alert(e.message)})}
+function mount(){var a=auth(),id=a?a.uid:"";
+if(id!==who){who=id;ok=false;if(id)api("GET","app_admins?select=user_id").then(function(r){if(who===id){ok=r.length>0;mount()}},function(){who=""})}
+var box=document.querySelector("#v .ax"),old=document.getElementById("pmbtn");if(!ok){if(old)old.remove();return}
+if(box&&!old){var b=btn("إدارة وسائل الدفع",open);b.id="pmbtn";b.style.width="100%";box.appendChild(b)}}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
