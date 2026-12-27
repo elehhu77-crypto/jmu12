@@ -17518,7 +17518,7 @@ var g=!se.ph;var nm=(se.name||"زائر").replace(/[<>&]/g,"");
 var row=function(k,v){return '<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>'+k+'</small><b>'+v+'</b></div>'};
 var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><div class="oh"><small>نوع الحساب</small><b>'+window.atypeL()+'</b></div></div></div>';
 if(g)h+='<div class="card" style="text-align:center"><p style="color:var(--mut);font-size:13px;margin-bottom:10px">سجّل الدخول عشان تحفظ بياناتك وطلباتك</p><button class="acr" data-lo="1" style="justify-content:center;margin-top:0">'+ic("user")+'<span>تسجيل الدخول</span></button></div>';
-var co=window.jkCountry(),cx=function(v){return String(v||"").replace(/[<>&]/g,"")};h+='<button type="button" class="jkc-row" data-jkc="1"><span class="jkc-t"><small>البلد الحالي</small><b>'+(co.flag?'<i aria-hidden="true">'+cx(co.flag)+'</i>':'')+cx(co.name)+'</b></span><span class="jkc-chg">تغيير البلد</span></button>';
+var co=window.jkCountry(),cx=function(v){return String(v||"").replace(/[<>&]/g,"")};h+='<button type="button" class="jkc-row" data-jkc="1"><span class="jkc-t"><small>البلد الحالي</small><b>'+cx(co.name)+'</b></span><span class="jkc-chg">تغيير البلد</span></button>';
 if(!g)h+='<button class="acr" data-del="1" style="color:var(--red);justify-content:center">'+'<span style="text-align:center">حذف الحساب</span></button>';return h};
 (function(){
 function sess(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){return {}}}
@@ -22234,7 +22234,7 @@ html body[data-tab="home"]:not(.cs1) .top #jkcb~#qb{margin-inline-start:0!import
 button.jkc-row{justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:22px;color:var(--ink);background:var(--card);box-shadow:0 10px 24px rgba(31,21,20,.07)}
 button.jkc-row .jkc-t{gap:2px}
 button.jkc-row .jkc-t small{font-size:12.5px;color:var(--mut)}
-button.jkc-row .jkc-t b{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800}
+button.jkc-row .jkc-t b{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800}
 button.jkc-row .jkc-t i{font-style:normal}
 button.jkc-row .jkc-chg{flex:none;white-space:nowrap;padding:8px 16px;border-radius:999px;background:var(--red);color:#fff;font-size:13.5px;font-weight:700}
 button.jkc-row:active{transform:scale(.98)}
