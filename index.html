@@ -12448,7 +12448,8 @@ window.JKDB={walletFresh:walletFresh,need:pbNeed,needAll:pbAll,has:pbHas,outbox:
 <script id="jk-remote-cfg">/* إعدادات من Supabase: جدول app_settings وجدول ads (القيم هنا احتياطية عند انقطاع الاتصال) */
 (function(){
 var CK="jkrc_v1";
-var DEF={sections:[{code:"water",label:"مصانع مياه"},{code:"snacks",label:"شركات سناكات"},{code:"clean",label:"تنظيفات"}],
+var DEF={store_types:[{code:"w",label:"شركات جملة"},{code:"m",label:"مسوّقين"},{code:"f",label:"مصانع"}],
+sections:[{code:"water",label:"مصانع مياه"},{code:"snacks",label:"شركات سناكات"},{code:"clean",label:"تنظيفات"}],
 categories:{f:"مواد غذائية",c:"مواد تنظيف"},
 country_codes:[{code:"218",name:"ليبيا",flag:"🇱🇾",pattern:"^9[1-6]\\d{7}$",example:"0912345678"}],
 plan_slogans:{titles:["ابدأ البيع بثقة","الأنسب لنمو متجرك","بلا حدود وبأولوية كاملة"],extras:[["رمز QR خاص بمتجرك","ظهور متجرك لجميع التجار"],["إدارة العملاء والديون"],[]]},
@@ -12458,6 +12459,7 @@ function t(v){return String(v==null?"":v).replace(/[<>&"]/g,"")}
 function get(k){if(k=="country_codes"&&window.jkCCList)return window.jkCCList();var v=C[k];return v&&(!Array.isArray(v)||v.length)?v:DEF[k]}
 window.jkCfg=function(k){return get(k)};
 window.jkCats=function(){return Object.keys(get("categories")||DEF.categories).filter(function(k){return /^[a-z0-9]{1,20}$/.test(k)}).map(function(k){return[k,window.jkCat(k),k==="c"?"catc":"catf"]})}; window.jkCat=function(c){return t((get("categories")||{})[c]||DEF.categories[c]||"")};
+window.jkTypes=function(){return get("store_types").filter(function(x){return x&&/^[wmf]$/.test(x.code)}).map(function(x){return[x.code,t(x.label)]})};
 window.jkSecs=function(){return get("sections").map(function(x){return[t(x.code),t(x.label)]})};
 window.jkSecOpts=function(){return jkSecs().map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join("")};
 window.jkAds=function(local){var a=get("ads").filter(function(u){return /^https:\/\/[^"'<>\s]+$/.test(u)});return(a.length?a:local||[]).map(function(i){return{img:i}})};
@@ -16772,7 +16774,7 @@ const ST=["تم الاستلام","قيد التجهيز","بالطريق","تم
 window.jkCityKey=function(){var u="guest";try{var a=JSON.parse(localStorage.getItem("jk_sb"));if(a&&a.uid)u=a.uid}catch(e){}return "jk_city_"+u+(window.jkBrowsing&&window.jkBrowsing()?"_"+window.jkBrowsing():"")};
 window.jkCityGet=function(){try{var c=localStorage.getItem(window.jkCityKey());if(c&&jkCities().indexOf(c)>=0)return c}catch(e){}return window.jkDefCity()};
 window.jkCitySet=function(c){try{localStorage.setItem(window.jkCityKey(),c)}catch(e){}};
-let kf="w",sf="all";const sfH=()=>(kf=="all"||window.jkPers())?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(window.jkSecs()).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const KF=[["w","شركات جملة"],["m","مسوّقين"],["f","مصانع"]],kfH=()=>window.jkPers()?"":`<div class="chips kfw" role="group" aria-label="نوع المتجر">${KF.map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
+let kf="w",sf="all";const sfH=()=>(kf=="all"||window.jkPers())?"":`<div class="chips kfw sfw" role="group" aria-label="القسم">${[["all","الكل"]].concat(window.jkSecs()).map(c=>`<button class="chip" data-sf="${c[0]}" aria-pressed="${sf==c[0]}">${c[1]}</button>`).join("")}</div>`;const kfH=()=>window.jkPers()?"":`<div class="chips kfw" role="group" aria-label="نوع المتجر">${window.jkTypes().map(c=>`<button class="chip" data-kf="${c[0]}" aria-pressed="${kf==c[0]}">${c[1]}</button>`).join("")}</div>`;
 let city=window.jkCityGet(),tab="home",cat="all",tf=null,cart={},pay="cash",dm="pickup",orders=(window.JKDB?JKDB.loadOrders():[]);
 window.jkShip=function(i){var d={pk:true,dl:true,cities:[],zones:{},km:0,kp:0,areas:[]};try{var o=(JSON.parse(localStorage.getItem("jk_ship"))||{})[i];if(o){var zz={};Object.keys(o.zones&&typeof o.zones=="object"?o.zones:{}).forEach(function(c){var rows=[];(o.zones[c]||[]).forEach(function(r){if(r&&r.a==="__km"){d.km=(+r.p||0)/10}else if(r&&r.a==="__kp"){d.kp=(+r.p||0)/100}else if(r&&String(r.a).indexOf("__z|")===0){var z=String(r.a).split("|");d.areas.push({t:z[1],lat:+z[2],lng:+z[3],r:+z[4],n:z[5]||"",p:(+r.p||0)/100})}else rows.push(r)});if(rows.length)zz[c]=rows});d.pk=o.pk!==false;d.dl=o.dl!==false;d.cities=Array.isArray(o.cities)?o.cities:[];d.zones=zz}}catch(e){}return d};
 window.jkShipLbl=function(i,def){var h=window.jkShip(i);if(!h.dl)return"استلام فقط";var pr=[];try{var cs=(typeof city!="undefined"&&h.cities.indexOf(city)>-1)?[city]:h.cities;cs.forEach(function(c){window.shRows(h.zones[c],c).forEach(function(r){if(r.a&&r.p!==""&&r.p!=null)pr.push(+r.p||0)})})}catch(e){}return pr.length?"توصيل من "+Math.min.apply(null,pr)+" د.ل":def};
@@ -19074,7 +19076,7 @@ render=function(){
 function rd(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
 function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function cl(v){return String(v||"").replace(/[<>&"]/g,"").trim()}
-window.jkCats=function(i){var a=rd("jk_cats",{})[i];return Array.isArray(a)?a:[]};
+var jkMainCats=window.jkCats;window.jkCats=function(i){if(i===undefined)return jkMainCats?jkMainCats():[];var a=rd("jk_cats",{})[i];return Array.isArray(a)?a:[]};
 window.jkSetPCat=function(id,n){var m=rd("jk_pcat",{});if(n)m[id]=n;else delete m[id];wr("jk_pcat",m);var p=P.find(function(x){return x.id==id});if(p){if(n)p.cat=n;else delete p.cat}};
 (function(){var m=rd("jk_pcat",{});P.forEach(function(p){if(m[p.id])p.cat=m[p.id]})})();
 var BK='<svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
