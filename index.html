@@ -12478,7 +12478,8 @@ function refreshRemoteConfig(){return Promise.all([load("app_settings?select=key
  function apply(){if(window.jkAD){var a=jkAds(window.__jkIMG);jkAD.length=0;a.forEach(function(x){jkAD.push(x)})}dom();try{if(typeof render=="function")render()}catch(e){}}
  if(document.readyState=="complete")apply();else window.addEventListener("load",apply)
 }).catch(function(){});}
-refreshRemoteConfig();setInterval(function(){if(!document.hidden&&navigator.onLine!==false)refreshRemoteConfig()},1800000);
+var rcAt=0;function rcNow(){if(document.hidden||navigator.onLine===false||Date.now()-rcAt<10000)return;rcAt=Date.now();refreshRemoteConfig()}
+rcNow();setInterval(rcNow,60000);document.addEventListener("visibilitychange",rcNow);window.addEventListener("online",rcNow);
 })();
 </script>
 <script>try{if(!JSON.parse(localStorage.getItem("jk_session")))document.documentElement.classList.add("nolg")}catch(e){document.documentElement.classList.add("nolg")}</script>
@@ -22377,11 +22378,16 @@ function open(){
   var a=el("div",null,BOX),file=field("input",""),ads=el("div");file.type="file";file.accept="image/*";
   function loadAds(){return rpc("agent_ads").then(function(L){ads.textContent="";L.forEach(function(d){var r=el("div",null,"display:flex;align-items:center;gap:10px;margin-top:10px"),im=el("img",null,"width:110px;height:60px;object-fit:cover;border-radius:10px");im.src=d.image_url;r.appendChild(im);
     r.appendChild(btn(d.is_active?"إخفاء":"إظهار",function(){return rpc("agent_ad",{p_id:d.id,p_url:null,p_active:!d.is_active}).then(loadAds)}));ads.appendChild(r)})})}
-  function upload(){var f=file.files[0];if(!f)throw new Error("اختر صورة أولاً");
+  function upload(){var f=file.files[0];if(!f)throw new Error("اختر صورة أولاً");return put(f).then(function(){file.value="";return loadAds()})}
+  function put(f){
     return createImageBitmap(f).then(function(m){var k=Math.min(1,1200/m.width),c=el("canvas");c.width=m.width*k;c.height=m.height*k;c.getContext("2d").drawImage(m,0,0,c.width,c.height);
       return new Promise(function(ok){c.toBlob(ok,"image/jpeg",.82)})}).then(function(blob){var p=auth().uid+"/ad-"+Date.now()+".jpg";
-      return call("/storage/v1/object/media/"+p,blob,"image/jpeg").then(function(){return rpc("agent_ad",{p_id:null,p_url:SB+"/storage/v1/object/public/media/"+p,p_active:true})})}).then(function(){file.value="";return loadAds()})}
-  a.appendChild(el("b","الإعلانات"));a.appendChild(file);a.appendChild(btn("نشر الإعلان",upload));a.appendChild(ads);pg.appendChild(a);
+      return call("/storage/v1/object/ads/"+p,blob,"image/jpeg").then(function(){return rpc("agent_ad",{p_id:null,p_url:SB+"/storage/v1/object/public/ads/"+p,p_active:true})})})}
+  function seed(){var imgs=window.__jkIMG||[];return rpc("agent_ads").then(function(L){
+    if(!confirm((L.length?"يوجد "+L.length+" إعلان منشور وقد تتكرر الصور. ":"")+"رفع "+imgs.length+" صور إلى إعلانات "+cc+"؟"))return;
+    var done=0;return imgs.reduce(function(q,u){return q.then(function(){var b=atob(u.split(",")[1]),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);
+      return put(new Blob([a],{type:"image/webp"})).then(function(){done++})})},Promise.resolve()).then(function(){alert("تم رفع "+done+" صور");return loadAds()},function(e){loadAds();throw new Error("رُفعت "+done+" من "+imgs.length+": "+e.message)})})}
+  a.appendChild(el("b","الإعلانات"));a.appendChild(file);a.appendChild(btn("نشر الإعلان",upload));a.appendChild(btn("رفع الصور الحالية",seed));a.appendChild(ads);pg.appendChild(a);
   var n=el("div",null,BOX),ti=field("input","عنوان الإشعار"),ms=field("textarea","نص الإشعار");ti.maxLength=80;ms.maxLength=300;
   n.appendChild(el("b","إشعار لكل حسابات بلدك (5 في اليوم)"));n.appendChild(ti);n.appendChild(ms);
   n.appendChild(btn("إرسال",function(){if(!ti.value.trim()||!ms.value.trim())throw new Error("اكتب العنوان والنص");if(!confirm("إرسال الإشعار الآن؟"))return;
