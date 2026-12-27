@@ -127,7 +127,7 @@ function uidNow(){var a=get("jk_sb");return(a&&a.uid)||""}
 function stashCart(){set("jk_cart_home",{u:uidNow(),c:raw("jk_cart"),cu:raw("jk_cartu")});drop("jk_cart");drop("jk_cartu")}
 function restoreCart(){var h=get("jk_cart_home");if(!h)return;if(h.u===uidNow()){if(h.c)keep("jk_cart",h.c);if(h.cu)keep("jk_cartu",h.cu)}drop("jk_cart_home")}
 if(!browsing()){if(browse){browse="";drop("jk_browse")}restoreCart()}
-function dropCatalogCache(){drop("jk_swr_v2");drop("jk_swr_long_v1");try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_dash_v1:")===0)drop(k)})}catch(e){}}
+function dropCatalogCache(){drop("jk_swr_v2");drop("jk_swr_long_v1");drop("jk_apdone");try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_own_v1:")===0||k.indexOf("jk_ownrows_v1:")===0)drop(k)})}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_orders_cache_v1:")===0)drop(k)})}catch(e){}try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_dash_v1:")===0)drop(k)})}catch(e){}}
 window.jkHomeCountry=home;
 window.jkBrowsing=function(){return browsing()?browse:""};
 window.jkCountries=function(){return list.slice()};
@@ -140,7 +140,7 @@ window.jkBrowseSet=function(cc){
   if(next)keep("jk_browse",next);else{drop("jk_browse");restoreCart()}
   dropCatalogCache();location.reload();return true};
 /* القراءات التي تعتمد على البلد تذهب مباشرة لقاعدة البيانات مع ترويسة بلد التصفح */
-var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|wallets|wallet_transactions|rpc\/request_topup|rpc\/my_counters|rpc\/catalog_[a-z0-9_]+)(\?|$)/;
+var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|wallets|wallet_transactions|rpc\/request_topup|rpc\/my_counters|rpc\/my_store_stats|rpc\/catalog_[a-z0-9_]+)(\?|$)/;
 window.jkBrowseRead=function(body){
   if(!browsing()||typeof body!=="string")return null;
   try{var q=JSON.parse(body),p=String(q.p||"");if(q.m==="GET"?p.indexOf("/rest/v1/")!==0:!GEO.test(p))return null;
@@ -166,6 +166,8 @@ window.fetch=function(input,init){
     if(rd){var h=Object.assign({},init.headers,{"x-jk-country":browse});
       return nativeFetch(rd.url,{method:rd.method,headers:h,body:rd.body,signal:init.signal})}
   }
+  /* لوحة المتجر تُطلب مباشرة: نرسل معها بلد التصفح */
+  if(browsing()&&url===SB+"/rest/v1/rpc/my_dashboard")init=Object.assign({},init,{headers:Object.assign({},init&&init.headers,{"x-jk-country":browse})});
   if(typeof input==="string"&&url.indexOf(SB+"/functions/v1/public-cache")===0){input=url+(url.indexOf("?")>-1?"&":"?")+"country="+code}
   else if(url.indexOf(SB+"/functions/v1/phone-signup")===0&&init&&init.body){
     try{var b=JSON.parse(init.body),c=byDial(val("rcc"));if(c){b.country_code=c.code;drop("jk_browse");browse="";use(c.code);init=Object.assign({},init,{body:JSON.stringify(b)})}}catch(e){}
@@ -21580,7 +21582,8 @@ var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7Dt
 function call(m,p,b,again){
   if(navigator.onLine===false)return Promise.reject({offline:1});
   var a=auth();if(!a)return Promise.reject({status:401});
-  return fetch(SB+p,{method:m,headers:{apikey:KEY,Authorization:"Bearer "+a.at,"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined}).then(function(r){
+  var H={apikey:KEY,Authorization:"Bearer "+a.at,"Content-Type":"application/json"},cc=m==="GET"&&window.jkBrowsing&&window.jkBrowsing();if(cc)H["x-jk-country"]=cc;
+  return fetch(SB+p,{method:m,headers:H,body:b?JSON.stringify(b):undefined}).then(function(r){
     /* تجديد الجلسة عبر طبقة التطبيق ثم إعادة المحاولة مرة واحدة */
     if(r.status==401&&!again)return window.jkServerRequest("GET","/rest/v1/notifications?select=id&limit=1").then(function(){return call(m,p,b,1)});
     return r.text().then(function(x){var j=x?JSON.parse(x):null;if(!r.ok)throw j;return j})})}
