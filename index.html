@@ -13445,7 +13445,9 @@ main article.shop:active{transform:scale(.965);transition:transform .08s ease-ou
 .od2 .tt small{display:block;color:var(--mut);font-size:12px;margin-top:1px}
 .od2 .pill{display:inline-flex;align-items:center;gap:6px;background:var(--tf);color:var(--ink);font-weight:800;font-size:12px;padding:5px 11px;border-radius:99px;flex:none}
 .od2 .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#E8A317;animation:odp 1.6s ease-in-out infinite}
-.od2 .pill.dn{background:#E4F4E9;color:#1E7A43}.od2 .pill.dn:before{background:var(--ok);animation:none}
+.od2 .pill.dn{background:#fff;color:#1E7A43}
+html body .od2 .hd .pill.dn{align-self:flex-start;padding-top:0;padding-bottom:0;margin-top:-1px}
+html body .od2 .hd .pill.dn:before{display:none}.od2 .pill.dn:before{background:var(--ok);animation:none}
 :root[data-theme="dark"] .od2 .pill.dn{background:#183A27;color:#7BE0A3}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .od2 .pill.dn{background:#183A27;color:#7BE0A3}}
 .od2 .chips{display:flex;gap:8px;padding:0 16px;flex-wrap:wrap}
