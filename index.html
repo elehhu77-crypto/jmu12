@@ -17283,7 +17283,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <p class="sbt tx" id="lgp">سجّل دخولك لمتابعة طلبات الجملة</p>
 <form id="lgf" novalidate autocomplete="off">
 <div class="fl" id="lgn" hidden><input id="lgname" placeholder=" " autocomplete="name"><label for="lgname">الاسم أو اسم المحل</label></div>
-<div class="fl cc" id="lgphb"><input id="lgph" type="tel" inputmode="tel" enterkeyhint="next" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="lgph">رقم الهاتف</label><select id="lgcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
+<div class="fl cc" id="lgphb"><input id="lgph" type="tel" inputmode="numeric" enterkeyhint="next" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="lgph">رقم الهاتف</label><select id="lgcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
 <div class="fl pw" id="lgpwb"><input id="lgpw" type="text" class="pwm" name="f_lgpw_x" autocomplete="off" data-no-save="1" inputmode="text" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="go" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
 <div class="fl" id="lgc" hidden><input id="lgpw2" type="text" class="pwm" name="f_lgpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="lge" role="alert" aria-live="polite"></div>
@@ -17366,7 +17366,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <div class="r-hero"><span class="r-ico"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span></div>
 <h2 id="rh"></h2><p class="r-p" id="rpt"></p>
 <form id="rf" novalidate autocomplete="off">
-<div class="fl cc" id="rphb"><input id="rph" type="tel" inputmode="tel" enterkeyhint="send" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="rph">رقم الهاتف</label><select id="rcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
+<div class="fl cc" id="rphb"><input id="rph" type="tel" inputmode="numeric" enterkeyhint="send" autocomplete="tel" placeholder=" " dir="ltr" style="text-align:right"><label for="rph">رقم الهاتف</label><select id="rcc" class="ccs" aria-label="رمز الدولة" dir="ltr"><option value="218" data-f="🇱🇾" selected>+218</option></select></div>
 <div class="fl" id="rcb" hidden><input id="rc" type="text" inputmode="numeric" maxlength="6" enterkeyhint="done" autocomplete="one-time-code" placeholder=" " dir="ltr"><label for="rc">رمز التحقق</label></div>
 <div class="fl" id="rpb" hidden><input id="rpw" type="text" class="pwm" name="f_rpw_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="rpw">كلمة المرور الجديدة</label></div>
 <div class="fl" id="rp2b" hidden><input id="rpw2" type="text" class="pwm" name="f_rpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="rpw2">تأكيد كلمة المرور</label></div>
@@ -17391,20 +17391,16 @@ function wr(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 var CCS={"218":["ليبيا",/^9[1-6]\d{7}$/,"0912345678"]};window.jkCCS=CCS;window.jkApplyCC&&jkApplyCC();
 var CCK="jk_cc";
 try{localStorage.removeItem(CCK)}catch(e){}
-function fitCc(cs,ps){var s=$l(cs),i=$l(ps);if(cs=="#rcc"||mode!="up"){i.style.removeProperty("padding-left");return}var sp=document.createElement("span");sp.style.cssText="position:absolute;visibility:hidden;white-space:pre;font:700 16px Cairo,Tahoma,Arial,sans-serif";sp.style.fontFamily="inherit";sp.textContent="+"+s.value;document.body.appendChild(sp);var w=Math.ceil(sp.getBoundingClientRect().width)+36;sp.remove();s.style.width=w+"px";i.style.setProperty("padding-left",(w+16)+"px","important")}
+function fitCc(cs,ps){var s=$l(cs),i=$l(ps),sp=document.createElement("span");sp.style.cssText="position:absolute;visibility:hidden;white-space:pre;font:700 16px Cairo,Tahoma,Arial,sans-serif";sp.style.fontFamily="inherit";sp.textContent="+"+s.value;document.body.appendChild(sp);var w=Math.ceil(sp.getBoundingClientRect().width)+36;sp.remove();s.style.width=w+"px";i.style.setProperty("padding-left",(w+16)+"px","important")}
 function ccV(q){var e=$l(q),v=e.nextElementSibling;if(!v||!v.classList.contains("ccv")){v=document.createElement("span");v.className="ccv";v.setAttribute("dir","ltr");v.setAttribute("aria-hidden","true");e.parentNode.insertBefore(v,e.nextSibling)}v.textContent="+"+e.value}
 function fitAll(){fitCc("#lgcc","#lgph");fitCc("#rcc","#rph");ccV("#lgcc");ccV("#rcc")}
 function ccSet(c){$l("#lgcc").value=c;$l("#rcc").value=c;fitAll()}
 $l("#lgcc").addEventListener("change",function(){ccSet(this.value)});$l("#rcc").addEventListener("change",function(){ccSet(this.value)});fitAll();try{document.fonts&&document.fonts.ready.then(fitAll)}catch(e){}(function(){function lab(s,long){for(var i=0;i<s.options.length;i++){var o=s.options[i];o.text=(long?o.getAttribute("data-f")+" ":"")+"+"+o.value+(long&&CCS[o.value]?" ("+CCS[o.value][0]+")":"")}}
 ["#lgcc","#rcc"].forEach(function(q){var s=$l(q);["focus","touchstart","mousedown"].forEach(function(ev){s.addEventListener(ev,function(){lab(s,true)},{passive:true})});["change","blur"].forEach(function(ev){s.addEventListener(ev,function(){lab(s,false);setTimeout(function(){lab(s,false);fitAll()},50);setTimeout(function(){lab(s,false);fitAll()},400);if(ev=="change")try{s.blur()}catch(e){}})})})})();
 /* يحلّل الرقم: يدعم +رمز الدولة أو 00 ويختار الدولة تلقائيًا. الرقم الليبي يُحفظ بصيغة 09xxxxxxxx كما كان، والدول الأخرى بصيغة +رمز+رقم */
-function parse(v,sel){var p=String(v||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\s\-().\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,""),cc=$l(sel).value,ex=/^(\+|00)/.test(p);
+function parse(v,sel){var p=String(v||"").replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632}).replace(/[\s\-()]/g,""),cc=$l(sel).value,ex=/^(\+|00)/.test(p);
  if(ex){p=p.replace(/^(\+|00)/,"");var ks=Object.keys(CCS).sort(function(a,b){return b.length-a.length});for(var i=0;i<ks.length;i++){if(p.indexOf(ks[i])==0){cc=ks[i];p=p.slice(ks[i].length);break}}}
- else{/* بدون رمز: نعرف البلد من شكل الرقم، وعند التشابه نقدّم بلد الحساب ثم ليبيا */
-  var h=window.jkHomeCountry?window.jkHomeCountry().dial_code:"218",order=[h,cc,"218"].concat(Object.keys(CCS)).filter(function(k){return CCS[k]}),m=p.replace(/^0+/,""),i2;
-  for(i2=0;i2<order.length&&!CCS[order[i2]][1].test(m);i2++);
-  if(i2<order.length)cc=order[i2];
-  else for(i2=0;i2<order.length;i2++){var k=order[i2],r=p.slice(k.length).replace(/^0+/,"");if(p.indexOf(k)==0&&CCS[k][1].test(r)){cc=k;p=r;break}}}
+ else if(p.indexOf(cc)==0&&CCS[cc][1].test(p.slice(cc.length).replace(/^0/,""))&&!CCS[cc][1].test(p.replace(/^0/,"")))p=p.slice(cc.length);
  var n=p.replace(/^0+/,"");if($l(sel).value!=cc){$l(sel).value=cc;fitAll()}
  return{cc:cc,n:n,ok:/^\d+$/.test(n)&&CCS[cc][1].test(n),k:cc=="218"?"0"+n:"+"+cc+n}}
 function bad(cc){return "رقم هاتف بصيغة غير صحيحة"}
@@ -17413,7 +17409,7 @@ function hash(s){var u=new TextEncoder().encode("jk|"+s);return(crypto.subtle?cr
 function setEye(){$l("#lgeye").innerHTML=ic(show?"eyeoff":"eye");(function(e){window.jkMask(e);e.dataset.show=show?"1":"";e.value=e.value})($l("#lgpw"))}
 function err(m,id){$l("#lge").textContent=m||"";["#lgphb","#lgpwb"].forEach(function(s){$l(s).classList.remove("er")});if(id)$l(id).classList.add("er")}
 function tx(){["#lgh","#lgp"].forEach(function(s){var e=$l(s);e.classList.remove("tx");void e.offsetWidth;e.classList.add("tx")})}
-function setMode(m){mode=m;err("");tx();var u=m=="up";lg.classList.toggle("up",u);fitAll();
+function setMode(m){mode=m;err("");tx();var u=m=="up";
 $l("#lgh").hidden=$l("#lgp").hidden=true;
 $l("#lgn").hidden=!u;$l("#lgc").hidden=true;$l("#lgag").hidden=!u;$l("#lgag").classList.remove("er");$l("#lgfp").hidden=u;$l("#lgs").textContent=u?"إنشاء الحساب":"دخول";$l("#lgpw").autocomplete="off";
 $l("#lgh").textContent=u?"أنشئ حسابك":"مرحباً بعودتك";$l("#lgp").textContent=u?"ابدأ الطلب من تجار موثّقين بأسعار الجملة":"سجّل دخولك لمتابعة طلبات الجملة";
@@ -21830,7 +21826,6 @@ html body #lg .w .fl label{top:15px;line-height:26px;font-size:15px;font-weight:
 html body #lg .w .fl input{font-weight:600}
 html body #lg .w .fl input:focus+label,html body #lg .w .fl input:not(:placeholder-shown)+label{top:6px;line-height:18px;font-size:11.5px;font-weight:600}
 html body #lg .ccv{font-size:15px;font-weight:600}
-html body #lg:not(.up) #lgcc,html body #lg:not(.up) #lgphb .ccv,html body #rcc,html body #rphb .ccv{display:none!important}
 html body #lg .w .sub{font-size:16.5px;font-weight:700;line-height:1}
 html body #lg .w form .fp{font-size:14px;font-weight:600}
 </style>
