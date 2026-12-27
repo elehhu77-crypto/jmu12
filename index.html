@@ -17514,7 +17514,7 @@ var g=!se.ph;var nm=(se.name||"زائر").replace(/[<>&]/g,"");
 var row=function(k,v){return '<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>'+k+'</small><b>'+v+'</b></div>'};
 var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><div class="oh"><small>نوع الحساب</small><b>'+window.atypeL()+'</b></div></div></div>';
 if(g)h+='<div class="card" style="text-align:center"><p style="color:var(--mut);font-size:13px;margin-bottom:10px">سجّل الدخول عشان تحفظ بياناتك وطلباتك</p><button class="acr" data-lo="1" style="justify-content:center;margin-top:0">'+ic("user")+'<span>تسجيل الدخول</span></button></div>';
-var co=window.jkCountry();h+='<button type="button" class="jkc-row" data-jkc="1"><span class="jkc-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.500 3.8 9s-1.300 6.500-3.8 9c-2.500-2.500-3.8-5.500-3.8-9S9.5 5.500 12 3z"/></svg></span><span class="jkc-t"><b>البلد : '+String(co.name).replace(/[<>&]/g,"")+'</b></span><svg class="jkc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>';
+var co=window.jkCountry(),cx=function(v){return String(v||"").replace(/[<>&]/g,"")};h+='<button type="button" class="jkc-row" data-jkc="1"><span class="jkc-t"><small>البلد الحالي</small><b>'+(co.flag?'<i aria-hidden="true">'+cx(co.flag)+'</i>':'')+cx(co.name)+'</b></span><span class="jkc-chg">تغيير البلد</span></button>';
 if(!g)h+='<button class="acr" data-del="1" style="color:var(--red);justify-content:center">'+'<span style="text-align:center">حذف الحساب</span></button>';return h};
 (function(){
 function sess(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){return {}}}
@@ -22195,8 +22195,8 @@ document.addEventListener("animationend",ask,true);ask()})();
 .jkc-ic{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;background:var(--tc);color:var(--red)}
 .jkc-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .jkc-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.jkc-t b{font-size:17px}
-.jkc-t small{font-size:14px;color:var(--mut)}
+.jkc-t b{font-size:14px}
+.jkc-t small{font-size:12.5px;color:var(--mut)}
 .jkc-go{width:20px;height:20px;flex:none;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #jkcb{display:none}
 html body[data-tab="home"]:not(.cs1) .top #jkcb{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;order:3;margin-inline-start:auto;margin-inline-end:0}
@@ -22208,6 +22208,14 @@ html body[data-tab="home"]:not(.cs1) .top #jkcb~#qb{margin-inline-start:0!import
 #jkcs button{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:13px 14px;border-radius:14px;border:1px solid var(--line,#EEE6E2);background:none;color:inherit;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 #jkcs button[aria-checked="true"]{border-color:var(--red,#D93627);color:var(--red,#D93627)}
 #jkcs button.x{justify-content:center;border:0;opacity:.7}
+
+button.jkc-row{justify-content:space-between;padding:18px;border:1px solid var(--line);border-radius:22px;color:var(--ink);background:var(--card);box-shadow:0 10px 24px rgba(31,21,20,.07)}
+button.jkc-row .jkc-t{gap:2px}
+button.jkc-row .jkc-t small{font-size:12.5px;color:var(--mut)}
+button.jkc-row .jkc-t b{display:flex;align-items:center;gap:8px;font-size:21px;font-weight:800}
+button.jkc-row .jkc-t i{font-style:normal}
+button.jkc-row .jkc-chg{flex:none;white-space:nowrap;padding:8px 16px;border-radius:999px;background:var(--red);color:#fff;font-size:13.5px;font-weight:700}
+button.jkc-row:active{transform:scale(.98)}
 </style>
 <script id="jk-browse-ui">
 /* أيقونة تغيير البلد — التصفح في بلد آخر للمشاهدة فقط (السيرفر يرفض الطلب من خارج بلد الحساب) */
