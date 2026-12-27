@@ -10971,7 +10971,7 @@ var URL_="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7
 /* ---------- بوابة السيرفر (Edge Function: store-api) ---------- */
 var USE_GW=true,GWU=URL_+"/functions/v1/store-api";
 
-var PUR_RPC=/^\/rest\/v1\/rpc\/(set_order_buyer_store|store_purchases|receive_purchase|my_dashboard|custody_list|custody_give|custody_pay|dist_sales_list|dist_sale_add)$|^\/rest\/v1\/orders\?select=buyer_store_id,received_at&/;
+var PUR_RPC=/^\/rest\/v1\/rpc\/(set_order_buyer_store|store_purchases|receive_purchase|my_dashboard|custody_list|custody_give|custody_pay|dist_sales_list|dist_sale_add|accept_policy)$|^\/rest\/v1\/orders\?select=buyer_store_id,received_at&/;
 
 function gwAuthBody(p,body){return JSON.stringify({a:"auth",p:p,b:body})}
 function gwBody(method,path,body,prefer){if(method!=="GET"&&!/\/rpc\/(my_store_stats|track_)/.test(path)&&typeof FRESH=="object")FRESH={};return JSON.stringify({m:method,p:path,b:body==null?null:body,pf:prefer||null})}
@@ -17128,7 +17128,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <div class="fl pw" id="lgpwb"><input id="lgpw" type="text" class="pwm" name="f_lgpw_x" autocomplete="off" data-no-save="1" inputmode="text" aria-autocomplete="none" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" enterkeyhint="go" placeholder=" "><label for="lgpw">كلمة المرور</label><button type="button" class="eye" id="lgeye" aria-label="إظهار كلمة المرور"></button></div>
 <div class="fl" id="lgc" hidden><input id="lgpw2" type="text" class="pwm" name="f_lgpw2_x" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" placeholder=" "><label for="lgpw2">تأكيد كلمة المرور</label></div>
 <div class="er-t" id="lge" role="alert" aria-live="polite"></div>
-<label class="agr" id="lgag" hidden><input type="checkbox" id="lgagc"><span class="bx" aria-hidden="true"></span><span class="at">أوافق على <a href="#" id="lgpol" role="button">سياسة الخصوصية وشروط الاستخدام</a></span></label>
+<label class="agr" id="lgag" hidden><input type="checkbox" id="lgagc"><span class="bx" aria-hidden="true"></span><span class="at">أوافق على <a href="#" id="lgpol" role="button">سياسة الخصوصية</a></span></label>
 <button class="fp" type="button" id="lgfp">نسيت كلمة المرور؟</button>
 <button class="sub" id="lgs" type="submit">دخول</button>
 </form>
@@ -17139,7 +17139,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <div class="pp-b">
 <p class="pp-i">نحترم خصوصيتك. توضّح هذه السياسة ما يجمعه تطبيق «جملتي kr» من بيانات، وكيف نستخدمها ونشاركها، وما هي حقوقك. آخر تحديث: 27 ديسمبر 2026.</p>
 <h3>1. البيانات التي تقدمها</h3>
-<p>بيانات الحساب: الاسم أو اسم المحل، رقم الهاتف، وكلمة المرور. بيانات المتجر: الاسم، المدينة، الموقع، الشعار، الصور، وطرق الاستلام والدفع. بيانات النشاط: المنتجات، الطلبات، الفواتير، الديون، وعمليات المحفظة والشحن.</p>
+<p>بيانات الحساب: الاسم أو اسم المحل، رقم الهاتف، وكلمة المرور. بيانات المتجر: الاسم، المدينة، الموقع، الشعار، الصور، وطرق الاستلام والدفع. بيانات النشاط: المنتجات، الطلبات، الفواتير، الديون، وعمليات المحفظة والشحن. ونسجّل نسخة السياسة التي وافقت عليها وتاريخ الموافقة.</p>
 <h3>2. بيانات عملائك</h3>
 <p>إذا أدخلت كتاجر أسماء عملائك أو أرقامهم أو ديونهم، فأنت مسؤول عن أن يكون لك حق إدخالها واستخدامها. ونعالجها لتقديم الخدمة لك.</p>
 <h3>3. بيانات تُجمع من الجهاز</h3>
@@ -17166,11 +17166,19 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <p>قد نحدّث هذه السياسة، وسنعلن التغييرات الجوهرية داخل التطبيق.</p>
 <h3>14. التواصل</h3>
 <p>لأي استفسار أو طلب يخص بياناتك، تواصل مع إدارة المنصة عبر قنوات الدعم داخل التطبيق.</p>
+<h3 style="text-align:center;margin-top:28px">إخلاء المسؤولية</h3>
+<p>«جملتي kr» منصة تقنية فقط، توفّر مساحة لعرض المتاجر والمنتجات ومزايا للربط والتواصل بين البائعين والمشترين. المنصة ليست بائعاً ولا مشترياً ولا وكيلاً ولا وسيطاً مالياً ولا ضامناً لأي طرف.</p>
+<h3>لا مسؤولية عن المعاملات</h3>
+<p>المنصة غير مسؤولة عن أي معاملة تتم بين المستخدمين، سواء بدأت داخل التطبيق أو خارجه، ومن ذلك: جودة المنتجات أو مطابقتها أو سلامتها أو مشروعيتها، والأسعار والتوفر، والتسليم والتأخير، والدفع والتحصيل، والديون والآجل، والإرجاع والاستبدال، وصحة بيانات المستخدمين وأهليتهم، وأي خلاف أو احتيال أو خسارة تنشأ بينهم.</p>
+<h3>مسؤولية المستخدم</h3>
+<p>على كل مستخدم أن يتحقق من الطرف الآخر ومن البضاعة قبل الدفع أو التسليم، ويتحمل وحده نتائج تعاملاته. وتقع المطالبات والنزاعات بين الأطراف المتعاملة مباشرة.</p>
+<h3>حدود هذا الإخلاء</h3>
+<p>لا يشمل هذا الإخلاء المبالغ التي تدفعها للمنصة نفسها (اشتراكات الباقات ورصيد المحفظة)، وتحكمها فقرة «الباقات والمحفظة»، ولا يسقط أي مسؤولية لا يجيز القانون إسقاطها.</p>
 <h3 style="text-align:center;margin-top:28px">شروط الاستخدام</h3>
 <h3>1. قبول الشروط</h3>
 <p>باستخدامك «جملتي kr» فإنك توافق على هذه الشروط وعلى سياسة الخصوصية. إن لم توافق فلا تستخدم التطبيق.</p>
 <h3>2. دور المنصة</h3>
-<p>المنصة وسيلة تقنية تربط تجار الجملة والمحلات والعملاء. عقد البيع بين البائع والمشتري، والبائع مسؤول عن المنتج وجودته وسعره وتوفره وتسليمه.</p>
+<p>المنصة مساحة عرض ووسيلة ربط تقنية بين تجار الجملة والمحلات والعملاء، وليست طرفاً في أي عملية بيع. عقد البيع بين البائع والمشتري وحدهما، والبائع مسؤول عن المنتج وجودته وسعره وتوفره وتسليمه. راجع «إخلاء المسؤولية».</p>
 <h3>3. الحساب</h3>
 <p>يجب أن يكون عمرك 18 سنة فأكثر وأن تقدم بيانات صحيحة. أنت مسؤول عن سرية كلمة مرورك وعن كل ما يتم من حسابك، بما في ذلك أعمال موظفيك.</p>
 <h3>4. المتاجر والمنتجات</h3>
@@ -17188,7 +17196,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',fix);visualVi
 <h3>10. الملكية الفكرية</h3>
 <p>اسم التطبيق وتصميمه وبرمجياته ملك لأصحاب المنصة. ويبقى محتواك ملكاً لك، وتمنحنا حق عرضه لتقديم الخدمة.</p>
 <h3>11. حدود المسؤولية</h3>
-<p>نبذل جهدنا ليعمل التطبيق باستمرار، دون ضمان خلوه من الانقطاع أو الأخطاء. ولا نتحمل، في حدود ما يسمح به القانون، خسائر ناتجة عن تعاملات المستخدمين بينهم.</p>
+<p>نبذل جهدنا ليعمل التطبيق باستمرار، دون ضمان خلوه من الانقطاع أو الأخطاء. ولا نتحمل، في حدود ما يسمح به القانون، أي خسائر مباشرة أو غير مباشرة ناتجة عن معاملات المستخدمين أو عن اعتمادهم على ما يعرضه غيرهم من محتوى.</p>
 <h3>12. التعديل والقانون المطبق</h3>
 <p>قد نحدّث هذه الشروط ونعلن التغييرات الجوهرية داخل التطبيق. وتخضع للقانون الليبي والمحاكم الليبية.</p>
 </div>
@@ -17263,7 +17271,7 @@ if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 if(pw.length<6)return err("كلمة المرور 6 أحرف على الأقل","#lgpwb");
 if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
-Promise.resolve().then(function(){return JKDB.auth(mode,ph,pw,nm)}).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});window.__jkPostSignup=1;if(window.jkShowCityPick)window.jkShowCityPick();else setTimeout(function(){location.reload()},30)}else{window.__jkCatOk=0;try{render()}catch(e){}login(u);setTimeout(function(){location.reload()},250)}}).catch(function(m){err(typeof m=="string"?m:(m&&m.message)||"تعذّر الاتصال بالخادم. حاول مرة أخرى.","#lgpwb")}).then(function(){b.disabled=false})});
+Promise.resolve().then(function(){return JKDB.auth(mode,ph,pw,nm)}).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});if(window.jkConsent)jkConsent(u.ph);window.__jkPostSignup=1;if(window.jkShowCityPick)window.jkShowCityPick();else setTimeout(function(){location.reload()},30)}else{window.__jkCatOk=0;try{render()}catch(e){}login(u);setTimeout(function(){location.reload()},250)}}).catch(function(m){err(typeof m=="string"?m:(m&&m.message)||"تعذّر الاتصال بالخادم. حاول مرة أخرى.","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
 var RC={
  DEMO:false,       /* true = وضع تجريبي: الرمز يظهر برسالة على الشاشة ولا تُرسل SMS. اجعلها false بعد ربط خدمة الرسائل */
@@ -21990,6 +21998,19 @@ window.jkDistSales=function(idx,u){
 <style id="jk-loc-fit">html body .search #loc:has(select.fit){flex:0 0 auto;width:auto;min-width:0}</style>
 <script id="jk-loc-fit-js">setInterval(function(){var e=document.getElementById("city");if(!e||!e.offsetWidth||!e.options.length||e.selectedIndex<0)return;var c=getComputedStyle(e),t=e.options[e.selectedIndex].text,k=t+c.fontSize+c.fontFamily;var x=document.createElement("canvas").getContext("2d");x.font=c.fontWeight+" "+c.fontSize+" "+c.fontFamily;var w=Math.ceil(x.measureText(t).width+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+4)+"px";e.classList.add("fit");if(e.style.getPropertyValue("width")!==w){e.style.setProperty("width",w,"important");e.style.setProperty("min-width","0","important");e.style.setProperty("flex","0 0 auto","important")}},200)</script>
 <style id="jk-tabs-fix">html body .bz .ut-sw{position:static!important;box-shadow:none!important;clip-path:none!important}</style>
+<script id="jk-consent">/* تسجيل موافقة المستخدم الجديد على السياسة (يُعاد الإرسال إن انقطع الإنترنت) */
+(function(){var K="jk_consent_pending",V="2026-12-27",busy=0;
+function rd(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function flush(){var p=rd(K),s=rd("jk_session");
+  if(busy||!p||!s||s.ph!==p.ph||!window.jkServerRequest||navigator.onLine===false)return;busy=1;
+  window.jkServerRequest("POST","/rest/v1/rpc/accept_policy",{p_version:p.v})
+   .then(function(){localStorage.removeItem(K)}).catch(function(){}).then(function(){busy=0})}
+window.jkConsent=function(ph){var c=window.jkCfg&&window.jkCfg("privacy_policy");
+  try{localStorage.setItem(K,JSON.stringify({ph:ph,v:(c&&c.version)||V}))}catch(e){}setTimeout(flush,1500)};
+window.addEventListener("load",function(){setTimeout(flush,2500)});
+window.addEventListener("online",function(){setTimeout(flush,1500)});
+})();
+</script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 

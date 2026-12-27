@@ -15,6 +15,9 @@
 ## Android — أضف إلى android/app/src/main/AndroidManifest.xml (داخل <manifest>)
 <uses-permission android:name="android.permission.CAMERA" />
 <uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<uses-feature android:name="android.hardware.location.gps" android:required="false" />
 ثم: npx cap open android ← Build > Generate Signed Bundle (AAB).
 applicationId يُؤخذ تلقائيًا من appId = com.myompany.jumlatikr.
 
