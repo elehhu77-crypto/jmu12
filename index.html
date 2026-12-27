@@ -17396,6 +17396,7 @@ var g=!se.ph;var nm=(se.name||"زائر").replace(/[<>&]/g,"");
 var row=function(k,v){return '<div class="oh" style="padding:12px 0;border-bottom:1px solid var(--line)"><small>'+k+'</small><b>'+v+'</b></div>'};
 var h='<div style="height:14px"></div><div class="card" style="padding:6px 16px">'+row("الاسم",nm)+row("رقم الهاتف",g?"غير مسجّل":String(se.ph).replace(/[<>&]/g,""))+row("المدينة",city)+'<div style="padding:12px 0"><div class="oh"><small>نوع الحساب</small><b>'+window.atypeL()+'</b></div></div></div>';
 if(g)h+='<div class="card" style="text-align:center"><p style="color:var(--mut);font-size:13px;margin-bottom:10px">سجّل الدخول عشان تحفظ بياناتك وطلباتك</p><button class="acr" data-lo="1" style="justify-content:center;margin-top:0">'+ic("user")+'<span>تسجيل الدخول</span></button></div>';
+var co=window.jkCountry();h+='<button type="button" class="jkc-row" data-jkc="1"><span class="jkc-t"><b>تغيير البلد</b><small>'+(co.flag||"")+' '+String(co.name).replace(/[<>&]/g,"")+'</small></span><svg class="jkc-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>';
 if(!g)h+='<button class="acr" data-del="1" style="color:var(--red);justify-content:center">'+'<span style="text-align:center">حذف الحساب</span></button>';return h};
 (function(){
 function sess(){try{return JSON.parse(localStorage.getItem("jk_session"))||{}}catch(e){return {}}}
@@ -22070,12 +22071,14 @@ new MutationObserver(ask).observe(document.body,{childList:true,subtree:true,att
 document.addEventListener("animationend",ask,true);ask()})();
 </script>
 <style id="jk-browse-css">
+.jkc-row{display:flex;align-items:center;gap:14px;width:100%;direction:rtl;text-align:right;margin:12px 0;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.jkc-t{flex:1;display:flex;flex-direction:column;gap:4px}
+.jkc-t b{font-size:17px}
+.jkc-t small{font-size:14px;color:var(--mut)}
+.jkc-go{width:20px;height:20px;flex:none;fill:none;stroke:var(--mut);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #jkcb{display:none}
 html body[data-tab="home"]:not(.cs1) .top #jkcb{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:20px;line-height:1;cursor:pointer;order:3;margin-inline-start:auto;margin-inline-end:0}
 html body[data-tab="home"]:not(.cs1) .top #jkcb~#qb{margin-inline-start:0!important}
-#jkbb{position:fixed;left:12px;right:12px;bottom:calc(74px + var(--sab,env(safe-area-inset-bottom,0px)));z-index:40;display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:14px;background:#2B2220;color:#fff;font-size:13px;font-weight:700;direction:rtl}
-#jkbb span{flex:1}
-#jkbb button{border:0;border-radius:10px;padding:7px 12px;background:#fff;color:#2B2220;font:inherit;cursor:pointer}
 #jkcs{position:fixed;inset:0;z-index:2147482000;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;direction:rtl}
 #jkcs .b{width:100%;background:var(--card,#fff);color:var(--ink,#2B2220);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + var(--sab,env(safe-area-inset-bottom,0px)))}
 #jkcs h3{margin:0 0 6px;font-size:17px;text-align:center}
@@ -22102,24 +22105,24 @@ function pick(){
   var now=window.jkCountry().code,mine=window.jkHomeCountry().code;
   open("اختر بلد التصفح","خارج بلد حسابك يمكنك المشاهدة فقط",window.jkCountries().map(function(c){
     return{t:(c.flag||"")+" "+c.name+(c.code===mine?" (بلدك)":""),on:c.code===now,f:function(){go(c.code)}}}))}
+window.jkPickCountry=pick;
 function leave(){var h=window.jkHomeCountry();
   open("هذه الصفحة لبلد حسابك","ارجع إلى "+h.name+" لفتحها",[{t:(h.flag||"")+" ارجع إلى "+h.name,f:function(){go(h.code)}}])}
 window.addEventListener("click",function(e){
-  if(!window.jkBrowsing()||!e.target.closest)return;
+  if(!e.target.closest)return;
+  if(e.target.closest("[data-jkc]")){e.preventDefault();e.stopImmediatePropagation();pick();return}
+  if(!window.jkBrowsing())return;
   var n=e.target.closest("[data-n]"),buy=e.target.closest("[data-a],[data-ut],[data-ck]");
   var stop=function(){e.preventDefault();e.stopImmediatePropagation()};
   if(n&&LOCKED.test(n.getAttribute("data-n"))){stop();leave()}
   else if(buy&&(buy.hasAttribute("data-ut")||buy.hasAttribute("data-ck")||/^\d+$/.test(buy.getAttribute("data-a")))){stop();say("التصفح في هذا البلد للمشاهدة فقط")}
 },true);
 function mount(){
-  var row=document.querySelector("header.top .row"),qb=document.getElementById("qb");if(!row||!qb)return;
-  var c=window.jkCountry(),btn=document.getElementById("jkcb");
-  if(!btn){btn=el("button",{id:"jkcb",type:"button"});btn.onclick=pick;row.insertBefore(btn,qb)}
-  btn.textContent=c.flag||"🌍";btn.setAttribute("aria-label","تغيير البلد ("+c.name+")");
-  if(window.jkBrowsing()&&!document.getElementById("jkbb")){
-    var bar=el("div",{id:"jkbb"});bar.appendChild(el("span",{},"تتصفح "+c.name+" — للمشاهدة فقط"));
-    var back=el("button",{type:"button"},"رجوع لبلدي");back.onclick=function(){go(window.jkHomeCountry().code)};bar.appendChild(back);document.body.appendChild(bar)}
-}
+  /* الأيقونة تظهر في الرئيسية فقط أثناء التصفح خارج بلد الحساب */
+  var row=document.querySelector("header.top .row"),qb=document.getElementById("qb");
+  if(!window.jkBrowsing()||!row||!qb||document.getElementById("jkcb"))return;
+  var c=window.jkCountry(),btn=el("button",{id:"jkcb",type:"button","data-jkc":"1","aria-label":"تغيير البلد ("+c.name+")"},c.flag||"🌍");
+  row.insertBefore(btn,qb)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
 window.addEventListener("load",function(){setTimeout(mount,1500)});
 })();
