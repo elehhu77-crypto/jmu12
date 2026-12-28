@@ -254,7 +254,7 @@ window.fetch=function(input,init){
 <script id="jk-batch10">(function(){
 /* كل قراءة قوائم تُجلب على دفعات أقصاها 10 سجلات حتى آخر سجل */
 var F=window.fetch,SB="https://nphzmrfblrabqkczqgka.supabase.co",N=10,WAIT=[5000,15000,40000];
-function size(p){return /\/rest\/v1\/(store_subscriptions|store_categories)\b/.test(p)?100:/\/rest\/v1\/store_public\b/.test(p)?20:N}
+function size(p){return /\/rest\/v1\/(store_subscriptions|store_categories|app_settings)\b/.test(p)?100:/\/rest\/v1\/store_public\b/.test(p)?20:N}
 function paged(p){
   var i=p.indexOf("?"),q=new URLSearchParams(i<0?"":p.slice(i+1)),lim=parseInt(q.get("limit"),10);
   return /\/rest\/v1\/(?!rpc\/|cities\b)/.test(p)&&!(lim>=0&&lim<=size(p));
@@ -12529,8 +12529,8 @@ function placeOrder(o){
   var items=Object.keys(o.items).map(function(pid){return{product_id:+pid,qty:o.items[pid],unit:(o.uq&&o.uq[pid])?"piece":"carton"}});
   queueOrder(o);
   var send;
-  if(o.d=="delivery"){var ad=o.ad||{};send=api("POST","/rest/v1/rpc/place_order_delivery",{p_store_id:sidOf(o.st),p_payment:o.y,p_city:o.cy||null,p_items:items,p_request_id:o.requestId,p_lat:ad.lat!=null?+ad.lat:null,p_lng:ad.lng!=null?+ad.lng:null,p_address:o.ad||null})}
-  else send=api("POST","/rest/v1/rpc/place_order",{p_store_id:sidOf(o.st),p_payment:o.y,p_mode:o.d,p_city:o.cy||null,p_slot:o.tm||"h",p_items:items,p_request_id:o.requestId});
+  if(o.d=="delivery"){var ad=o.ad||{};send=api("POST","/rest/v1/rpc/place_order_delivery",{p_store_id:sidOf(o.st),p_payment:o.y,p_city:o.cy||null,p_items:items,p_request_id:o.requestId,p_lat:ad.lat!=null?+ad.lat:null,p_lng:ad.lng!=null?+ad.lng:null,p_address:o.ad||null,p_expected_total:o.t!=null?+o.t/1000:null})}
+  else send=api("POST","/rest/v1/rpc/place_order",{p_store_id:sidOf(o.st),p_payment:o.y,p_mode:o.d,p_city:o.cy||null,p_slot:o.tm||"h",p_items:items,p_request_id:o.requestId,p_expected_total:o.t!=null?+o.t/1000:null});
   return send
     .then(function(r){delete OUT[o.requestId];outSave();clearOrderRequestId(o);o._pending=0;o._tries=0;o.id=+r.id;if(r.code)o.code=r.code;o._sv=1;o._busy=0;SIG[o.id]=osig(o);bar();redraw();},
       function(e){o._busy=0;
@@ -12539,10 +12539,14 @@ function placeOrder(o){
         o._tries=(o._tries||0)+1;
         if(net||(srv&&o._tries<=20)){
           /* انقطاع شبكة/عطل مؤقت: يبقى الطلب محفوظاً ويُعاد إرساله تلقائياً (نفس request_id فلا يتكرر) */
-          o._retryAt=Date.now()+Math.min(60000,2000*Math.pow(2,Math.min(o._tries,5)));
+          o._retryAt=Date.now()+Math.round(Math.min(300000,2000*Math.pow(2,Math.min(o._tries,8)))*(0.7+Math.random()*0.6));
           if(!o._noted){o._noted=1;note("تعذّر الاتصال — حُفظ طلبك وسيُرسل تلقائياً عند عودة الإنترنت")}
           bar();redraw();return}
         console.error("[jkdb] order",e);
+     var pm=/تغيّر السعر، الإجمالي الجديد: *([0-9.]+)/.exec((e&&e.message)||"");
+     if(pm){try{window.JKDB.refresh("catalog")}catch(x){}
+       if(window.confirm("تغيّر السعر. الإجمالي الجديد للمنتجات: "+(+pm[1])+" (كان "+(+o.t/1000)+"). هل توافق على إرسال الطلب؟")){o.t=Math.round(+pm[1]*1000);o._queued=0;placeOrder(o);return}
+       delete OUT[o.requestId];outSave();if(typeof orders!="undefined"){var j=orders.indexOf(o);if(j>-1)orders.splice(j,1)}note("لم يُرسل الطلب. راجع الأسعار الجديدة ثم أعد الطلب");bar();redraw();return}
         delete OUT[o.requestId];outSave();
         if(typeof orders!="undefined"){var i=orders.indexOf(o);if(i>-1)orders.splice(i,1)}
         note(e&&/[\u0600-\u06FF]/.test(e.message||"")?e.message:"تعذّر إرسال الطلب، حاول مجدداً");bar();redraw()})}
@@ -12784,7 +12788,7 @@ document.addEventListener("DOMContentLoaded",dom);
 document.addEventListener("DOMContentLoaded",function(){var was=isPers();new MutationObserver(function(){var now=isPers();if(now===was)return;was=now;trust();try{if(typeof render=="function")render()}catch(e){}}).observe(document.body,{attributes:true,attributeFilter:["class"]})});
 function load(path){return window.jkServerRequest("GET","/rest/v1/"+path)}
 /* كل الصفوف على دفعات من 10 */
-function loadAll(path,acc){acc=acc||[];return load(path+"&limit=10&offset="+acc.length).then(function(b){if(!Array.isArray(b))throw new Error("bad page");acc=acc.concat(b);return b.length>=10?loadAll(path,acc):acc})}
+function loadAll(path,acc){acc=acc||[];return load(path+"&limit=100&offset="+acc.length).then(function(b){if(!Array.isArray(b))throw new Error("bad page");acc=acc.concat(b);return b.length>=100?loadAll(path,acc):acc})}
 function refreshRemoteConfig(){return Promise.all([loadAll("app_settings?select=key,value&order=key"),load("ads?select=image_url&is_active=eq.true&order=sort_order,id"),load("text_ads?select=title,highlight,subtitle,retail_title,retail_highlight,retail_subtitle&is_active=eq.true&order=sort_order,id&limit=20").catch(function(){return (C&&C.texts)||[]})]).then(function(r){
  var n={},cc=window.jkCountry?window.jkCountry().code:"LY";r[0].forEach(function(x){if(x.key.indexOf(":")<0)n[x.key]=x.value});r[0].forEach(function(x){if(x.key.indexOf(cc+":")===0)n[x.key.slice(cc.length+1)]=x.value});n.ads=r[1].map(function(x){return x.image_url}).filter(Boolean);n.cc=cc;n.texts=r[2]||[];if(n.trust===undefined)n.trust=null;if(n.slogan===undefined)n.slogan=null;
  if(JSON.stringify(n)===JSON.stringify(C))return;C=n;try{localStorage.setItem(CK,JSON.stringify(n))}catch(e){}
@@ -17276,7 +17280,7 @@ return `<article data-si="${i}" class="shop v6${(t.op===false||(t.op!==true&&!t.
 <div class="ft"><button class="visit" data-s="${i}">تصفح المتجر</button></div></article>`}
 $("#q").addEventListener("input",render);
 /* لو لم تُحمَّل المتاجر (اتصال ضعيف/فشل): نعيد المحاولة تلقائياً كل 5 ثوانٍ وتبقى بطاقات التحميل ظاهرة حتى تصل البيانات */
-(function(){var busy=0;function tick(){if(window.__jkCatOk||busy||!window.jkReloadCatalog||navigator.onLine===false)return;busy=1;try{window.jkReloadCatalog()}catch(e){}setTimeout(function(){busy=0},4000)}setInterval(tick,5000);window.addEventListener("online",function(){setTimeout(tick,300)})})();
+(function(){var busy=0,n=0,at=Date.now()+5000;function tick(){if(window.__jkCatOk||busy||Date.now()<at||!window.jkReloadCatalog||navigator.onLine===false)return;busy=1;at=Date.now()+Math.min(60000,5000*Math.pow(2,++n))*(0.7+Math.random()*0.6);try{window.jkReloadCatalog()}catch(e){}setTimeout(function(){busy=0},4000)}setInterval(tick,2000);window.addEventListener("online",function(){at=0;n=0;setTimeout(tick,300+Math.random()*3000)})})();
 
 /* صفحة البحث عن متجر */
 (function(){var q0=$("#q");if(q0)q0.setAttribute("readonly","readonly");
@@ -20957,7 +20961,7 @@ var P=window.__jkPre||Promise.resolve();if(document.documentElement.classList.co
 <script id="jk-sync-coordinator">(function(){
 /* مزامنة موحدة: تعمل في الواجهة فقط، وتستأنف عند العودة/الشبكة، مع منع التداخل وإعادة المحاولة بتدرج. */
 var last={catalog:0,me:0},busy={catalog:null,me:null},failed={catalog:0,me:0},retryAt={catalog:0,me:0},timer=null,lastUid="";
-var PERIOD={catalog:180000,me:600000},BASE=5000,MAX=120000;
+var PERIOD={catalog:300000,me:900000},BASE=5000,MAX=120000;
 var pend={catalog:0,me:0},touching=0,lastTouch=0;
 /* لا تعيد رسم الصفحة والمستخدم يكتب أو يلمس الشاشة (يسبب تجمّد/ضياع الإدخال) */
 document.addEventListener("touchstart",function(){touching=1;lastTouch=Date.now()},{passive:true,capture:true});
@@ -20986,7 +20990,7 @@ var lastResume=0;
 function resume(){
  if(!active())return;
  var uid=identity();if(uid!==lastUid){lastUid=uid;last.catalog=0;last.me=0;failed.catalog=0;failed.me=0;retryAt.catalog=0;retryAt.me=0}
- var now=Date.now();if(now-lastResume<30000)return;lastResume=now; /* visibility وfocus وpageshow تأتي معاً */
+ var now=Date.now();if(now-lastResume<60000)return;lastResume=now; /* visibility وfocus وpageshow تأتي معاً */
   Promise.all([run("catalog",true),run("me",true)]).then(function(){
    if(!active()||identity()!==uid)return;
    return window.JKDB.refresh("orders").then(function(){if(window.jkApplyScope)window.jkApplyScope("orders")}).catch(function(e){console.warn("[jk-sync] orders resume failed",e)});
