@@ -11275,17 +11275,65 @@ window.jkCatalogSearch=function(q){
   return next().catch(function(e){delete JK_SEARCH_DONE[q];console.warn("[jkdb] search",e);return 0});
 };
 /* المتاجر: من السيرفر على دفعات من 10، وتظهر كل دفعة فور وصولها */
-function storePages(path){
+function storePages(path,onFirst){
   var rows=[];
   function next(){
     return directPrefetchPage(path+"&limit=10&offset="+rows.length).then(function(b){
-      if(!Array.isArray(b))throw new Error("bad stores page");
+      if(!Array.isArray(b))throw new Error("bad stores page");if(onFirst){onFirst(b.slice());onFirst=null}
       rows=rows.concat(b);
       try{
         if(!ME&&window.__jkBooting){PREV[path]=rows.slice();if(!SNAP)load();else SNAP.stores=rows.slice();reindex();VIEW={};pbRenderSoon(50)}
         else jkShowOwn(b.map(function(x){return Object.assign({},x)}))}catch(e){console.warn("[jkdb] show batch",e)}
       return b.length>=10?next():rows})}
   return next()}
+/* ===== المتاجر على دفعات حسب المدينة (10 في كل طلب) =====
+   أول فتح: المتاجر المميزة + أول 10 من المدينة + المرتبطة بالمستخدم. الباقي عند النزول. */
+var ST={all:/[?&]store=/.test(location.search),cur:{},run:0};
+var ST_PATH="/rest/v1/store_public?select=*&order=id";
+function stCopy(b){return b.map(function(x){return Object.assign({},x)})}
+function stKeyOf(c,q){return (c||"")+"|"+(q||"")}
+function stMerge(b){
+  if(!b||!b.length)return;
+  [PRE,PREV].forEach(function(C){if(C[ST_PATH])C[ST_PATH]=mergeRows(C[ST_PATH].slice(),stCopy(b))});
+  jkShowOwn(stCopy(b))}
+function stMore(c,q){
+  if(ST.all)return Promise.resolve(false);
+  var k=stKeyOf(c,q),u=ST.cur[k]||(ST.cur[k]={after:0,end:0,busy:null});
+  if(u.end)return Promise.resolve(false);
+  if(u.busy)return u.busy;
+  if(!SNAP||isOffline())return Promise.reject(new Error("stores not ready"));
+  u.busy=directPrefetchPage(ST_PATH+"&limit=10"+(u.after?"&id=gt."+u.after:"")+(c?"&city=eq."+encodeURIComponent(c):"")+(q?"&name=ilike."+encodeURIComponent("*"+q+"*"):"")).then(function(b){
+    u.busy=null;if(!Array.isArray(b))throw new Error("bad stores page");
+    if(b.length)u.after=b[b.length-1].id;if(b.length<10)u.end=1;
+    stMerge(b);return !u.end},function(e){u.busy=null;throw e});
+  return u.busy}
+function stByIds(ids){
+  var rows=[],i=0;
+  function next(){if(i>=ids.length)return Promise.resolve(rows);var c=ids.slice(i,i+=10);
+    return directPrefetchPage(ST_PATH+"&limit=10&id=in.("+c.join(",")+")").then(function(b){rows=rows.concat(b||[]);return next()})}
+  return next()}
+function stFirst(){
+  var c="";try{c=(window.jkCityGet&&window.jkCityGet())||""}catch(e){}
+  return Promise.all([directPrefetch("/rest/v1/store_public?select=*&display_order=not.is.null&order=display_order"),
+    directPrefetchPage(ST_PATH+"&limit=10"+(c?"&city=eq."+encodeURIComponent(c):""))]).then(function(a){
+      var b=a[1]||[];if(c)ST.cur[stKeyOf(c,"")]={after:b.length?b[b.length-1].id:0,end:b.length<10?1:0,busy:null};
+      return mergeRows(stCopy(a[0]||[]),b)})}
+/* تحديث دوري: نعيد جلب المتاجر المحمّلة فقط */
+function stRefresh(ids){Object.keys(ST.cur).forEach(function(k){ST.cur[k].end=0});return stByIds(ids)}
+/* متاجر تشير إليها بيانات المستخدم (متابعة، طلبات، فريق...) ولم تُحمَّل بعد */
+function stRefs(ps){
+  if(ST.all)return Promise.resolve();
+  var need={},have={};
+  (function(){[(SNAP&&SNAP.stores)||[],PRE[ps.stores]||PREV[ps.stores]||[]].forEach(function(l){l.forEach(function(x){have[String(x.id)]=1})})})();
+  function walk(o){if(!o||typeof o!=="object")return;if(Array.isArray(o))return o.forEach(walk);
+    Object.keys(o).forEach(function(k){var v=o[k];if(/(^|_)store_id$/.test(k)){if(+v>0&&!have[String(v)])need[v]=1}else walk(v)})}
+  Object.keys(PRE).forEach(function(p){if(/\/(follows|store_staff|store_customers|customer_requests|orders|notifications)\?/.test(p))walk(PRE[p])});
+  var ids=Object.keys(need);if(!ids.length)return Promise.resolve();
+  return stByIds(ids).then(function(b){PRE[ps.stores]=mergeRows(PRE[ps.stores]||stCopy(PREV[ps.stores]||[]),b)},function(e){console.warn("[jkdb] referenced stores",e)})}
+/* القائمة كاملة: فقط للوحة التاجر والصفحات التي تحتاجها */
+function stAll(){
+  if(ST.run)return;ST.all=1;ST.run=1;
+  storePages(ST_PATH).then(stMerge).catch(function(e){console.warn("[jkdb] all stores",e);ST.run=0;setTimeout(stAll,5000)})}
 function cachePrefetch(type){
   if(type!=="cities")return Promise.reject(new Error("public-cache disabled: paged reads only"));
   /* المتاجر والمنتجات تختلف حسب نوع الحساب: public-cache يرجع القطاعي فقط لطلب بلا هوية، لذلك نرسل توكن المستخدم المسجّل */
@@ -11311,8 +11359,10 @@ function jkShowOwn(rows){
 function prefetch(scope){
   var ps={stores:"/rest/v1/store_public?select=*&order=id",products:"/rest/v1/products?select=*&order=id",plans:"/rest/v1/plans?select=*&order=sort_order",cities:"/rest/v1/cities?select=*&order=sort_order"};
   var haveStores=((SNAP&&SNAP.stores)||PREV[ps.stores]||[]).length>0;
-  var storeTask=(haveStores?cachePrefetch("stores").catch(function(){return storePages(ps.stores)}):storePages(ps.stores).catch(function(){return cachePrefetch("stores")}))
-    .then(function(rows){PRE[ps.stores]=rows},function(e){console.warn("[jkdb] stores",e)});
+  var firstRes,firstTask=new Promise(function(r){firstRes=r}); /* أول دفعة متاجر (10) */
+  var stIds=((SNAP&&SNAP.stores)||PREV[ps.stores]||[]).map(function(x){return +x.id}).filter(function(n){return n>0});
+  var storeTask=(ST.all?storePages(ps.stores,firstRes):stIds.length?stRefresh(stIds):stFirst())
+    .then(function(rows){PRE[ps.stores]=rows;window.__jkStoresAt=Date.now();firstRes(rows)},function(e){console.warn("[jkdb] stores",e)});
   var productTask=Promise.resolve(); /* المنتجات: دفعات من 10 متاجر (انظر pbFetch) */
   var planTask=PRE[ps.plans]!==undefined?Promise.resolve():cachePrefetch("plans").then(function(rows){PRE[ps.plans]=rows},function(){return directPrefetch(ps.plans).then(function(rows){PRE[ps.plans]=rows},function(){})});
   var cityTask=PRE[ps.cities]!==undefined?Promise.resolve():cachePrefetch("cities").then(function(rows){PRE[ps.cities]=rows},function(){return directPrefetch(ps.cities).then(function(rows){PRE[ps.cities]=rows},function(){})});
@@ -11384,7 +11434,18 @@ function prefetch(scope){
   if(ME&&!(window.JKSTATS&&jkFresh("/rest/v1/rpc/my_store_stats")))rest.push(api("POST","/rest/v1/rpc/my_store_stats",{}).then(function(a){FRESH["/rest/v1/rpc/my_store_stats"]=Date.now();var o={s:{},p:{}};(a||[]).forEach(function(x){(x.kind=="s"?o.s:o.p)[x.id]=+x.n||0});window.JKSTATS=o}).catch(function(e){}));
   /* الجداول المحمّلة حسب الصفحة: تُحدَّث فقط إن سبق فتح صفحتها، ولا تُجلب أبداً من نطاق catalog */
   if(ME&&scope!=="catalog"&&!jkOnDash())Object.keys(LZS).forEach(function(g){if(LZS[g]&&(LZS[g].ok||LZS[g].cached))rest.push(lzFetch(g).catch(function(){}))});
-  return Promise.all([storeTask,productTask,planTask,cityTask].concat(rest));
+  /* أول فتح لمستخدم مسجّل: اعرض أول 10 متاجر فور وصولها، والباقي يكمل في الخلفية */
+  if(ME&&window.__jkBooting)Promise.all([firstTask,planTask,cityTask,rest[0]]).then(function(a){
+    var first=a[0]||[];if(!window.__jkBooting||!first.length||PRE[ps.cities]===undefined)return;
+    /* اشتراكات متاجر الدفعة الأولى فقط: بدل انتظار كل صفحات الاشتراكات */
+    return directPrefetch(P[1]+"&store_id=in.("+first.map(function(x){return x.id}).join(",")+")").then(function(subs){
+      if(!window.__jkBooting||!subs||!subs.length)return;
+      var tmp={};tmp[ps.stores]=first;tmp[ps.cities]=PRE[ps.cities];tmp[ps.plans]=PRE[ps.plans];tmp[P[0]]=PRE[P[0]];tmp[P[1]]=subs;
+      var old={};Object.keys(tmp).forEach(function(k){old[k]=PREV[k];if(tmp[k]!==undefined)PREV[k]=tmp[k].map(function(x){return Object.assign({},x)})});
+      SNAP=null;VIEW={};UC={};NOSYNC=1;try{load()}finally{NOSYNC=0;Object.keys(old).forEach(function(k){if(old[k]===undefined)delete PREV[k];else PREV[k]=old[k]})}
+      var show=function(){if(!window.__jkBooting)return;if(!window.jkApplyScope)return void setTimeout(show,100);window.__jkEarly=1;window.jkApplyScope("catalog")};show();
+    })}).catch(function(e){console.warn("[jkdb] early show",e)});
+  return Promise.all([storeTask,productTask,planTask,cityTask].concat(rest)).then(function(a){return stRefs(ps).then(function(){return a})});
 }
 /* ===== عرض فوري: نسخة مخزّنة من آخر بيانات تُعرض مباشرة، ثم تتحدّث في الخلفية ===== */
 var SWRK="jk_swr_v2";
@@ -11407,7 +11468,7 @@ function swrLoad(){try{
   if(l&&l.pre&&l.u===swrUid()&&l.t&&Date.now()-l.t<=SWR_LONG_MS){var k=swrPick(l.pre);if(Object.keys(k).length===SWR_KEEP.length){SWR_T=l.t;Object.keys(k).forEach(function(x){PRE[x]=k[x]})}}
   return false}catch(e){return false}}
 window.jkSwrSave=swrSave;
-if(navigator.onLine===false&&swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
+if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
 else{window.__jkBooting=1;
   var jkBooted=function(){window.__jkBooting=0;
     if(PRE["/rest/v1/store_public?select=*&order=id"]!==undefined){window.__jkCatOk=1;window.__jkBootAt=Date.now();window.__jkBootUid=swrUid();swrSave()}
@@ -11717,7 +11778,7 @@ function catNext(c,city_){
   q.busy=1;
   return api("POST","/rest/v1/rpc/catalog_stores_filtered_page",{p_city:city_,p_category:c,p_after_id:q.after,p_limit:10}).then(function(r){
     q.busy=0;if(!Array.isArray(r))throw new Error("bad page");
-    r.forEach(function(x){q.ids[x.id]=1;q.after=x.id});if(r.length<10)q.end=1;
+    r.forEach(function(x){q.ids[x.id]=1;q.after=x.id});stMerge(r);if(r.length<10)q.end=1;
     if(r.length){var sy=window.scrollY;render();window.scrollTo(0,sy)}return !q.end},function(e){q.busy=0;throw e})}
 /* منتجات المتجر المفتوح: دفعة واحدة، والتالية عند التمرير */
 function pbMine(i){try{return (JSON.parse(localStorage.getItem("jk_managed"))||[]).indexOf(i)>-1}catch(e){return false}}
@@ -11807,7 +11868,9 @@ function lzEnsure(g){
 window.jkLazyReady=function(g){return lzReady(g)};
 /* ---------- اللقطة (Snapshot) ---------- */
 var SNAP=null,VIEW={},IDX={},SIDS=[];
-function reindex(){SIDS=SNAP.stores.map(function(s){return s.id});IDX={};SIDS.forEach(function(id,i){IDX[id]=i})}
+function reindex(){var P_=reindex.pos||(reindex.pos={}),n=reindex.n||0;
+  SNAP.stores.sort(function(a,b){var x=P_[a.id],y=P_[b.id];return (x==null?1e9:x)-(y==null?1e9:y)});
+  SNAP.stores.forEach(function(s){if(P_[s.id]==null)P_[s.id]=n++});reindex.n=n;SIDS=SNAP.stores.map(function(s){return s.id});IDX={};SIDS.forEach(function(id,i){IDX[id]=i})}
 window.jkOrd=function(a,b){a=a==null?1e12:+a;b=b==null?1e12:+b;return a-b};
 function load(){
   if(SNAP)return SNAP;
@@ -12632,8 +12695,8 @@ function refreshRun(scope){
   if(scope=="orders"){
     if(!ME)return Promise.resolve();
     return Promise.all([directPrefetch(OP),directPrefetch(ordActPath())]).then(function(a){PRE[OP]=a[0]||[];PRE[ordActPath()]=a[1]||[]})}
-  return Q.then(function(){return prefetch(scope)}).then(function(){
-    if(PRE["/rest/v1/store_public?select=*&order=id"]===undefined)throw new Error("offline");
+  var t0;return Q.then(function(){t0=Date.now();return prefetch(scope)}).then(function(){
+    if(PRE["/rest/v1/store_public?select=*&order=id"]===undefined&&!(window.__jkStoresAt>=t0))throw new Error("offline");
     if(scope.indexOf("catalog")>-1)window.__jkCatOk=1;
     window.__jkSynced=1;
     /* حفظ النسخة المخزّنة لاحقاً وقت الخمول (JSON.stringify ثقيل) من لقطة، لأن load() تستهلك PRE */
@@ -12649,7 +12712,8 @@ async function idPh(raw){if(window.__jkScan)return{ph:raw};var d=String(raw||"")
 window.addEventListener("online",function(){bar();Object.keys(OUT).forEach(function(k){OUT[k]._retryAt=0});try{watch();poll()}catch(e){}});
 window.addEventListener("offline",bar);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bar);else bar();
-window.JKDB={catHit:catHit,catNext:catNext,catDone:function(c,y){return catQ(c,y).end},page:pbPage,allOrders:allOrders,moreActive:moreActive,activeHasMore:function(){return !ACT_END},moreStores:pbMore,walletFresh:walletFresh,need:pbNeed,needAll:pbAll,has:pbHas,outbox:function(){return Object.keys(OUT).length+WQ.length},syncMe:function(){ME=AUTH?{uid:AUTH.uid}:null},idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:userAsync,userPeek:userPeek,userAsync:userAsync,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,ordersTotalText:ordTotalText,serverDebt:function(){return SRV_DEBT},refreshOrdersCount:ordCount,moreOrders:moreOrders,ordersHasMore:function(){return !ORD_END&&ORD_CUR!=null},ordersBusy:function(){return !!ORD_BUSY},flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
+window.JKDB={findStore:function(v){try{v=decodeURIComponent(v)}catch(e){}v=String(v).toLowerCase();
+    return directPrefetchPage(ST_PATH+"&limit=1&"+(/^\d+$/.test(v)?"store_no=eq."+("00"+(+v)).slice(-Math.max(3,String(+v).length)):"slug=eq."+encodeURIComponent(v))).then(stMerge)},storesMore:stMore,storesAll:stAll,storesDone:function(c,q){return !!(ST.all||(ST.cur[stKeyOf(c,q)]||{}).end)},catHit:catHit,catNext:catNext,catDone:function(c,y){return catQ(c,y).end},page:pbPage,allOrders:allOrders,moreActive:moreActive,activeHasMore:function(){return !ACT_END},moreStores:pbMore,walletFresh:walletFresh,need:pbNeed,needAll:pbAll,has:pbHas,outbox:function(){return Object.keys(OUT).length+WQ.length},syncMe:function(){ME=AUTH?{uid:AUTH.uid}:null},idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:userAsync,userPeek:userPeek,userAsync:userAsync,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,ordersTotalText:ordTotalText,serverDebt:function(){return SRV_DEBT},refreshOrdersCount:ordCount,moreOrders:moreOrders,ordersHasMore:function(){return !ORD_END&&ORD_CUR!=null},ordersBusy:function(){return !!ORD_BUSY},flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
 })();
 </script>
 <script id="jk-remote-cfg">/* إعدادات من Supabase: جدول app_settings وجدول ads (القيم هنا احتياطية عند انقطاع الاتصال) */
@@ -16996,7 +17060,7 @@ var v0=document.getElementById("v"),home0=v0?v0.innerHTML:"";
 /* طالما البيانات لم تصل من قاعدة البيانات: هيكل فقط، لا شيء من المحفوظ في الجهاز */
 var WAIT={home:1,prods:1,store:1,fol:1,orders:1,debts:1,wallet:1,tools:1,mgr:1};
 window.jkSkBoot=function(t){
- if(!window.__jkBooting||navigator.onLine===false||!WAIT[t])return;
+ if(!window.__jkBooting||navigator.onLine===false||!WAIT[t]||(t=="home"&&window.__jkEarly))return;
  var v=document.getElementById("v");if(!v)return;
  if(t=="home"){v.innerHTML=home0;return}
  var h=v.querySelector(".dbt-bar,header"),d=document.createElement("div");
@@ -17386,6 +17450,7 @@ if(d){d.detect(c).then(function(r){if(r.length)done(r[0].rawValue);else fin(null
 im.src=URL.createObjectURL(f)};
 var v=o.querySelector("video"),nat=false,d=null,cv=document.createElement("canvas"),cx=cv.getContext("2d",{willReadFrequently:true});
 async function done(t){if(!document.getElementById("qrs"))return;beep();close();var mi=/^JUMLATI:ID:(\d{8,10})$/.exec(String(t||"").trim());if(mi){var ph0=null;try{ph0=window.JKDB&&await JKDB.byNo(mi[1])}catch(e){}if(!ph0){if(typeof toast=="function")toast("لا يوجد حساب بهذا الرقم");return}t="JUMLATI:USER:"+String(ph0).replace(/\D/g,"")}if(window.qrHook){var h=window.qrHook;window.qrHook=null;window.__jkScan=1;try{h(t)}finally{window.__jkScan=0}if(mi){var bx=document.querySelector("#mnsq,#cusq,#dasq,#stp");if(bx&&/^(mnsq|cusq|dasq|stp)$/.test(bx.id))bx.value=mi[1]}return}
+var sq=/(?:[?&]store=|jumlati-store-)([^&#\s]+)/i.exec(String(t||""));if(sq&&window.JKDB&&JKDB.findStore){try{await JKDB.findStore(sq[1])}catch(e){}}
 var um=/[?&]store=([^&#\s]+)/i.exec(String(t||""));if(um){var uq="",ui=-1;try{uq=decodeURIComponent(um[1]).toLowerCase()}catch(_){uq=String(um[1]).toLowerCase()}try{ui=T.findIndex(function(x){return (x.sl&&x.sl===uq)||String(x.no)===uq||+x.no===+uq})}catch(_){}if(ui>=0){var gb2=document.createElement("button");gb2.dataset.s=ui;gb2.style.display="none";document.body.appendChild(gb2);gb2.click();gb2.remove();return}toast("هذا المتجر غير موجود");return}
 var sm=/jumlati-store-(\d+)/i.exec(String(t||""));
 if(sm){var si=-1;try{si=T.findIndex(function(x){return String(x.no)===String(sm[1]).padStart(3,"0")||+x.no===+sm[1]})}catch(_){si=+sm[1]-1}
@@ -19416,7 +19481,7 @@ return '<div class="bz">'+top('الأقسام ('+cs.length+')','mpr')
 +(none.length||!cs.length?card("بدون قسم",none,0):"")+'</div>'}
 document.addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target.id=="cai"){e.preventDefault();var b=document.getElementById("cas");if(b)b.click()}});
 window.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;var d=b.dataset,i=window.mgiGet?window.mgiGet():0;
-if(d.more){e.stopImmediatePropagation();var c=b.closest(".jpc"),op=!c.classList.contains("open");document.querySelectorAll(".jpc.open").forEach(function(x){x.classList.remove("open");x.querySelector(".jpc-more").setAttribute("aria-expanded","false")});if(op){c.classList.add("open");b.setAttribute("aria-expanded","true")}return}
+if(d.more&&b.closest(".jpc")){e.stopImmediatePropagation();var c=b.closest(".jpc"),op=!c.classList.contains("open");document.querySelectorAll(".jpc.open").forEach(function(x){x.classList.remove("open");x.querySelector(".jpc-more").setAttribute("aria-expanded","false")});if(op){c.classList.add("open");b.setAttribute("aria-expanded","true")}return}
 if(d.mgo=="p"){e.stopImmediatePropagation();go("mpr");return}
 if(d.cats){e.stopImmediatePropagation();go("mct");return}
 if(d.can){e.stopImmediatePropagation();window.jkMod('<h3>إضافة قسم</h3><label for="cai">اسم القسم</label><input id="cai" placeholder="مثال: شكولاتة" autocomplete="off"><div class="bz-r"><button class="bz-p" id="cas">إضافة</button><button class="bz-sw" id="esx">إلغاء</button></div>');
@@ -20705,11 +20770,30 @@ window.addEventListener("load",function(){setTimeout(function(){
     if(t&&typeof go=="function"&&typeof tab!="undefined"&&tab!==t)go(t)}catch(e){}},400)});
 })();</script>
 <script type="jk/def" id="jk-batch-ui">(function(){
-function obs(){var el=document.getElementById("jkmore");if(window.__jkIO){window.__jkIO.disconnect();window.__jkIO=null}
+function obs(){var el=document.getElementById("jkmore")||document.getElementById("jk-pmore");if(window.__jkIO){window.__jkIO.disconnect();window.__jkIO=null}
   if(!el||!window.IntersectionObserver)return;
-  window.__jkIO=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting){window.__jkIO.disconnect();var b=el.querySelector("[data-more]");if(b)b.click()}},{rootMargin:"300px"});
+  window.__jkIO=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting){window.__jkIO.disconnect();var b=el.querySelector("[data-more],[data-pmore]");if(b)b.click()}},{rootMargin:"300px"});
   window.__jkIO.observe(el)}
-var _r=render;render=function(){_r.apply(this,arguments);try{obs()}catch(e){}try{catMore()}catch(e){}};
+var _r=render;render=function(){_r.apply(this,arguments);try{obs()}catch(e){}try{catMore()}catch(e){}try{stSync()}catch(e){}};
+/* المتاجر: الدفعة التالية من المدينة عند الوصول لآخر القائمة، والبحث بالاسم من السيرفر */
+var sio=null,stT=0;
+function stSync(){
+  if(sio){sio.disconnect();sio=null}clearTimeout(stT);
+  var old=document.getElementById("jksmore");if(old)old.remove();
+  var v=document.getElementById("v"),db=window.JKDB;if(!v||!db||!db.storesMore)return;
+  if(!/^(home|prods|store|cart|acct|orders|fol|wallet|prof)$/.test(tab)){db.storesAll();return}
+  if(!(tab==="home"||(tab==="prods"&&tf===null&&cat==="all")))return;
+  var inp=document.getElementById("q"),q=inp?inp.value.trim():"",c=city;
+  if(/\d/.test(q)){db.storesAll();return} /* البحث برقم المتجر */
+  if(document.getElementById("jkmore")||db.storesDone(c,q))return;
+  var el=document.createElement("div");el.id="jksmore";el.className="jkmore";
+  el.innerHTML='<button class="chip" type="button">جاري تحميل المزيد…</button>';v.appendChild(el);
+  function run(){if(sio){sio.disconnect();sio=null}
+    db.storesMore(c,q).then(function(){stT=setTimeout(stSync,300)},function(){el.firstChild.textContent="تعذّر التحميل، اضغط للمحاولة"})}
+  el.addEventListener("click",run);
+  if(!window.IntersectionObserver)return;
+  sio=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting){clearTimeout(stT);stT=setTimeout(run,q?400:0)}},{rootMargin:"300px"});
+  sio.observe(el)}
 /* تصنيف المتاجر ومنتجات المتجر المفتوح: الدفعة التالية عند الوصول لآخر القائمة */
 var cio=null,ct=0,cfail=0;
 function catMore(){
@@ -23985,15 +24069,15 @@ html body .fn-seg:has(~ .fh-hero) .fn-dt.on{background:var(--card)!important;col
 <script id="jk-product-pagination">
 (function(){
   /* المنتجات: عرض 10 ثم 10 إضافية مع الاحتفاظ بالبحث والتصنيفات الحالية */
-  var PAGE=10, shown=PAGE, key="", busy=false, observer=null, total=0;
-  function currentKey(rows){
-    var first=(rows||[]).slice(0,3).map(function(x){return x.id}).join(",");
-    var last=rows&&rows.length?rows[rows.length-1].id:"";
-    var q=document.getElementById("q");
-    return [q?q.value.trim():"",rows?rows.length:0,first,last].join("|");
+  var PAGE=10, shown=PAGE, key="", busy=false, total=0;
+  function currentKey(){
+    /* المفتاح من اختيارات المستخدم فقط: وصول دفعة جديدة لا يصفّر العدّاد */
+    var q=document.getElementById("q"),f="";
+    try{f=[city,cat,tf].join("|")}catch(e){}
+    return (q?q.value.trim():"")+"|"+f;
   }
   window.jkProductBatch=function(rows){
-    var k=currentKey(rows);
+    var k=currentKey();
     if(k!==key){key=k;shown=PAGE;busy=false;}
     total=rows.length;
     return rows.slice(0,shown);
@@ -24012,17 +24096,6 @@ html body .fn-seg:has(~ .fh-hero) .fn-dt.on{background:var(--card)!important;col
     var b=e.target.closest&&e.target.closest("[data-pmore]");
     if(!b)return;e.preventDefault();e.stopPropagation();loadMore();
   },true);
-  function observe(){
-    if(observer){observer.disconnect();observer=null;}
-    var el=document.getElementById("jk-pmore");
-    if(!el||!window.IntersectionObserver)return;
-    observer=new IntersectionObserver(function(entries){
-      if(entries[0]&&entries[0].isIntersecting){observer.disconnect();observer=null;loadMore();}
-    },{rootMargin:"350px"});
-    observer.observe(el);
-  }
-  var oldRender=window.render;
-  if(typeof oldRender==="function")window.render=function(){var r=oldRender.apply(this,arguments);try{if(window.tab==="prods")observe();else if(observer){observer.disconnect();observer=null;}}catch(e){}return r;};
 })();
 </script>
 <style id="jk-inv-more-css">.ar2 .jk-hide{display:none!important}</style>
