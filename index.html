@@ -27,6 +27,7 @@ return out;
 }).catch(function(){return""});
 };
 function paint(i,s){
+i.style.backgroundImage=i.style.backgroundColor="";return;
 var m=/_c([0-9a-f]{24})/.exec(s),h=m?m[1]:map[s];
 if(!h){i.style.backgroundImage=i.style.backgroundColor="";return}
 var c=h.match(/.{6}/g),p=["0 0","100% 0","0 100%","100% 100%"];
@@ -11345,10 +11346,11 @@ function swrLoad(){try{
   if(l&&l.pre&&l.u===swrUid()&&l.t&&Date.now()-l.t<=SWR_LONG_MS){var k=swrPick(l.pre);if(Object.keys(k).length===SWR_KEEP.length){SWR_T=l.t;Object.keys(k).forEach(function(x){PRE[x]=k[x]})}}
   return false}catch(e){return false}}
 window.jkSwrSave=swrSave;
-if(swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
+if(navigator.onLine===false&&swrLoad()){window.__jkSWR=1;window.__jkPre=Promise.resolve()}
 else{window.__jkBooting=1;
   var jkBooted=function(){window.__jkBooting=0;
     if(PRE["/rest/v1/store_public?select=*&order=id"]!==undefined){window.__jkCatOk=1;swrSave()}
+    if(PRE["/rest/v1/store_public?select=*&order=id"]===undefined)swrLoad();
     SNAP=null;VIEW={};UC={};NOSYNC=1;try{load()}catch(e){console.error("[jkdb] boot",e)}finally{NOSYNC=0}
     var show=function(){if(window.jkApplyScope)try{window.jkApplyScope("catalog+me")}catch(e){console.error(e)}else setTimeout(show,200)};show()};
   window.__jkPre=prefetch().then(jkBooted,jkBooted)}
@@ -16308,8 +16310,6 @@ new MutationObserver(function(){if(html.classList.contains("jk-dis")&&!document.
 #v.jk-in>*{animation:jkIn .25s ease backwards}
 #v .ad img,#v .fp img,#v img[data-ad]{background-color:var(--sk-base,#DDD6D2);min-height:40px}
 #v .jk-b{opacity:.95}
-#jk-slow{margin:14px 16px 0;padding:14px 16px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#eee);text-align:center;font-size:14px;color:var(--mut,#76635E);display:flex;flex-direction:column;gap:10px;align-items:center;animation:jkIn .3s ease both}
-#jk-slow button{min-height:42px;padding:0 20px;border-radius:12px;border:0;background:var(--red,#D63323);color:#fff;font:inherit;font-weight:800;font-size:14px}
 </style>
 <style id="lg-no-confirm">#lg #lgc{display:none!important}</style>
 <style id="jm-no-attrib">.maplibregl-ctrl-attrib,.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{display:none!important}</style>
@@ -16758,6 +16758,20 @@ document.addEventListener("click",function(){setTimeout(sched,0)},true);window.a
 if(document.body)start();else document.addEventListener("DOMContentLoaded",start);
 })();
 </script>
+<script id="jk-wait-db">(function(){
+var v0=document.getElementById("v"),home0=v0?v0.innerHTML:"";
+/* طالما البيانات لم تصل من قاعدة البيانات: هيكل فقط، لا شيء من المحفوظ في الجهاز */
+var WAIT={home:1,prods:1,store:1,fol:1,orders:1,debts:1,wallet:1,tools:1,mgr:1};
+window.jkSkBoot=function(t){
+ if(!window.__jkBooting||navigator.onLine===false||!WAIT[t])return;
+ var v=document.getElementById("v");if(!v)return;
+ if(t=="home"){v.innerHTML=home0;return}
+ var h=v.querySelector(".dbt-bar,header"),d=document.createElement("div");
+ d.className="jk-skw";d.setAttribute("aria-busy","true");d.setAttribute("aria-label","جارٍ التحميل");
+ if(h)d.appendChild(h);
+ d.insertAdjacentHTML("beforeend",window.jkSkCards?jkSkCards(4):"");
+ v.innerHTML="";v.appendChild(d)};
+})();</script>
 <script id="jk-shell">(function(){window.__jkIMG=[];try{[].forEach.call(document.querySelectorAll("img[data-ad]"),function(m){m.src=window.__jkIMG[+m.getAttribute("data-ad")]})}catch(e){}
 /* قبل جاهزية التطبيق: أزرار التنقل تستجيب فورًا وتُنفَّذ عند اكتمال التحميل */
 var v0=document.getElementById("v"),home0=v0&&v0.innerHTML;
@@ -17454,7 +17468,7 @@ if(!P.ok)return err(bad(P.cc),"#lgphb");ccSet(P.cc);
 var mn=mode=="up"?7:6;if(pw.length<mn)return err("كلمة المرور "+mn+" أحرف على الأقل","#lgpwb");
 if(mode=="up"&&!$l("#lgagc").checked){err("يجب الموافقة على سياسة الخصوصية للمتابعة");$l("#lgag").classList.add("er");return}
 var b=$l("#lgs");b.disabled=true;
-Promise.resolve().then(function(){return JKDB.auth(mode,ph,pw,nm)}).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});if(window.jkConsent)jkConsent(u.ph);window.__jkPostSignup=1;if(window.jkShowCityPick)window.jkShowCityPick();else setTimeout(function(){location.reload()},30)}else{window.__jkCatOk=0;try{render()}catch(e){}login(u);setTimeout(function(){location.reload()},250)}}).catch(function(m){err(typeof m=="string"?m:(m&&m.message)||"تعذّر الاتصال بالخادم. حاول مرة أخرى.","#lgpwb")}).then(function(){b.disabled=false})});
+Promise.resolve().then(function(){return JKDB.auth(mode,ph,pw,nm)}).then(function(u){if(mode=="up"){try{localStorage.setItem("jk_pick_city","1")}catch(e){}}["#lgpw","#lgpw2"].forEach(function(q){var e=$l(q);if(e){e.value="";e.type="text";e.blur()}});if(mode=="up"){wr(SS,{ph:u.ph,name:u.name});if(window.jkConsent)jkConsent(u.ph);window.__jkPostSignup=1;if(window.jkShowCityPick)window.jkShowCityPick();else setTimeout(function(){location.reload()},30)}else{window.__jkCatOk=0;window.__jkBooting=1;try{render()}catch(e){}login(u);setTimeout(function(){location.reload()},250)}}).catch(function(m){err(typeof m=="string"?m:(m&&m.message)||"تعذّر الاتصال بالخادم. حاول مرة أخرى.","#lgpwb")}).then(function(){b.disabled=false})});
 /* ===== استعادة كلمة المرور برمز OTP ===== */
 var RC={
  DEMO:false,       /* true = وضع تجريبي: الرمز يظهر برسالة على الشاشة ولا تُرسل SMS. اجعلها false بعد ربط خدمة الرسائل */
@@ -20874,18 +20888,7 @@ document.addEventListener("click",function(e){var b=e.target.closest("button[dat
 </script>
 
 
-<script type="jk/def">document.addEventListener("click",function(e){var m=document.getElementById("svmn"),b=document.getElementById("svm");if(!m)return;if(e.target.closest("#svm")){var h=m.hidden;m.hidden=!h;b.setAttribute("aria-expanded",String(h));return}var c=e.target.closest("[data-cpl]");if(c){var u=window.jkShareUrl(c.dataset.cpl);if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast("تم نسخ رابط المتجر")}).catch(function(){})}}if(c||e.target.closest("[data-shr]")||!e.target.closest("#svmn")){m.hidden=true;b.setAttribute("aria-expanded","false")}},true);</script><script type="jk/def">(function(){function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}var TN={d:"موزع",r:"مندوب",a:"وكيل"};document.addEventListener("click",function(e){var d=e.target.closest("[data-dl]");if(d){var L=[];try{L=(JSON.parse(localStorage.getItem("jk_dists"))||{})[d.dataset.dl]||[]}catch(x){}var ph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';var h=L.length?L.map(function(x){var p=String(x.ph||"").replace(/[^\d+]/g,""),c=(x.cs&&x.cs.length?x.cs:(x.city?[x.city]:[])).join("، ");return'<div class="dsh-r"><div><b>'+esc(x.name||"-")+'<em>'+esc(TN[x.t]||"موزع")+'</em></b><small>'+esc(c)+'</small></div>'+(p?'<a href="tel:'+p+'" aria-label="اتصال">'+ph+'</a>':"")+'</div>'}).join(""):'<div class="dsh-e">لا يوجد وكلاء أو موزعون معتمدون مسجّلون بعد</div>';var o=document.createElement("div");o.className="dsh";o.id="dsh";o.innerHTML='<div class="dsh-p"><div class="dsh-h"><b>الوكلاء والموزعون المعتمدون</b><button type="button" data-dsx="1" aria-label="إغلاق">✕</button></div>'+h+'</div>';document.body.appendChild(o);return}if(e.target.closest("[data-dsx]")||e.target.id=="dsh"){var z=document.getElementById("dsh");if(z)z.remove()}},true)})();</script><script>
-/* إذا تأخر تحميل البيانات أكثر من 8 ثوانٍ: أظهر رسالة واضحة مع زر إعادة المحاولة بدل هياكل لا تنتهي */
-(function(){setTimeout(function(){
-  var v=document.getElementById("v");
-  if(!v||!v.querySelector(".jk-b")||document.getElementById("jk-slow"))return;
-  var d=document.createElement("div");d.id="jk-slow";
-  d.innerHTML='<span>التحميل أخذ وقتاً أطول من المعتاد، تحقق من اتصال الإنترنت</span><button type="button">إعادة المحاولة</button>';
-  d.querySelector("button").onclick=function(){location.reload()};
-  v.insertBefore(d,v.firstChild);
-},8000)})();
-</script>
-
+<script type="jk/def">document.addEventListener("click",function(e){var m=document.getElementById("svmn"),b=document.getElementById("svm");if(!m)return;if(e.target.closest("#svm")){var h=m.hidden;m.hidden=!h;b.setAttribute("aria-expanded",String(h));return}var c=e.target.closest("[data-cpl]");if(c){var u=window.jkShareUrl(c.dataset.cpl);if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){toast("تم نسخ رابط المتجر")}).catch(function(){})}}if(c||e.target.closest("[data-shr]")||!e.target.closest("#svmn")){m.hidden=true;b.setAttribute("aria-expanded","false")}},true);</script><script type="jk/def">(function(){function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}var TN={d:"موزع",r:"مندوب",a:"وكيل"};document.addEventListener("click",function(e){var d=e.target.closest("[data-dl]");if(d){var L=[];try{L=(JSON.parse(localStorage.getItem("jk_dists"))||{})[d.dataset.dl]||[]}catch(x){}var ph='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>';var h=L.length?L.map(function(x){var p=String(x.ph||"").replace(/[^\d+]/g,""),c=(x.cs&&x.cs.length?x.cs:(x.city?[x.city]:[])).join("، ");return'<div class="dsh-r"><div><b>'+esc(x.name||"-")+'<em>'+esc(TN[x.t]||"موزع")+'</em></b><small>'+esc(c)+'</small></div>'+(p?'<a href="tel:'+p+'" aria-label="اتصال">'+ph+'</a>':"")+'</div>'}).join(""):'<div class="dsh-e">لا يوجد وكلاء أو موزعون معتمدون مسجّلون بعد</div>';var o=document.createElement("div");o.className="dsh";o.id="dsh";o.innerHTML='<div class="dsh-p"><div class="dsh-h"><b>الوكلاء والموزعون المعتمدون</b><button type="button" data-dsx="1" aria-label="إغلاق">✕</button></div>'+h+'</div>';document.body.appendChild(o);return}if(e.target.closest("[data-dsx]")||e.target.id=="dsh"){var z=document.getElementById("dsh");if(z)z.remove()}},true)})();</script>
 
 <script id="jk-city-pick-js">
 (function(){
@@ -22566,16 +22569,8 @@ html body #v .mssk .k,html body #v .mssk :is(.bz-av,.ms-st),html body #v .mssk .
 <script id="jk-load-pages-js">(function(){
 function b(w,h,r){return '<i class="jk-b" style="width:'+w+';height:'+h+';border-radius:'+(r||10)+'px;flex:none"></i>'}
 window.jkSkCards=function(n){var o="";for(var i=0;i<n;i++)o+='<div class="jk-skc" aria-hidden="true">'+b("54px","54px",18)+'<div class="t">'+b("60%","14px")+b("40%","11px")+'</div>'+b("56px","28px",99)+'</div>';return o};
-/* أثناء أول تحميل: هيكل بدل رسائل «القائمة فارغة» */
-var SEL={fol:"#v>.empty",orders:"#v>.empty",debts:"#v .dbt-pg>.card",wallet:"#v .wem",tools:"#v .bz>.em"};
-window.jkSkBoot=function(t){
- if(!window.__jkBooting||navigator.onLine===false||!SEL[t])return;
- var e=document.querySelector(SEL[t]);if(!e)return;
- var d=document.createElement("div");d.className="jk-skw";d.setAttribute("aria-busy","true");d.setAttribute("aria-label","جارٍ التحميل");
- /* نُبقي شريط العنوان وزر الرجوع */
- var h=e.querySelector("header");if(h)d.appendChild(h);
- d.insertAdjacentHTML("beforeend",jkSkCards(4));e.replaceWith(d)};
 })();</script>
+<style id="jk-noblur">html body img:is(.jk-in,.jk-imgin){animation:none!important;filter:none!important;opacity:1;transform:none}</style>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
