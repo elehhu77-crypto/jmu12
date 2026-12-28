@@ -11450,11 +11450,11 @@ function prefetch(scope){
   /* الجداول المحمّلة حسب الصفحة: تُحدَّث فقط إن سبق فتح صفحتها، ولا تُجلب أبداً من نطاق catalog */
   if(ME&&scope!=="catalog"&&!jkOnDash())Object.keys(LZS).forEach(function(g){if(LZS[g]&&(LZS[g].ok||LZS[g].cached))rest.push(lzFetch(g).catch(function(){}))});
   /* أول فتح لمستخدم مسجّل: اعرض أول 10 متاجر فور وصولها، والباقي يكمل في الخلفية */
-  if(ME&&window.__jkBooting)Promise.all([firstTask,planTask,cityTask,rest[0]]).then(function(a){
+  if(window.__jkBooting)Promise.all([firstTask,planTask,cityTask,rest[0]]).then(function(a){
     var first=a[0]||[];if(!window.__jkBooting||!first.length||PRE[ps.cities]===undefined)return;
     /* اشتراكات متاجر الدفعة الأولى فقط: بدل انتظار كل صفحات الاشتراكات */
     return directPrefetch(P[1]+"&store_id=in.("+first.map(function(x){return x.id}).join(",")+")").then(function(subs){
-      if(!window.__jkBooting||!subs||!subs.length)return;
+      if(!window.__jkBooting||!subs)return;
       var tmp={};tmp[ps.stores]=first;tmp[ps.cities]=PRE[ps.cities];tmp[ps.plans]=PRE[ps.plans];tmp[P[0]]=PRE[P[0]];tmp[P[1]]=subs;
       var old={};Object.keys(tmp).forEach(function(k){old[k]=PREV[k];if(tmp[k]!==undefined)PREV[k]=tmp[k].map(function(x){return Object.assign({},x)})});
       SNAP=null;VIEW={};UC={};NOSYNC=1;try{load()}finally{NOSYNC=0;Object.keys(old).forEach(function(k){if(old[k]===undefined)delete PREV[k];else PREV[k]=old[k]})}
