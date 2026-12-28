@@ -254,9 +254,10 @@ window.fetch=function(input,init){
 <script id="jk-batch10">(function(){
 /* كل قراءة قوائم تُجلب على دفعات أقصاها 10 سجلات حتى آخر سجل */
 var F=window.fetch,SB="https://nphzmrfblrabqkczqgka.supabase.co",N=10,WAIT=[5000,15000,40000];
+function size(p){return /\/rest\/v1\/(store_subscriptions|store_categories)\b/.test(p)?100:/\/rest\/v1\/store_public\b/.test(p)?20:N}
 function paged(p){
   var i=p.indexOf("?"),q=new URLSearchParams(i<0?"":p.slice(i+1)),lim=parseInt(q.get("limit"),10);
-  return /\/rest\/v1\/(?!rpc\/|cities\b)/.test(p)&&!(lim>=0&&lim<=N);
+  return /\/rest\/v1\/(?!rpc\/|cities\b)/.test(p)&&!(lim>=0&&lim<=size(p));
 }
 function one(input,init,t){
   return F.call(window,input,init).then(function(r){
@@ -266,16 +267,16 @@ function one(input,init,t){
 }
 function all(path,send){
   var i=path.indexOf("?"),base=i<0?path:path.slice(0,i),q=new URLSearchParams(i<0?"":path.slice(i+1));
-  var rows=[],start=parseInt(q.get("offset"),10)||0,prev="";
+  var rows=[],start=parseInt(q.get("offset"),10)||0,prev="",S=size(path);
   function next(){
-    q.set("limit",N);q.set("offset",start+rows.length);
+    q.set("limit",S);q.set("offset",start+rows.length);
     return send(base+"?"+q.toString()).then(function(r){
       if(!r.ok)return r;
       return r.clone().json().then(function(b){
         if(!Array.isArray(b))return r;
         var sig=JSON.stringify(b),same=b.length&&sig===prev;prev=sig;
         if(!same)rows=rows.concat(b);
-        if(!same&&b.length>=N)return next();
+        if(!same&&b.length>=S)return next();
         return new Response(JSON.stringify(rows),{status:200,headers:{"Content-Type":"application/json"}});
       });
     });
@@ -11254,9 +11255,9 @@ function directPaged(path){
   var sel=params.get("select")||"*";
   /* ترقيم بالمفتاح (keyset): أسرع على الجداول الكبيرة ولا يفوّت/يكرر صفوفاً لو أُضيف سجل أثناء الجلب */
   var keyset=params.get("order")==="id"&&!params.has("offset")&&!params.has("id")&&(sel==="*"||/(^|,)id(,|$)/.test(sel));
-  var rows=[],offset=startOffset,last=null;
+  var rows=[],offset=startOffset,last=null,SZ=/\/(store_subscriptions|store_categories)$/.test(base)?100:JK_PAGE_SIZE;
   function next(){
-    var take=requestedLimit?Math.min(JK_PAGE_SIZE,requestedLimit-rows.length):(/\/cities$/.test(base)?1000:JK_PAGE_SIZE);
+    var take=requestedLimit?Math.min(SZ,requestedLimit-rows.length):(/\/cities$/.test(base)?1000:SZ);
     if(take<=0)return Promise.resolve(rows);
     var pp=new URLSearchParams(params.toString());
     pp.set("limit",String(take));
@@ -11265,7 +11266,7 @@ function directPaged(path){
       batch=Array.isArray(batch)?batch:[];
       rows=rows.concat(batch);offset+=batch.length;
       if(keyset&&batch.length)last=batch[batch.length-1].id;
-      if(batch.length>0&&batch.length>=Math.min(take,10)&&(!requestedLimit||rows.length<requestedLimit))return next(); /* الخادم قد يحدّ الصفحة بـ 10 صفوف: لا نتوقف إلا عند صفحة ناقصة (<10) أو فارغة */
+      if(batch.length>0&&batch.length>=Math.min(take,SZ)&&(!requestedLimit||rows.length<requestedLimit))return next(); /* الخادم قد يحدّ الصفحة بـ 10 صفوف: لا نتوقف إلا عند صفحة ناقصة (<10) أو فارغة */
       return rows;
     });
   }
@@ -11317,9 +11318,9 @@ function stMore(c,q){
   if(u.end)return Promise.resolve(false);
   if(u.busy)return u.busy;
   if(!SNAP||isOffline())return Promise.reject(new Error("stores not ready"));
-  u.busy=directPrefetchPage(ST_PATH+"&limit=10"+(u.after?"&id=gt."+u.after:"")+(c?"&city=eq."+encodeURIComponent(c):"")+(q?"&name=ilike."+encodeURIComponent("*"+q+"*"):"")).then(function(b){
+  u.busy=directPrefetchPage(ST_PATH+"&limit=20"+(u.after?"&id=gt."+u.after:"")+(c?"&city=eq."+encodeURIComponent(c):"")+(q?"&name=ilike."+encodeURIComponent("*"+q+"*"):"")).then(function(b){
     u.busy=null;if(!Array.isArray(b))throw new Error("bad stores page");
-    if(b.length)u.after=b[b.length-1].id;if(b.length<10)u.end=1;
+    if(b.length)u.after=b[b.length-1].id;if(b.length<20)u.end=1;
     stMerge(b);return !u.end},function(e){u.busy=null;throw e});
   return u.busy}
 function stByIds(ids){
@@ -11330,8 +11331,8 @@ function stByIds(ids){
 function stFirst(){
   var c="";try{c=(window.jkCityGet&&window.jkCityGet())||""}catch(e){}
   return Promise.all([directPrefetch("/rest/v1/store_public?select=*&display_order=not.is.null&order=display_order"),
-    directPrefetchPage(ST_PATH+"&limit=10"+(c?"&city=eq."+encodeURIComponent(c):""))]).then(function(a){
-      var b=a[1]||[];if(c)ST.cur[stKeyOf(c,"")]={after:b.length?b[b.length-1].id:0,end:b.length<10?1:0,busy:null};
+    directPrefetchPage(ST_PATH+"&limit=20"+(c?"&city=eq."+encodeURIComponent(c):""))]).then(function(a){
+      var b=a[1]||[];if(c)ST.cur[stKeyOf(c,"")]={after:b.length?b[b.length-1].id:0,end:b.length<20?1:0,busy:null};
       return mergeRows(stCopy(a[0]||[]),b)})}
 /* تحديث دوري: نعيد جلب المتاجر المحمّلة فقط */
 function stRefresh(ids){Object.keys(ST.cur).forEach(function(k){ST.cur[k].end=0});return stByIds(ids)}
