@@ -22245,7 +22245,7 @@ window.jkCustody=function(idx,u){
   }else if(mode=="pay"){
    h+='<label style="display:block;margin-top:16px">المبلغ المسدد (د.ل)<input id="csta" inputmode="decimal" style="'+INP+'"></label><div style="display:flex;gap:10px"><button type="button" data-c="savepay" style="flex:1;'+RED+'">تسجيل السداد</button><button type="button" data-c="cancel" style="flex:1;'+OUTL+'">إلغاء</button></div>';
   }else{
-   h+='<div style="display:flex;gap:10px;margin:14px 0"><button type="button" data-c="give" style="flex:1;'+RED+'">تسليم بضاعة</button><button type="button" data-c="pay" style="flex:1;'+OUTL+'"'+(g-p>0?'':' disabled')+'>تسديد</button></div>';
+   h+='<div style="display:flex;gap:10px;margin:14px 0"><button type="button" data-c="give" style="flex:1;'+RED+'">تسليم بضاعة</button>'+(window.jkCanManageStore&&window.jkCanManageStore(idx)?'<button type="button" data-c="pay" style="flex:1;'+OUTL+'"'+(g-p>0?'':' disabled')+'>تسديد</button>':'')+'</div>';
    h+=rows.length?rows.map(function(r){var gv=r.kind=="give";return '<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:'+LN+'"><span><b style="display:block">'+(gv?esc(r.product_name)+" × "+r.qty:"سداد")+'</b><small style="color:'+MUT+'">'+new Date(r.created_at).toLocaleDateString("en-GB")+'</small></span><b dir="rtl" style="color:'+(gv?"inherit":"#168A4A")+'">'+money(+r.amount)+'</b></div>'}).join(""):'<p style="text-align:center;color:'+MUT+'">لا توجد عهدة بعد</p>';
   }
   body.innerHTML=h}
