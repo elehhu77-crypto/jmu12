@@ -38,7 +38,7 @@ applicationId يُؤخذ تلقائيًا من appId = com.myompany.jumlatikr.
 1. OneSignal ← New App ← Native Mobile App. من Settings ← Platforms:
    - Apple iOS: ارفع مفتاح APNs (.p8) مع Key ID و Team ID.
    - Google Android: ارفع service account JSON من Firebase (Project settings ← Service accounts). مشروع Firebase القديم "jumlati" يصلح.
-2. في www/index.html ضع App ID بدل ONESIGNAL_APP_ID_HERE (داخل وسم jk-push).
+2. في www/index.html App ID مضبوط مسبقاً (داخل وسم jk-push)، غيّره فقط إذا أنشأت تطبيق OneSignal جديداً.
 3. npm install ثم npx cap add ios / android ثم npx cap sync.
    - Xcode: Signing & Capabilities ← + Push Notifications ← + Background Modes ← Remote notifications.
    - يُنصح بإضافة OneSignal Notification Service Extension و App Group (حسب دليل OneSignal لـ iOS) للشارة وتأكيد التسليم.
