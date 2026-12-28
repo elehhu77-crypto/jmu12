@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <style id="jk-blurup-css">
-img.jk-wait{background:linear-gradient(115deg,#c9a284,#b08478 55%,#bd9a86)}
+img.jk-wait{background:#E6EAF3}
 img.jk-wait.jk-skimg{animation:none}
 img.jk-in{animation:jkIn .45s ease-out}
 @keyframes jkIn{from{opacity:.35;filter:blur(14px)}to{opacity:1;filter:blur(0)}}
@@ -16891,7 +16891,7 @@ else mc(x,y)}}
 x=nx;y=ny}
 while(x){const nx=x.nextSibling;a.removeChild(x);x=nx}}
 function render(){try{jkSusGuard()}catch(e){}const v={home,prods:()=>tf===null?catStores():prods(),cart:cartV,orders:ordersV,store:storeV,acct:acctV,debts:function(){return window.debtsV()},wallet:function(){return window.walletV()},prof:function(){return window.profV()},fol:window.folV,tools:function(){return window.toolsV()},mgr:function(){return window.mgrV()}}[tab]();
-morph($("#v"),v);try{var __vv=document.getElementById("v");if(!window.__jkBg){__vv.classList.remove("jk-in");void __vv.offsetWidth;__vv.classList.add("jk-in")}var __sl=document.getElementById("jk-slow");if(__sl)__sl.remove()}catch(e){}
+morph($("#v"),v);try{window.jkSkBoot&&jkSkBoot(tab)}catch(e){}try{var __vv=document.getElementById("v");if(!window.__jkBg){__vv.classList.remove("jk-in");void __vv.offsetWidth;__vv.classList.add("jk-in")}var __sl=document.getElementById("jk-slow");if(__sl)__sl.remove()}catch(e){}
 $("#sb").style.display=tab=="home"||tab=="prods"?"flex":"none";
 morph($("#nv"),[["home","المتاجر","store"],["fol","أتابع","star"],["cart","نواقصي","cart"],["orders","الفواتير","inv"],["acct","حسابي","user"]].map(n=>`<button data-n="${n[0]}" ${(tab==n[0]||(tab=="store"&&n[0]=="home")||((tab=="tools"||tab=="mgr")&&n[0]=="acct"))?'aria-current="page"':""}>${ic(n[2])}${n[1]}${n[0]=="cart"&&Object.keys(cart).length?`<span class="bd">${Object.keys(cart).length}</span>`:""}</button>`).join(""))}
 function acctV(){return `<button class="acv" data-n="prof" style="width:100%;text-align:right"><div class="av">${ic("user")}</div><div style="flex:1"><b>حسابي</b><small>${city}</small></div><span style="color:var(--mut);display:flex"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="acr" data-n="orders">${ic("inv")}<span>الفواتير</span></button><button class="acr" data-n="cart">${ic("cart")}<span>السلة</span></button><button class="acr" data-n="home">${ic("store")}<span>المتاجر</span></button><button class="acr" data-n="debts">${ic("wlt")}<span>ديوني</span></button>`}
@@ -18499,7 +18499,7 @@ var p=document.querySelector("#wsh .p");if(!p)return;var h="";
 if(step=="home"){
 h=top(1,'data-wx="1"')
 +'<div class="tp-top"><span class="tp-ic">'+sv("wal")+'</span><span class="x"><b>اختر طريقة الدفع المناسبة</b></span><em>'+CUR()+'</em></div>'
-+(CARD||GW.length?'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>':'<div class="tp-sec"><span>'+(PMST=="load"?"جاري تحميل وسائل الدفع…":PMST=="err"?"تعذر تحميل وسائل الدفع، تحقق من الاتصال وأعد المحاولة":"لا توجد وسائل دفع متاحة في بلدك حالياً")+'</span></div>')
++(CARD||GW.length?'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>':PMST=="load"&&window.jkSkCards?jkSkCards(2):'<div class="tp-sec"><span>'+(PMST=="load"?"جاري تحميل وسائل الدفع…":PMST=="err"?"تعذر تحميل وسائل الدفع، تحقق من الاتصال وأعد المحاولة":"لا توجد وسائل دفع متاحة في بلدك حالياً")+'</span></div>')
 +(CARD?'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv(CARD.i)+'</span><span class="x"><b>'+CARD.n+'</b><small class="tp-fee">'+CARD.s+'</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>':'')
 +GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small class="tp-fee">'+sub(g)+'</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
 +(GW.length?'<div class="tp-foot"><button class="tp-next" data-ws="next">التالي: إدخال قيمة الشحن ←</button></div>':'');
@@ -22089,7 +22089,7 @@ window.jkCustody=function(idx,u){
  function sum(k){return (rows||[]).reduce(function(t,r){return r.kind==k?t+ +r.amount:t},0)}
  function stat(l,v,c){return '<div style="flex:1;min-width:0;border:'+LN+';border-radius:16px;padding:12px 6px;text-align:center"><small style="display:block;color:'+MUT+'">'+l+'</small><b style="font-size:15px;color:'+c+'">'+money(v)+'</b></div>'}
  function draw(){
-  if(rows===null){body.innerHTML='<p style="text-align:center;color:'+MUT+'">جارٍ التحميل…</p>';return}
+  if(rows===null){body.innerHTML=window.jkSkCards?jkSkCards(3):'';return}
   var g=sum("give"),p=sum("pay"),h='<small style="display:block;text-align:center;margin-bottom:10px;font-weight:700">'+esc(u.name)+'</small><div style="display:flex;gap:8px">'+stat("قيمة العهدة",g,"inherit")+stat("المسدد",p,"#168A4A")+stat("المتبقي",g-p,"#D93627")+'</div>';
   if(mode=="give"){
    var P=A.products(idx);
@@ -22150,7 +22150,7 @@ window.jkDistSales=function(idx,u){
   var now=new Date(),m=rows.reduce(function(t,r){var d=new Date(r.created_at);return d.getFullYear()==now.getFullYear()&&d.getMonth()==now.getMonth()?t+ +r.total:t},0),c=m*P/100;
   return '<div style="border:'+LN+';border-radius:16px;padding:6px 14px;margin-top:10px">'+(P>0?line("النسبة "+P+"%","من مبيعات هذا الشهر "+money(m),money(c)):"")+(S>0?line("الراتب الشهري","",money(S)):"")+'<div style="border-top:'+LN+'">'+line("مستحق هذا الشهر","",money(c+S))+'</div></div>'}
  function draw(){
-  if(rows===null){body.innerHTML='<p style="text-align:center;color:'+MUT+'">جارٍ التحميل…</p>';return}
+  if(rows===null){body.innerHTML=window.jkSkCards?jkSkCards(3):'';return}
   if(form){drawForm();return}
   var g=group(),tot=rows.reduce(function(t,r){return t+ +r.total},0),q=g.p.reduce(function(t,p){return t+p.q},0);
   var h='<small style="display:block;text-align:center;margin-bottom:10px;font-weight:700">'+esc(u.name)+'</small><div style="display:flex;gap:8px">'+stat("المبيعات",money(tot))+stat("الكمية",q)+stat("الزبائن",g.c.length)+'</div>'+earn()+'<div style="margin:16px 0"><button type="button" data-k="new" style="width:100%;'+RED+'">تسجيل بيع من العهدة</button></div>';
@@ -22525,6 +22525,56 @@ if(box&&!old){var b=btn("إدارة وسائل الدفع",open);b.id="pmbtn";b.
 var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+<style id="jk-load-unify">
+/* تحميل موحّد: هيكل رمادي بنفس شكل الصفحة، ثم الصور من الضبابية إلى الوضوح */
+:root{--sk-bar:#E6EAF3;--sk-base:#E6EAF3;--sk-hi:rgba(255,255,255,.8)}
+@keyframes jkWave{from{background-position:150% 0}to{background-position:-50% 0}}
+html body .banner.jk-tsk,html body .adc.jk-adsk .ad,
+html body #v:has(article.shop[aria-hidden]) .trust,
+html body #v:has(article.shop[aria-hidden]) .banner,
+html body #v:has(article.shop[aria-hidden]) .chips.fcw .fi,
+html body #v:has(article.shop[aria-hidden]) .chips.fcw .fl,
+html.jk-rcw body .trust,html.jk-rcw body .chips.fcw .fi,html.jk-rcw body .chips.fcw .fl,
+html body .jksk i,html body .jk-b{background:var(--sk-bar) linear-gradient(100deg,transparent 30%,var(--sk-hi) 50%,transparent 70%) no-repeat!important;background-size:250% 100%!important;box-shadow:none!important;border-color:transparent!important;color:transparent!important;animation:jkWave 1.3s linear infinite!important}
+html body #v:has(article.shop[aria-hidden]) :is(.trust,.banner,.chips.fcw .chip)>*:not(.fi,.fl),
+html body #v:has(article.shop[aria-hidden]) :is(.trust svg,.chips.fcw .fi>*),
+html.jk-rcw body .chips.fcw .fi>*,html.jk-rcw body .trust>*{visibility:hidden}
+html body #v:has(article.shop[aria-hidden]) .banner:is(:before,:after){display:none}
+html body #v:has(article.shop[aria-hidden]) .chips.fcw .chip,html.jk-rcw body .chips.fcw .chip.fc{background:none!important;border-color:transparent!important;box-shadow:none!important;animation:none!important;pointer-events:none}
+html body #v:has(article.shop[aria-hidden]) .chips.fcw :is(.fi,.fl),html.jk-rcw body .chips.fcw :is(.fi,.fl){visibility:visible!important}
+html body #v:has(article.shop[aria-hidden]) .chips.fcw .fi,html.jk-rcw body .chips.fcw .fi{width:62px;height:62px;border-radius:18px}
+html body #v:has(article.shop[aria-hidden]) .chips.fcw .fl,html.jk-rcw body .chips.fcw .fl{border-radius:6px;width:46px;height:10px;overflow:hidden}
+html body main article.shop[aria-hidden]{box-shadow:none;border-color:var(--sk-bar)}
+html body main article.shop[aria-hidden] :is(.sh,.stats,.ft){background:none;border-color:transparent}
+html body main article.shop[aria-hidden] .lg{background:none!important;border:0!important;box-shadow:none!important}
+html body main article.shop[aria-hidden] .lg:is(:before,:after){display:none}
+/* الصور: نفس حركة الوضوح في كل مكان */
+html body img.jk-wait{background-color:var(--sk-bar)}
+@keyframes jkSharp{from{opacity:.4;filter:blur(18px)}60%{opacity:1}to{opacity:1;filter:blur(0)}}
+html body img:is(.jk-in,.jk-imgin){animation:jkSharp .65s ease-out both}
+@media (prefers-color-scheme:dark){:root{--sk-bar:#2c2f36;--sk-base:#2c2f36;--sk-hi:rgba(255,255,255,.1)}}
+@media (prefers-reduced-motion:reduce){html body .jk-b,html body #v *,html body img:is(.jk-in,.jk-imgin){animation:none!important}}
+</style>
+<style id="jk-load-pages">
+.jk-skc{display:flex;align-items:center;gap:12px;padding:16px;margin:0 0 12px;border-radius:22px;border:1px solid var(--sk-bar)}
+.jk-skc .t{flex:1;display:flex;flex-direction:column;gap:10px}
+.jk-skw{padding:14px}
+html body .jkmore .chip{display:block;width:100%;height:56px;border-radius:16px;pointer-events:none;background:var(--sk-bar) linear-gradient(100deg,transparent 30%,var(--sk-hi) 50%,transparent 70%) no-repeat!important;background-size:250% 100%!important;border-color:transparent!important;color:transparent!important;box-shadow:none!important;animation:jkWave 1.3s linear infinite}
+html body #v .mssk .k,html body #v .mssk :is(.bz-av,.ms-st),html body #v .mssk .ms-a button{background:var(--sk-bar) linear-gradient(100deg,transparent 30%,var(--sk-hi) 50%,transparent 70%) no-repeat!important;background-size:250% 100%!important;border-color:transparent!important;animation:jkWave 1.3s linear infinite!important}
+</style>
+<script id="jk-load-pages-js">(function(){
+function b(w,h,r){return '<i class="jk-b" style="width:'+w+';height:'+h+';border-radius:'+(r||10)+'px;flex:none"></i>'}
+window.jkSkCards=function(n){var o="";for(var i=0;i<n;i++)o+='<div class="jk-skc" aria-hidden="true">'+b("54px","54px",18)+'<div class="t">'+b("60%","14px")+b("40%","11px")+'</div>'+b("56px","28px",99)+'</div>';return o};
+/* أثناء أول تحميل: هيكل بدل رسائل «القائمة فارغة» */
+var SEL={fol:"#v>.empty",orders:"#v>.empty",debts:"#v .dbt-pg>.card",wallet:"#v .wem",tools:"#v .bz>.em"};
+window.jkSkBoot=function(t){
+ if(!window.__jkBooting||navigator.onLine===false||!SEL[t])return;
+ var e=document.querySelector(SEL[t]);if(!e)return;
+ var d=document.createElement("div");d.className="jk-skw";d.setAttribute("aria-busy","true");d.setAttribute("aria-label","جارٍ التحميل");
+ /* نُبقي شريط العنوان وزر الرجوع */
+ var h=e.querySelector("header");if(h)d.appendChild(h);
+ d.insertAdjacentHTML("beforeend",jkSkCards(4));e.replaceWith(d)};
+})();</script>
 </body>
 <script type="jk/def">(function(){var d=document.documentElement,n=0;function go(){if(n)return;n=1;requestAnimationFrame(function(){requestAnimationFrame(function(){var rm=function(){d.classList.remove("jkb")};rm()})})}setTimeout(go,2500);go();window.addEventListener("load",go);window.__jkReady=1;try{var pt=window.__jkTab;if(pt&&pt!="home"&&typeof window.go=="function")window.go(pt)}catch(e){}})();</script>
 
