@@ -10981,13 +10981,14 @@ nav#nv::after{content:"";position:absolute;left:0;right:0;top:100%;height:200px;
 var d=document.documentElement;
 function B(w,h){return '<i class="jk-b" style="width:'+w+';height:'+h+'"></i>'}
 /* هيكل لكل صورة تُحمَّل: يُضاف تلقائياً لكل <img> لم يكتمل تحميلها (حتى التي تُنشأ لاحقاً) */
+var SEEN=Object.create(null);
 function arm(i){
  if(i.__sk||!i.getAttribute("src")||i.src.indexOf("data:image/svg")==0)return;
- if(i.complete&&i.naturalWidth)return;
+ if(i.complete&&i.naturalWidth)return;var u=i.getAttribute("src");if(SEEN[u])return;
  i.__sk=1;i.classList.add("jk-skimg");
  var off=function(){i.classList.remove("jk-skimg");i.__sk=0};
  /* عند اكتمال التحميل: ظهور الصورة بتدرّج من الضبابية (مثل التطبيقات الحديثة) */
- var ok=function(){i.classList.remove("jk-skimg");i.__sk=0;i.classList.add("jk-imgin");setTimeout(function(){i.classList.remove("jk-imgin")},450)};
+ var ok=function(){SEEN[i.getAttribute("src")]=1;i.classList.remove("jk-skimg");i.__sk=0;i.classList.add("jk-imgin");setTimeout(function(){i.classList.remove("jk-imgin")},700)};
  i.addEventListener("load",ok,{once:true});i.addEventListener("error",off,{once:true});}
 function scan(n){if(!n||n.nodeType!=1)return;if(n.tagName=="IMG")arm(n);else if(n.querySelectorAll){var a=n.querySelectorAll("img");for(var k=0;k<a.length;k++)arm(a[k])}}
 try{new MutationObserver(function(m){for(var a=0;a<m.length;a++)for(var b=0;b<m[a].addedNodes.length;b++)scan(m[a].addedNodes[b])}).observe(d,{childList:true,subtree:true})}catch(e){}
@@ -16891,7 +16892,7 @@ else mc(x,y)}}
 x=nx;y=ny}
 while(x){const nx=x.nextSibling;a.removeChild(x);x=nx}}
 function render(){try{jkSusGuard()}catch(e){}const v={home,prods:()=>tf===null?catStores():prods(),cart:cartV,orders:ordersV,store:storeV,acct:acctV,debts:function(){return window.debtsV()},wallet:function(){return window.walletV()},prof:function(){return window.profV()},fol:window.folV,tools:function(){return window.toolsV()},mgr:function(){return window.mgrV()}}[tab]();
-morph($("#v"),v);try{window.jkSkBoot&&jkSkBoot(tab)}catch(e){}try{var __vv=document.getElementById("v");if(!window.__jkBg){__vv.classList.remove("jk-in");void __vv.offsetWidth;__vv.classList.add("jk-in")}var __sl=document.getElementById("jk-slow");if(__sl)__sl.remove()}catch(e){}
+morph($("#v"),v);try{window.jkSkBoot&&jkSkBoot(tab)}catch(e){}try{var __vv=document.getElementById("v");var __k=tab+"|"+(tab=="store"?sv:""),__p=window.__jkPg;window.__jkPg=__k;if(!window.__jkBg&&__p!==void 0&&__p!==__k){__vv.classList.remove("jk-in");void __vv.offsetWidth;__vv.classList.add("jk-in");clearTimeout(window.__jkPgT);window.__jkPgT=setTimeout(function(){__vv.classList.remove("jk-in")},300)}var __sl=document.getElementById("jk-slow");if(__sl)__sl.remove()}catch(e){}
 $("#sb").style.display=tab=="home"||tab=="prods"?"flex":"none";
 morph($("#nv"),[["home","المتاجر","store"],["fol","أتابع","star"],["cart","نواقصي","cart"],["orders","الفواتير","inv"],["acct","حسابي","user"]].map(n=>`<button data-n="${n[0]}" ${(tab==n[0]||(tab=="store"&&n[0]=="home")||((tab=="tools"||tab=="mgr")&&n[0]=="acct"))?'aria-current="page"':""}>${ic(n[2])}${n[1]}${n[0]=="cart"&&Object.keys(cart).length?`<span class="bd">${Object.keys(cart).length}</span>`:""}</button>`).join(""))}
 function acctV(){return `<button class="acv" data-n="prof" style="width:100%;text-align:right"><div class="av">${ic("user")}</div><div style="flex:1"><b>حسابي</b><small>${city}</small></div><span style="color:var(--mut);display:flex"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></span></button><button class="acr" data-n="orders">${ic("inv")}<span>الفواتير</span></button><button class="acr" data-n="cart">${ic("cart")}<span>السلة</span></button><button class="acr" data-n="home">${ic("store")}<span>المتاجر</span></button><button class="acr" data-n="debts">${ic("wlt")}<span>ديوني</span></button>`}
@@ -22541,7 +22542,7 @@ html body #v:has(article.shop[aria-hidden]) :is(.trust svg,.chips.fcw .fi>*),
 html.jk-rcw body .chips.fcw .fi>*,html.jk-rcw body .trust>*{visibility:hidden}
 html body #v:has(article.shop[aria-hidden]) .banner:is(:before,:after){display:none}
 html body #v:has(article.shop[aria-hidden]) .chips.fcw .chip,html.jk-rcw body .chips.fcw .chip.fc{background:none!important;border-color:transparent!important;box-shadow:none!important;animation:none!important;pointer-events:none}
-html body #v:has(article.shop[aria-hidden]) .chips.fcw :is(.fi,.fl),html.jk-rcw body .chips.fcw :is(.fi,.fl){visibility:visible!important}
+html body #v:has(article.shop[aria-hidden]) .chips.fcw :is(.fi,.fl),html.jk-rcw body .chips.fcw :is(.fi,.fl){visibility:inherit!important}
 html body #v:has(article.shop[aria-hidden]) .chips.fcw .fi,html.jk-rcw body .chips.fcw .fi{width:62px;height:62px;border-radius:18px}
 html body #v:has(article.shop[aria-hidden]) .chips.fcw .fl,html.jk-rcw body .chips.fcw .fl{border-radius:6px;width:46px;height:10px;overflow:hidden}
 html body main article.shop[aria-hidden]{box-shadow:none;border-color:var(--sk-bar)}
