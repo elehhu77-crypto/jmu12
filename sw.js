@@ -3,10 +3,11 @@
    - لا يلمس أبداً طلبات Supabase (rest / auth / functions): تبقى مباشرة على الشبكة.
    - عند تحديث index.html يصل التحديث تلقائياً عند توفر الإنترنت (النسخة المحفوظة فوراً، والجديدة عند الفتح التالي).
    لإجبار تحديث الكاش بعد تعديل هذا الملف غيّر رقم VERSION. */
-const VERSION = 'v395';
+const VERSION = 'v407';
 const SHELL = 'jk-shell-' + VERSION;
 const RUNTIME = 'jk-rt-' + VERSION;
-const SHELL_URLS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png'];
+const SHELL_URLS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png',
+  './vendor/jsQR.js', './vendor/zxing.min.js', './vendor/maplibre-gl.js', './vendor/maplibre-gl.css'];
 const RT_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'unpkg.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 // ملفات خارجية تُحفظ مسبقاً عند أول فتح بالإنترنت: قارئ الباركود/QR والخط
 const EXTRA_SCRIPTS = [
