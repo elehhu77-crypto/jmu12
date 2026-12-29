@@ -24306,19 +24306,34 @@ document.addEventListener("input",later);document.addEventListener("click",later
 <style>
 #jkpl{position:fixed;inset:0;z-index:2147482000;background:#fff;overflow-y:auto;direction:rtl;text-align:center;font-family:Cairo,sans-serif;color:#1d2939;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
 #jkpl h1{font-size:22px;margin:0 0 4px}#jkpl p{margin:0;color:#667085;font-size:13px}
-#jkpl .cd{display:flex;justify-content:center;gap:8px;margin:18px 0;direction:rtl}
-#jkpl .cd div{min-width:66px;border:1px solid #e4e7ec;border-radius:14px;padding:8px 0}
-#jkpl .cd b{display:block;font-size:24px}#jkpl .cd span{font-size:11px;color:#667085}
-#jkpl .gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px auto;max-width:460px}
-#jkpl .st{border:1px solid #e4e7ec;border-radius:14px;overflow:hidden;padding-bottom:10px}
-#jkpl .aw{height:30px;background:repeating-linear-gradient(90deg,#e5484d 0 14px,#fff 14px 28px);border-radius:0 0 10px 10px;margin-bottom:8px}
-#jkpl .lg{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#f2f4f7;display:inline-flex;align-items:center;justify-content:center;font-size:24px}
-#jkpl .st b{display:block;font-size:13px;margin:4px 6px 0}#jkpl .st small{display:block;font-size:11px;color:#667085}
-#jkpl .br{height:6px;background:#f2f4f7;border-radius:9px;margin:6px 10px 2px;overflow:hidden}#jkpl .br i{display:block;height:100%;background:#12b76a}
+#jkpl .pl-cd{display:flex;justify-content:center;gap:8px;margin:18px 0;direction:rtl}
+#jkpl .pl-cd div{min-width:66px;border:1px solid #e4e7ec;border-radius:14px;padding:8px 0}
+#jkpl .pl-cd b{display:block;font-size:24px}#jkpl .pl-cd span{font-size:11px;color:#667085}
+#jkpl .pl-gr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px auto;max-width:460px}
+#jkpl .pl-st{border:1px solid #e4e7ec;border-radius:14px;overflow:hidden;padding-bottom:10px}
+#jkpl .pl-aw{height:30px;background:repeating-linear-gradient(90deg,#e5484d 0 14px,#fff 14px 28px);border-radius:0 0 10px 10px;margin-bottom:8px}
+#jkpl .pl-lg{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#f2f4f7;display:inline-flex;align-items:center;justify-content:center;font-size:24px}
+#jkpl .pl-st b{display:block;font-size:13px;margin:4px 6px 0}#jkpl .pl-st small{display:block;font-size:11px;color:#667085}
+#jkpl .pl-br{height:6px;background:#f2f4f7;border-radius:9px;margin:6px 10px 2px;overflow:hidden}#jkpl .pl-br i{display:block;height:100%;background:#12b76a}
 #jkpl button{font:700 14px Cairo,sans-serif;border:1px solid #d0d5dd;background:#fff;border-radius:12px;padding:11px 18px;color:#1d2939}
 #jkpl.open{transform:translateY(-100%);transition:transform 1s ease .9s}
 .jkcf{position:fixed;top:-12px;width:8px;height:12px;z-index:2147482500;animation:jkcf 2.2s linear forwards;pointer-events:none}
 @keyframes jkcf{to{transform:translateY(105vh) rotate(720deg)}}
+/* هوية الافتتاح */
+#jkpl{background:#d93627;color:#fff;isolation:isolate}
+#jkpl::before{content:"";position:fixed;left:50%;top:110px;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(247,220,111,.13) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 75%);mask:radial-gradient(closest-side,#000 15%,transparent 75%);z-index:-1;animation:plspin 60s linear infinite;pointer-events:none}
+#jkpl .pl-logo{width:120px;height:120px;display:block;margin:0 auto 14px;border-radius:30px;border:3px solid #f7dc6f;box-shadow:0 10px 24px rgba(90,15,5,.4)}
+#jkpl h1{font-size:30px;font-weight:900;color:#f7dc6f;text-shadow:0 3px 0 #8f2214}
+#jkpl p{color:#fff;font-size:14px}
+#jkpl .pl-cd div{background:#fff;border:0;border-bottom:5px solid #f7dc6f;box-shadow:0 8px 18px rgba(90,15,5,.3)}
+#jkpl .pl-cd b{color:#d93627;font-size:30px;font-weight:900}
+#jkpl .pl-st{background:#fff;color:#1d2939;box-shadow:0 8px 18px rgba(90,15,5,.25)}
+#jkpl .n{font-weight:700;font-size:15px}
+#jkpl button{background:#f7dc6f;border:0;color:#8f2214;box-shadow:0 4px 0 #8f2214;margin-bottom:8px}
+#jkpl .pl-fx{position:fixed;bottom:-40px;font-size:26px;z-index:-1;opacity:.55;animation:plup 9s linear infinite;pointer-events:none}
+@keyframes plspin{to{transform:rotate(360deg)}}
+@keyframes plup{to{transform:translateY(-110vh) rotate(200deg)}}
+@media (prefers-reduced-motion:reduce){#jkpl::before{animation:none}#jkpl .pl-fx{display:none}}
 </style>
 <script>
 (function(){
@@ -24338,13 +24353,14 @@ function ask(auth){
 function make(){
   if(el||!document.body)return;
   el=document.createElement("div");el.id="jkpl";
-  el.innerHTML='<h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="cd"></div><p class="n"></p><div class="gr"></div><button type="button">عندك متجر؟ ادخل وجهّزه</button>';
+  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><p class="n"></p><div class="pl-gr"></div><button type="button">عندك متجر؟ ادخل وجهّزه</button>';
   el.querySelector("button").onclick=function(){skip=true;el.remove();el=null};
+  ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
   document.body.appendChild(el);
 }
 function tick(){
   if(!el)return;
-  var c=el.querySelector(".cd");
+  var c=el.querySelector(".pl-cd");
   if(!at){c.innerHTML="";return}
   var s=Math.max(0,Math.floor((at-Date.now()-skew)/1000));
   c.innerHTML=[[Math.floor(s/86400),"يوم"],[Math.floor(s/3600)%24,"ساعة"],[Math.floor(s/60)%60,"دقيقة"],[s%60,"ثانية"]].map(function(x){return"<div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
@@ -24352,9 +24368,9 @@ function tick(){
 }
 function stores(list){
   el.querySelector(".n").textContent=list.length?"المتاجر المنضمة: "+list.length:"";
-  el.querySelector(".gr").innerHTML=list.map(function(s){
+  el.querySelector(".pl-gr").innerHTML=list.map(function(s){
     var p=Math.min(100,+s.progress||0),u=/^https:\/\//.test(s.logo_url||"")?s.logo_url:"";
-    return'<div class="st"><div class="aw"></div>'+(u?'<img class="lg" alt="" src="'+esc(u)+'">':'<span class="lg">🏪</span>')+"<b>"+esc(s.name)+"</b><small>"+esc(s.city||"")+'</small><div class="br"><i style="width:'+p+'%"></i></div><small>يجهّز للافتتاح · '+p+"%</small></div>"}).join("");
+    return'<div class="pl-st"><div class="pl-aw"></div>'+(u?'<img class="pl-lg" alt="" src="'+esc(u)+'">':'<span class="pl-lg">🏪</span>')+"<b>"+esc(s.name)+"</b><small>"+esc(s.city||"")+'</small><div class="pl-br"><i style="width:'+p+'%"></i></div><small>يجهّز للافتتاح · '+p+"%</small></div>"}).join("");
 }
 function open_(){
   set("jk_pl","0");
