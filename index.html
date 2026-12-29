@@ -17521,10 +17521,33 @@ headBrand();
 <script type="jk/def">
 (function(){
 function close(){var o=document.getElementById("invs");if(o)o.remove()}
+/* صفحة الفاتورة تفتح فوراً والتحميل داخلها */
+function invLoad(id){
+var old=document.getElementById("invload");if(old)old.remove();
+var w=document.createElement("div");w.id="invload";w.setAttribute("data-id",id);w.setAttribute("role","dialog");w.setAttribute("aria-label","الفاتورة");
+w.style.cssText="position:fixed;inset:0;z-index:99999;background:var(--bg,#fff);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)";
+w.innerHTML='<style>@keyframes invspin{to{transform:rotate(360deg)}}</style><div style="display:flex;align-items:center;gap:12px;padding:12px 16px"><button type="button" data-invl="1" aria-label="رجوع" style="width:44px;height:44px;border-radius:14px;border:1px solid #eee3dc;background:none;color:inherit;font-size:22px">→</button><b>الفاتورة</b></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><i style="width:42px;height:42px;border-radius:50%;border:4px solid rgba(214,51,35,.18);border-top-color:#D63323;animation:invspin .8s linear infinite"></i><small>جارٍ تحميل الفاتورة…</small></div>';
+w.querySelector("[data-invl]").onclick=function(e){e.stopPropagation();w.remove()};
+document.body.appendChild(w)}
+function invDone(id){
+var w=document.getElementById("invload");if(!w||w.getAttribute("data-id")!=String(id))return; /* المستخدم رجع قبل اكتمال التحميل */
+w.remove();var t=document.createElement("button");t.setAttribute("data-inv",id);t.hidden=true;document.body.appendChild(t);t.click();t.remove()}
 document.addEventListener("click",function(e){
 var b=e.target.closest("[data-inv]");
 if(b){var o=orders.find(function(x){return x.id==b.dataset.inv})||(window.jkApDone?window.jkApDone():[]).find(function(x){return x.id==b.dataset.inv});if(!o||!o.items)return;
-var LP=function(i){return o.lines?o.lines[i]:P.find(function(x){return x.id==i})};
+/* أصناف غير محمّلة في الكتالوج (أو طلب أكبر من 10 أصناف): نجلبها من الطلب نفسه قبل العرض */
+if(!o.lines){var has=function(i){return P.some(function(x){return x.id==i})||!!(o.nm&&o.nm[i])};
+var cut=Object.keys(o.items).length>=10&&!o.full;
+if(!o.ap&&!o._pending&&window.jkServerRequest&&(cut||!Object.keys(o.items).every(has))){
+if(o._ld){invLoad(o.id);return}o._ld=1;invLoad(o.id);
+window.jkServerRequest("GET","/rest/v1/order_items?select=product_id,product_name,qty,unit,unit_price&order_id=eq."+(+o.id)+"&limit=100").then(function(rows){
+o._ld=0;o.full=1;o.nm=o.nm||{};o.uq=o.uq||{};
+(rows||[]).forEach(function(r){var k=r.product_id;if(k==null)return;var pr=Math.round(r.unit_price*1000);o.nm[k]={n:r.product_name,p:pr};o.items[k]=+r.qty;if(r.unit=="piece")o.uq[k]=pr});
+Object.keys(o.items).forEach(function(k){if(!has(k))o.nm[k]={n:"صنف غير متوفر",p:0}});
+invDone(o.id)
+},function(){o._ld=0;if(!cut){o.nm=o.nm||{};Object.keys(o.items).forEach(function(k){if(!has(k))o.nm[k]={n:"صنف (تعذّر تحميل اسمه)",p:0}})}else o.full=1;invDone(o.id)});
+return}}
+var LP=function(i){return o.lines?o.lines[i]:(P.find(function(x){return x.id==i})||(o.nm&&o.nm[i])||{n:"صنف",p:0})};
 var pk=o.d=="pickup",rows=Object.keys(o.items).map(function(i){var p=LP(i),q=o.items[i],pr=(o.uq&&o.uq[i])||p.p;return "<tr><td>"+p.n+(o.uq&&o.uq[i]?" (قطعة)":"")+"</td><td>"+q+"</td><td>"+f(pr)+"</td><td><b>"+f(pr*q)+"</b></td></tr>"}).join("");
 var d=document.createElement("div");d.id="invs";if(!o.ap&&!o.rj&&!o._pending){d.setAttribute("data-oid",o.id);if(o.st!=null)d.setAttribute("data-st",o.st)}
 var st=o.st!=null?T[o.st]:null,n=0,k=0,S2=pk?STP:ST,dn=o.s>=3,ss={};try{ss=JSON.parse(localStorage.getItem("jk_session"))||{}}catch(x){}
@@ -17536,7 +17559,7 @@ d.innerHTML='<div class="iv_root" role="dialog" aria-label="الفاتورة"><d
 +'<div class="iv_head"><img src="'+((st&&window.jkLogos&&window.jkLogos[st.no])||(lg?lg.src:''))+'" alt=""><div class="iv_brand"><b>'+(st?st.n:(o.stn||"جملتي kr"))+'</b><small>'+(st?(st.city||""):"سوق الجملة بين يديك")+'</small></div><div class="iv_no"><small>فاتورة رقم</small><b>#'+(o.no||o.id)+'</b></div></div>'
 +'<div class="iv_ttl'+(dn?' dn':'')+'"><h1></h1><p>'+(o.ap?"فاتورة ":"الطلب ")+(o.no||o.id)+'</p><div class="iv_sub">'+'<span>'+fdt(o.dt)+'</span></div></div><div class="iv_fh" data-no="'+(o.ap?"فاتورة ":"الطلب ")+(o.no||o.id)+'">الفاتورة</div>'
 +(o.s>=0&&S2[o.s]?'<div class="iv_stt"><small>حالة الطلب</small><b>'+S2[o.s]+'</b></div>':'')
-+'<div class="iv_meta">'+mt("تاريخ الإصدار",fdt(o.dt))+mt("الحالة",S2[o.s])+mt("طريقة الدفع",PAY.find(function(x){return x[0]==o.y})[1])+mt("نوع الاستلام",pk?"استلام من المتجر":"توصيل"+(o.ad?" · "+o.ad.l+(o.ad.a?" ("+o.ad.a+")":""):""))+'</div>'
++'<div class="iv_meta">'+mt("تاريخ الإصدار",fdt(o.dt))+mt("الحالة",S2[o.s])+mt("طريقة الدفع",(PAY.find(function(x){return x[0]==o.y})||["","—"])[1])+mt("نوع الاستلام",pk?"استلام من المتجر":"توصيل"+(o.ad?" · "+o.ad.l+(o.ad.a?" ("+o.ad.a+")":""):""))+'</div>'
 +'<div class="iv_parties"><div><small>البائع</small><b>'+(st?st.n:(o.stn||"—"))+'</b>'+(st?'<span>'+st.city+'</span>':'')+'</div><div><small>العميل</small><b>'+(ss.name||"عميل")+'</b>'+(ss.ph?'<span dir="ltr">'+ss.ph+'</span>':'')+'</div></div>'
 +'<div class="iv_sec">تفاصيل الأصناف <em>'+k+'</em>'+(st?'<small class="iv_sst">'+st.n+'</small>':'')+'</div>'
 +'<div class="iv_list"><div class="iv_r iv_h"><span class="iv_n">#</span><span class="iv_nm">الصنف</span><span class="iv_q">الكمية</span><span class="iv_u">السعر</span><span class="iv_t">الإجمالي</span></div>'+rows3+'</div>'
