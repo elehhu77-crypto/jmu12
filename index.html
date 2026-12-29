@@ -24341,10 +24341,6 @@ document.addEventListener("input",later);document.addEventListener("click",later
 #jkpl .pl-ft .pl-mine{flex:1;background:none;color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:none;font-size:14px;padding:9px}
 #jkpl.done .n,#jkpl.done .pl-cd,#jkpl.done .pl-ct,#jkpl.done .pl-gr,#jkpl.done .pl-ft{display:none}
 #jkpl .pl-in{display:block;margin:28px auto;font-size:18px;padding:14px 34px}
-#jkpl .pl-wl{max-width:460px;margin:0 auto 18px;padding:12px;border:1px solid rgba(247,220,111,.6);border-radius:16px;background:rgba(143,34,20,.45)}
-#jkpl .pl-wl q{display:block;font-size:18px;font-weight:700;line-height:2;color:#fff;quotes:"﴿" "﴾"}
-#jkpl .pl-wl small{display:block;font-size:11px;color:#f7dc6f;margin-bottom:6px}
-#jkpl .pl-wl b{display:block;font-size:15px}
 #jkpl .pl-snd{display:block;margin:0 auto 20px;background:rgba(143,34,20,.55);color:#fff;border:1px solid rgba(247,220,111,.7);box-shadow:none;border-radius:99px;font-size:14px;padding:9px 20px}
 #jkpl.done .pl-snd{display:none}
 @keyframes plspin{to{transform:rotate(360deg)}}
@@ -24369,7 +24365,7 @@ function ask(auth){
 function make(){
   if(el||!document.body)return;
   el=document.createElement("div");el.id="jkpl";
-  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><div class="pl-wl"><q>فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِن رِّزْقِهِ</q><small>سورة الملك · 15</small><b>أهلًا وسهلًا بكم في جملتي</b></div><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><button type="button" class="pl-go" data-nst="1">أضف متجر جديد</button><button type="button" class="pl-go pl-mine">عندي متجر</button></div>';
+  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><button type="button" class="pl-go" data-nst="1">أضف متجر جديد</button><button type="button" class="pl-go pl-mine">عندي متجر</button></div>';
   [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;el.remove();el=null}});
   ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
   document.body.appendChild(el);
