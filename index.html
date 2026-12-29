@@ -141,7 +141,7 @@ window.jkBrowseSet=function(cc){
   if(next)keep("jk_browse",next);else{drop("jk_browse");restoreCart()}
   dropCatalogCache();location.reload();return true};
 /* القراءات التي تعتمد على البلد تذهب مباشرة لقاعدة البيانات مع ترويسة بلد التصفح */
-var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|wallets|wallet_transactions|rpc\/request_topup|rpc\/my_counters|rpc\/my_store_stats|rpc\/catalog_[a-z0-9_]+)(\?|$)/;
+var GEO=/^\/rest\/v1\/(store_public|stores|products|cities|wallets|wallet_transactions|rpc\/request_topup|rpc\/my_counters|rpc\/my_store_stats|rpc\/catalog_[a-z0-9_]+|rpc\/(jk_ledger_rows|jk_sync_stamps|jk_debt_balances|jk_debt_payments_page|store_balances_page|store_statement_page|store_invoices_page|custody_list))(\?|$)/;
 window.jkBrowseRead=function(body){
   if(!browsing()||typeof body!=="string")return null;
   try{var q=JSON.parse(body),p=String(q.p||"");if(q.m==="GET"?p.indexOf("/rest/v1/")!==0:!GEO.test(p))return null;
@@ -168,7 +168,7 @@ window.fetch=function(input,init){
       return nativeFetch(rd.url,{method:rd.method,headers:h,body:rd.body,signal:init.signal})}
   }
   /* لوحة المتجر تُطلب مباشرة: نرسل معها بلد التصفح */
-  if(browsing()&&url===SB+"/rest/v1/rpc/my_dashboard")init=Object.assign({},init,{headers:Object.assign({},init&&init.headers,{"x-jk-country":browse})});
+  if(browsing()&&url.indexOf(SB+"/rest/v1/rpc/")===0&&/\/rpc\/(my_dashboard|jk_ledger_rows|jk_sync_stamps|jk_debt_balances|jk_debt_payments_page|store_balances_page|store_statement_page|store_invoices_page|custody_list)(\?|$)/.test(url))init=Object.assign({},init,{headers:Object.assign({},init&&init.headers,{"x-jk-country":browse})});
   if(typeof input==="string"&&url.indexOf(SB+"/functions/v1/public-cache")===0){input=url+(url.indexOf("?")>-1?"&":"?")+"country="+code}
   else if(url.indexOf(SB+"/functions/v1/phone-signup")===0&&init&&init.body){
     try{var b=JSON.parse(init.body),c=byDial(val("rcc"));if(c){b.country_code=c.code;drop("jk_browse");browse="";use(c.code);init=Object.assign({},init,{body:JSON.stringify(b)})}}catch(e){}
@@ -12417,7 +12417,7 @@ SP.setItem=function(k,v){
     dirty();return}
   return rawSet.call(this,k,v)};
 SP.removeItem=function(k){
-  if(this===LS&&k=="jk_session"){rawRem.call(this,k);if(AUTH&&AUTH.at){try{fetch(URL_+"/auth/v1/logout?scope=local",{method:"POST",headers:hdr(),keepalive:true}).catch(function(){})}catch(e){}}saveAuth(null);setTimeout(function(){location.reload()},120);return}
+  if(this===LS&&k=="jk_session"){rawRem.call(this,k);try{Object.keys(LS).forEach(function(x){if(/^jk_(swr_v2$|swr_long_v1$|own_v1:|ownrows_v1:|dash_v1:|orders_cache_v1:|apdone$)/.test(x))rawRem.call(LS,x)})}catch(e){}if(AUTH&&AUTH.at){try{fetch(URL_+"/auth/v1/logout?scope=local",{method:"POST",headers:hdr(),keepalive:true}).catch(function(){})}catch(e){}}saveAuth(null);setTimeout(function(){location.reload()},120);return}
   return rawRem.call(this,k)};
 
 /* ---------- الطلبات ---------- */
