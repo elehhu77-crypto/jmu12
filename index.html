@@ -24336,9 +24336,17 @@ document.addEventListener("input",later);document.addEventListener("click",later
 #jkpl .pl-ct>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 #jkpl .pl-ct button{background:#fff;color:#8f2214;border:2px solid #fff;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:700;box-shadow:none;margin:0}
 #jkpl .pl-ct button[aria-pressed=true]{background:#f7dc6f;border-color:#8f2214}
-#jkpl .pl-ft{max-width:460px;margin:18px auto 0;padding-bottom:8px;display:flex;gap:8px}
-#jkpl .pl-ft button{flex:1.4;margin:0;font-size:16px;padding:13px}
-#jkpl .pl-ft .pl-mine{flex:1;background:none;color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:none;font-size:14px;padding:9px}
+#jkpl .pl-ft{max-width:460px;margin:28px auto 0;padding-bottom:8px}
+#jkpl .pl-join{position:relative;background:linear-gradient(180deg,#a8261a,#8f2214);border:1px solid rgba(247,220,111,.55);border-radius:26px;padding:22px 14px 14px;box-shadow:0 14px 30px rgba(90,15,5,.35)}
+#jkpl .pl-join h2{margin:0;font-size:28px;font-weight:900;color:#f7dc6f}
+#jkpl .pl-join p{margin:4px 0 16px;font-size:14px;color:#fff;opacity:.9}
+#jkpl .pl-pf{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+#jkpl .pl-pf span{background:rgba(255,255,255,.09);border-radius:16px;padding:12px 4px 10px;font-size:12px;font-weight:700;line-height:1.6}
+#jkpl .pl-pf i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+#jkpl .pl-join button{width:100%;margin:0;font-size:19px;font-weight:900;padding:14px;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#jkpl .pl-join small{display:block;margin-top:12px;font-size:12px;color:#fff;opacity:.75}
+#jkpl .pl-ft .pl-mine{width:100%;margin:0;font-size:18px;font-weight:900;padding:14px}
+#jkpl .pl-st:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 5px);justify-self:center}
 #jkpl.done .n,#jkpl.done .pl-cd,#jkpl.done .pl-ct,#jkpl.done .pl-gr,#jkpl.done .pl-ft{display:none}
 #jkpl .pl-in{display:block;margin:28px auto;font-size:18px;padding:14px 34px}
 /* صفحة الافتتاح: قص الشريط */
@@ -24393,7 +24401,7 @@ function uid(){try{return JSON.parse(ls("jk_sb")).uid||""}catch(e){return""}}
 function pass(v){try{if(v)sessionStorage.setItem("jk_in",v);return sessionStorage.getItem("jk_in")}catch(e){return null}}
 function entered(){return !!uid()&&pass()===uid()}
 /* «عندي متجر» تظهر فقط لمن يؤكد السيرفر أن له متجراً */
-function owner(){var b=el&&el.querySelector(".pl-mine");if(b)b.style.display=mine?"":"none"}
+function owner(){var b=el&&el.querySelector(".pl-mine");if(b)b.style.display=mine?"":"none";var j=el&&el.querySelector(".pl-join");if(j)j.style.display=mine?"none":""}
 /* عرض فوري من آخر رد محفوظ ريثما يرد السيرفر */
 function paint(){
   if(!el||el.getAttribute("data-w")!="m")return;
@@ -24403,7 +24411,7 @@ function make(){
   var w=who();if(el||!document.body||!w)return;
   el=document.createElement("div");el.id="jkpl";el.setAttribute("data-w",w);
   if(w=="g"){makeGuest();document.body.appendChild(el);return}
-  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><button type="button" class="pl-go" data-nst="1">أضف متجر جديد</button><button type="button" class="pl-go pl-mine">عندي متجر</button></div>';
+  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><div class="pl-join"><h2>تاجر جملة؟</h2><p>خلّي متجرك بين أول المتاجر يوم الافتتاح</p><div class="pl-pf"><span><i>🏪</i>اسمك يظهر<br>من الآن</span><span><i>📦</i>جهّز بضاعتك<br>على راحتك</span><span><i>📲</i>رمز خاص<br>بمتجرك</span></div><button type="button" class="pl-go" data-nst="1">أنشئ متجرك الآن</button><small></small></div><button type="button" class="pl-go pl-mine">ادخل متجري وجهّزه</button></div>';
   [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;if(x.classList.contains("pl-mine"))pass(uid());el.remove();el=null}});
   owner();
   ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
@@ -24451,6 +24459,7 @@ function cities(r){
   box.onclick=function(e){var t=e.target.closest("button");if(t){pick=t.getAttribute("data-c");cities(last)}};
   var f=pick?all.filter(function(s){return has(s,pick)}):all;
   stores(f);
+  var h=el.querySelector(".pl-join small");if(h)h.textContent=all.length>1?"متاجر بدأت تجهّز: "+all.length+" · لا تتأخر":"كن من أوائل المتاجر";
   if(pick)el.querySelector(".n").textContent=f.length?"متاجر تشمل "+pick+": "+f.length:"لا يوجد متجر يشمل "+pick+" حتى الآن";
 }
 var shown=false;
