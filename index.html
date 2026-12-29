@@ -24357,17 +24357,17 @@ document.addEventListener("input",later);document.addEventListener("click",later
 @keyframes plpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes plbeat{50%{transform:scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#jkpl.gala *{animation:none!important;transition:none!important}}
-/* آخر 6 ثواني: لا يبقى إلا الشعار والعدد */
-#jkpl .pl-big{display:none}
-#jkpl.final{display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
-#jkpl.final>*:not(.pl-logo):not(.pl-big){display:none!important}
-#jkpl.final .pl-logo{flex-shrink:0;position:relative;width:120px;height:120px;margin:0 0 24px}
-#jkpl.final .pl-big{display:block;position:relative;width:260px;height:260px;line-height:260px;text-align:center;font-size:200px;font-weight:900;color:#f7dc6f;text-shadow:0 8px 0 #8f2214}
-#jkpl.final .pl-big b{display:block;animation:plslam .8s cubic-bezier(.2,1.5,.4,1) both}
-#jkpl.final .pl-big i{position:absolute;inset:0;border:8px solid #f7dc6f;border-radius:50%;animation:plring .95s ease-out both}
-@keyframes plslam{from{transform:scale(2.6);opacity:0}45%{opacity:1}to{transform:scale(1)}}
-@keyframes plring{from{transform:scale(.4);opacity:.9}to{transform:scale(1.7);opacity:0}}
-@media (prefers-reduced-motion:reduce){#jkpl.final .pl-big *{animation:none}#jkpl.final .pl-big i{display:none}}
+/* صفحة الزائر قبل تسجيل الدخول */
+#jkpl.guest{display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+#jkpl.guest>*{flex-shrink:0}
+#jkpl.guest>:not(.pl-fx){position:relative}
+#jkpl.guest .pl-logo{margin:auto auto 16px;width:104px;height:104px}
+#jkpl.guest .pl-tape{width:calc(100% + 32px);height:26px;margin:6px 0 22px;background:#f7dc6f;box-shadow:0 5px 0 #8f2214;display:flex;align-items:center;justify-content:center;font-size:40px}
+#jkpl.guest .pl-msg{max-width:320px;font-size:19px;font-weight:800;line-height:1.7;margin:4px auto 18px}
+#jkpl.guest .pl-acts{width:100%;max-width:340px;margin:0 auto auto;display:flex;flex-direction:column;gap:12px}
+#jkpl.guest .pl-acts button{width:100%;margin:0;font-size:18px;font-weight:800;padding:14px}
+#jkpl.guest .pl-acts .pl-up{background:none;color:#fff;border:2px solid #fff;box-shadow:none}
+#jkpl.guest.done .pl-cd{display:none}
 @keyframes plspin{to{transform:rotate(360deg)}}
 @keyframes plup{to{transform:translateY(-110vh) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){#jkpl::before{animation:none}#jkpl .pl-fx{display:none}}
@@ -24390,33 +24390,34 @@ function ask(auth){
 /* لا تظهر صفحة الافتتاح إلا لمستخدم مسجّل */
 function member(){try{return !!(JSON.parse(ls("jk_sb")).uid&&JSON.parse(ls("jk_session"))&&ls("jk_pick_city")!=="1")}catch(e){return false}}
 function make(){
-  if(el||!document.body||!member())return;
-  el=document.createElement("div");el.id="jkpl";
+  var w=who();if(el||!document.body||!w)return;
+  el=document.createElement("div");el.id="jkpl";el.setAttribute("data-w",w);
+  if(w=="g"){makeGuest();document.body.appendChild(el);return}
   el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><button type="button" class="pl-go" data-nst="1">أضف متجر جديد</button><button type="button" class="pl-go pl-mine">عندي متجر</button></div>';
   [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;el.remove();el=null}});
   ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
   document.body.appendChild(el);
 }
-var drawn=null,asked=0;
+var asked=0;
+function guest(){try{return !JSON.parse(ls("jk_session"))}catch(e){return true}}
+/* m = مستخدم مسجّل، g = زائر */
+function who(){return member()?"m":guest()?"g":""}
+function toLogin(mode){skip=true;el.remove();el=null;var b=document.querySelector('#lg .seg [data-m="'+mode+'"]');if(b)b.click()}
+function makeGuest(){
+  el.className="guest";
+  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><div class="pl-cd"></div><div class="pl-tape" aria-hidden="true">🎀</div><p class="pl-msg">لمشاهدة مراسم الافتتاح<br>سجّل دخولك أو أنشئ حساب</p><div class="pl-acts"><button type="button" class="pl-in-btn">تسجيل الدخول</button><button type="button" class="pl-up">إنشاء حساب</button></div>';
+  el.querySelector(".pl-in-btn").onclick=function(){toLogin("in")};
+  el.querySelector(".pl-up").onclick=function(){toLogin("up")};
+}
 function tick(){
-  if(el&&!member()){el.remove();el=null}
-  if(!el){if(!skip&&!shown&&ls("jk_pl")=="1"&&member()&&Date.now()-asked>3000){asked=Date.now();check()}return}
+  if(el&&el.getAttribute("data-w")!==who()){el.remove();el=null}
+  if(!el){if(!skip&&!shown&&ls("jk_pl")=="1"&&who()&&Date.now()-asked>3000){asked=Date.now();check()}return}
   var c=el.querySelector(".pl-cd");
-  if(!at){c.innerHTML="";el.classList.remove("final");drawn=null;return}
+  if(!at){c.innerHTML="";return}
   var left=at-Date.now()-skew;
-  last6(left);
   var s=Math.max(0,Math.floor((at-Date.now()-skew)/1000));
   c.innerHTML=[[Math.floor(s/86400),"يوم"],[Math.floor(s/3600)%24,"ساعة"],[Math.floor(s/60)%60,"دقيقة"],[s%60,"ثانية"]].map(function(x){return"<div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
   if(left<=0&&Date.now()-asked>900){asked=Date.now();check()}
-}
-function last6(left){
-  var n=Math.max(0,Math.ceil(left/1000)),g=el.querySelector(".pl-big");
-  if(n>6){el.classList.remove("final");drawn=null;return}
-  if(!g){g=document.createElement("div");g.className="pl-big";g.setAttribute("aria-live","assertive");el.appendChild(g)}
-  el.classList.add("final");el.scrollTop=0;
-  n=Math.max(1,n);/* يبقى 1 حتى تظهر صفحة الافتتاح */
-  if(n===drawn&&g.firstChild)return;
-  drawn=n;g.innerHTML="<i></i><b>"+n+"</b>";
 }
 function stores(list){
   el.querySelector(".n").textContent=list.length?"المتاجر المنضمة: "+list.length:"";
@@ -24451,6 +24452,7 @@ function open_(r){
   if(!el&&!(r.opened&&ms>3000))return;
   if(!el)make();
   if(!el)return;
+  if(el.getAttribute("data-w")=="g"){el.classList.add("done");el.querySelector("h1").textContent="افتتحنا! 🎉";return}
   shown=true;var x=el,n=last&&last.stores?last.stores.length:0;el=null;
   x.className="done gala";x.scrollTop=0;
   x.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>افتتحنا! 🎉</h1><p>'+(n>2?"المتاجر المنضمة: "+n+"، والسوق مفتوح":"السوق مفتوح، تفضلوا")+'</p><div class="pl-rb" aria-hidden="true"><i></i><i></i><b>✂️</b></div><button type="button" class="pl-in">قص الشريط وادخل السوق</button>';
@@ -24470,7 +24472,7 @@ function check(){
     if(!r.on)return open_(r);
     if(r.mine){set("jk_pl","0");if(el){el.remove();el=null}return}
     set("jk_pl","1");at=r.at?Date.parse(r.at):0;skew=r.now?Date.parse(r.now)-Date.now():0;
-    if(skip)return;make();if(el){cities(r);tick()}
+    if(skip)return;make();if(el){if(el.getAttribute("data-w")=="m")cities(r);tick()}
   }).catch(function(){busy=false});
 }
 if(ls("jk_pl")=="1")make();
