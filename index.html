@@ -24322,7 +24322,7 @@ document.addEventListener("input",later);document.addEventListener("click",later
 /* هوية الافتتاح */
 #jkpl{background:#d93627;color:#fff;isolation:isolate}
 #jkpl::before{content:"";position:fixed;left:50%;top:110px;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;background:repeating-conic-gradient(rgba(247,220,111,.13) 0 9deg,transparent 9deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 15%,transparent 75%);mask:radial-gradient(closest-side,#000 15%,transparent 75%);z-index:-1;animation:plspin 60s linear infinite;pointer-events:none}
-#jkpl .pl-logo{width:120px;height:120px;display:block;margin:0 auto 14px;border-radius:30px;border:3px solid #f7dc6f;box-shadow:0 10px 24px rgba(90,15,5,.4)}
+#jkpl .pl-logo{width:88px;height:88px;display:block;margin:0 auto 12px;border-radius:22px;border:3px solid #f7dc6f;box-shadow:0 10px 24px rgba(90,15,5,.4)}
 #jkpl h1{font-size:30px;font-weight:900;color:#f7dc6f;text-shadow:0 3px 0 #8f2214}
 #jkpl p{color:#fff;font-size:14px}
 #jkpl .pl-cd div{background:#fff;border:0;border-bottom:5px solid #f7dc6f;box-shadow:0 8px 18px rgba(90,15,5,.3)}
@@ -24341,8 +24341,22 @@ document.addEventListener("input",later);document.addEventListener("click",later
 #jkpl .pl-ft .pl-mine{flex:1;background:none;color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:none;font-size:14px;padding:9px}
 #jkpl.done .n,#jkpl.done .pl-cd,#jkpl.done .pl-ct,#jkpl.done .pl-gr,#jkpl.done .pl-ft{display:none}
 #jkpl .pl-in{display:block;margin:28px auto;font-size:18px;padding:14px 34px}
-#jkpl .pl-snd{display:block;margin:0 auto 20px;background:rgba(143,34,20,.55);color:#fff;border:1px solid rgba(247,220,111,.7);box-shadow:none;border-radius:99px;font-size:14px;padding:9px 20px}
-#jkpl.done .pl-snd{display:none}
+/* صفحة الافتتاح: قص الشريط */
+#jkpl.gala{display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+#jkpl.gala>*{flex-shrink:0;position:relative}
+#jkpl.gala .pl-logo{margin:auto auto 20px;width:96px;height:96px;animation:plpop .8s cubic-bezier(.2,1.6,.4,1) both}
+#jkpl.gala h1{font-size:52px;line-height:1.35;margin:0;animation:plpop .8s .25s cubic-bezier(.2,1.6,.4,1) both}
+#jkpl.gala p{font-size:18px;font-weight:700}
+#jkpl.gala .pl-rb{width:calc(100% + 32px);height:92px;margin:34px 0;display:flex;align-items:center;direction:ltr}
+#jkpl.gala .pl-rb i{flex:1;height:34px;background:#f7dc6f;box-shadow:0 6px 0 #8f2214;transition:transform .8s ease-in,opacity .8s ease-in}
+#jkpl.gala .pl-rb b{position:absolute;left:50%;top:50%;box-sizing:border-box;margin:-42px 0 0 -42px;width:84px;height:84px;border-radius:50%;background:#f7dc6f;border:6px double #8f2214;display:flex;align-items:center;justify-content:center;font-size:36px;transition:transform .5s,opacity .5s}
+#jkpl.gala.cut .pl-rb i:first-child{transform:translate(-90%,40px) rotate(-18deg);opacity:0}
+#jkpl.gala.cut .pl-rb i:last-of-type{transform:translate(90%,40px) rotate(18deg);opacity:0}
+#jkpl.gala.cut .pl-rb b{transform:scale(1.8);opacity:0}
+#jkpl.gala .pl-in{margin:0 auto auto;width:100%;max-width:340px;font-size:21px;font-weight:900;animation:plbeat 1.2s ease-in-out infinite}
+@keyframes plpop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes plbeat{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#jkpl.gala *{animation:none!important;transition:none!important}}
 @keyframes plspin{to{transform:rotate(360deg)}}
 @keyframes plup{to{transform:translateY(-110vh) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){#jkpl::before{animation:none}#jkpl .pl-fx{display:none}}
@@ -24369,37 +24383,6 @@ function make(){
   [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;el.remove();el=null}});
   ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
   document.body.appendChild(el);
-  snd(true);
-}
-/* إيقاع دفوف مولَّد داخل المتصفح. يبدأ مع الشاشة، وإن منعه الجهاز يبدأ من أول لمسة */
-["touchend","click","keydown"].forEach(function(n){document.addEventListener(n,function(){if(ac&&ac.state!="running")ac.resume()},true)});
-var ac=null,loop=0,next=0,step=0,noise=null;
-function hit(t,dum){
-  var g=ac.createGain();g.connect(ac.destination);
-  g.gain.setValueAtTime(dum?.5:.16,t);g.gain.exponentialRampToValueAtTime(.001,t+(dum?.28:.09));
-  if(dum){var o=ac.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(65,t+.2);o.connect(g);o.start(t);o.stop(t+.3)}
-  else{var n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noise;f.type="bandpass";f.frequency.value=2600;n.connect(f);f.connect(g);n.start(t);n.stop(t+.1)}
-}
-function beep(){
-  var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2);
-}
-function snd(on){
-  clearInterval(loop);if(ac){ac.close();ac=null}
-  var C=window.AudioContext||window.webkitAudioContext;
-  if(on&&C){
-    ac=new C();ac.resume();
-    noise=ac.createBuffer(1,ac.sampleRate/5,ac.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
-    next=ac.currentTime+.05;step=0;
-    loop=setInterval(function(){
-      if(!el){snd(false);return}
-      if(document.hidden)return;
-      if(next<ac.currentTime)next=ac.currentTime+.05;
-      /* دُم تك . تك دُم . تك . */
-      while(next<ac.currentTime+.2){var k="DT.TD.T."[step++%8];if(k!=".")hit(next,k=="D");next+=.24}
-    },50);
-  }
-  var b=el&&el.querySelector(".pl-snd");
-  if(b){b.textContent=ac?"🔇 أوقف الدفوف":"🔊 شغّل الدفوف";b.setAttribute("aria-pressed",!!ac)}
 }
 function tick(){
   if(!el)return;
@@ -24407,7 +24390,6 @@ function tick(){
   if(!at){c.innerHTML="";return}
   var s=Math.max(0,Math.floor((at-Date.now()-skew)/1000));
   c.innerHTML=[[Math.floor(s/86400),"يوم"],[Math.floor(s/3600)%24,"ساعة"],[Math.floor(s/60)%60,"دقيقة"],[s%60,"ثانية"]].map(function(x){return"<div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
-  if(ac&&s&&s<=10)beep();
   if(!s)check();
 }
 function stores(list){
@@ -24443,17 +24425,17 @@ function open_(r){
   if(!el&&!(r.opened&&ms>3000))return;
   if(!el)make();
   if(!el)return;
-  shown=true;var x=el;snd(false);el=null;
-  x.className="done";x.scrollTop=0;
-  x.querySelector("h1").textContent="افتتحنا! 🎉";
-  x.querySelector("p").textContent="السوق مفتوح، تفضلوا";
-  var b=document.createElement("button");b.type="button";b.className="pl-in";b.textContent="ادخل السوق 🛒";x.appendChild(b);
-  burst();var again=setInterval(burst,8000),gone=false;
+  shown=true;var x=el,n=last&&last.stores?last.stores.length:0;el=null;
+  x.className="done gala";x.scrollTop=0;
+  x.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>افتتحنا! 🎉</h1><p>'+(n>2?"المتاجر المنضمة: "+n+"، والسوق مفتوح":"السوق مفتوح، تفضلوا")+'</p><div class="pl-rb" aria-hidden="true"><i></i><i></i><b>✂️</b></div><button type="button" class="pl-in">قص الشريط وادخل السوق</button>';
+  burst();var again=setInterval(burst,2500),gone=false;
   function enter(){
     if(gone)return;gone=true;clearInterval(again);seen(key);
-    x.className="done open";setTimeout(function(){x.remove();location.reload()},2000);
+    x.classList.add("cut");burst();burst();
+    setTimeout(function(){x.classList.add("open")},600);
+    setTimeout(function(){x.remove();location.reload()},2600);
   }
-  b.onclick=enter;setTimeout(enter,ms);
+  x.querySelector(".pl-in").onclick=enter;setTimeout(enter,ms);
 }
 function check(){
   if(busy)return;busy=true;
