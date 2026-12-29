@@ -24375,7 +24375,7 @@ document.addEventListener("input",later);document.addEventListener("click",later
 <script>
 (function(){
 var SB="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y";
-var el=null,at=0,skew=0,busy=false,skip=false;
+var el=null,at=0,skew=0,busy=false,skip=false,mine=false;
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function set(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
@@ -24389,12 +24389,23 @@ function ask(auth){
 }
 /* لا تظهر صفحة الافتتاح إلا لمستخدم مسجّل */
 function member(){try{return !!(JSON.parse(ls("jk_sb")).uid&&JSON.parse(ls("jk_session"))&&ls("jk_pick_city")!=="1")}catch(e){return false}}
+function uid(){try{return JSON.parse(ls("jk_sb")).uid||""}catch(e){return""}}
+function pass(v){try{if(v)sessionStorage.setItem("jk_in",v);return sessionStorage.getItem("jk_in")}catch(e){return null}}
+function entered(){return !!uid()&&pass()===uid()}
+/* «عندي متجر» تظهر فقط لمن يؤكد السيرفر أن له متجراً */
+function owner(){var b=el&&el.querySelector(".pl-mine");if(b)b.style.display=mine?"":"none"}
+/* عرض فوري من آخر رد محفوظ ريثما يرد السيرفر */
+function paint(){
+  if(!el||el.getAttribute("data-w")!="m")return;
+  try{var r=JSON.parse(ls("jk_pl_d"));if(r){at=r.at?Date.parse(r.at):0;cities(r)}}catch(e){}
+}
 function make(){
   var w=who();if(el||!document.body||!w)return;
   el=document.createElement("div");el.id="jkpl";el.setAttribute("data-w",w);
   if(w=="g"){makeGuest();document.body.appendChild(el);return}
   el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><button type="button" class="pl-go" data-nst="1">أضف متجر جديد</button><button type="button" class="pl-go pl-mine">عندي متجر</button></div>';
-  [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;el.remove();el=null}});
+  [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;if(x.classList.contains("pl-mine"))pass(uid());el.remove();el=null}});
+  owner();
   ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
   document.body.appendChild(el);
 }
@@ -24402,7 +24413,7 @@ var asked=0;
 function guest(){try{return !JSON.parse(ls("jk_session"))}catch(e){return true}}
 /* m = مستخدم مسجّل، g = زائر */
 function who(){return member()?"m":guest()?"g":""}
-function toLogin(mode){skip=true;el.remove();el=null;var b=document.querySelector('#lg .seg [data-m="'+mode+'"]');if(b)b.click()}
+function toLogin(mode){skip="login";el.remove();el=null;var b=document.querySelector('#lg .seg [data-m="'+mode+'"]');if(b)b.click()}
 function makeGuest(){
   el.className="guest";
   el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><div class="pl-cd"></div><div class="pl-tape" aria-hidden="true">🎀</div><p class="pl-msg">لمشاهدة مراسم الافتتاح<br>سجّل دخولك أو أنشئ حساب</p><div class="pl-acts"><button type="button" class="pl-in-btn">تسجيل الدخول</button><button type="button" class="pl-up">إنشاء حساب</button></div>';
@@ -24411,6 +24422,9 @@ function makeGuest(){
 }
 function tick(){
   if(el&&el.getAttribute("data-w")!==who()){el.remove();el=null}
+  /* بمجرد نجاح الدخول أو إنشاء الحساب تظهر صفحة العدّ مباشرة */
+  if(skip=="login"&&member())skip=false;
+  if(!el&&!skip&&!shown&&!entered()&&ls("jk_pl")=="1"&&member()){make();paint();asked=Date.now();check()}
   if(!el){if(!skip&&!shown&&ls("jk_pl")=="1"&&who()&&Date.now()-asked>3000){asked=Date.now();check()}return}
   var c=el.querySelector(".pl-cd");
   if(!at){c.innerHTML="";return}
@@ -24470,12 +24484,13 @@ function check(){
   ask(true).then(function(r){
     busy=false;
     if(!r.on)return open_(r);
-    if(r.mine){set("jk_pl","0");if(el){el.remove();el=null}return}
+    mine=!!r.mine;owner();
     set("jk_pl","1");at=r.at?Date.parse(r.at):0;skew=r.now?Date.parse(r.now)-Date.now():0;
-    if(skip)return;make();if(el){if(el.getAttribute("data-w")=="m")cities(r);tick()}
+    set("jk_pl_d",JSON.stringify({at:r.at,cities:r.cities,stores:r.stores}));
+    if(skip||entered())return;make();if(el){if(el.getAttribute("data-w")=="m")cities(r);tick()}
   }).catch(function(){busy=false});
 }
-if(ls("jk_pl")=="1")make();
+if(ls("jk_pl")=="1"&&!entered()){make();paint()}
 check();
 setInterval(tick,200);
 setInterval(function(){if(!document.hidden)check()},60000);
