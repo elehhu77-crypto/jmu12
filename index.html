@@ -24331,6 +24331,22 @@ document.addEventListener("input",later);document.addEventListener("click",later
 #jkpl .n{font-weight:700;font-size:15px}
 #jkpl button{background:#f7dc6f;border:0;color:#8f2214;box-shadow:0 4px 0 #8f2214;margin-bottom:8px}
 #jkpl .pl-fx{position:fixed;bottom:-40px;font-size:26px;z-index:-1;opacity:.55;animation:plup 9s linear infinite;pointer-events:none}
+#jkpl .pl-ct{max-width:460px;margin:0 auto 18px}
+#jkpl .pl-ct strong{display:block;font-size:16px;font-weight:800;margin:0 0 10px;color:#f7dc6f}
+#jkpl .pl-ct>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#jkpl .pl-ct button{background:#fff;color:#8f2214;border:2px solid #fff;border-radius:99px;padding:6px 16px;font-size:14px;font-weight:700;box-shadow:none;margin:0}
+#jkpl .pl-ct button[aria-pressed=true]{background:#f7dc6f;border-color:#8f2214}
+#jkpl .pl-ft{max-width:460px;margin:18px auto 0;padding-bottom:8px;display:flex;gap:8px}
+#jkpl .pl-ft button{flex:1.4;margin:0;font-size:16px;padding:13px}
+#jkpl .pl-ft .pl-mine{flex:1;background:none;color:#fff;border:2px solid rgba(255,255,255,.6);box-shadow:none;font-size:14px;padding:9px}
+#jkpl.done .n,#jkpl.done .pl-cd,#jkpl.done .pl-ct,#jkpl.done .pl-gr,#jkpl.done .pl-ft{display:none}
+#jkpl .pl-in{display:block;margin:28px auto;font-size:18px;padding:14px 34px}
+#jkpl .pl-wl{max-width:460px;margin:0 auto 18px;padding:12px;border:1px solid rgba(247,220,111,.6);border-radius:16px;background:rgba(143,34,20,.45)}
+#jkpl .pl-wl q{display:block;font-size:18px;font-weight:700;line-height:2;color:#fff;quotes:"﴿" "﴾"}
+#jkpl .pl-wl small{display:block;font-size:11px;color:#f7dc6f;margin-bottom:6px}
+#jkpl .pl-wl b{display:block;font-size:15px}
+#jkpl .pl-snd{display:block;margin:0 auto 20px;background:rgba(143,34,20,.55);color:#fff;border:1px solid rgba(247,220,111,.7);box-shadow:none;border-radius:99px;font-size:14px;padding:9px 20px}
+#jkpl.done .pl-snd{display:none}
 @keyframes plspin{to{transform:rotate(360deg)}}
 @keyframes plup{to{transform:translateY(-110vh) rotate(200deg)}}
 @media (prefers-reduced-motion:reduce){#jkpl::before{animation:none}#jkpl .pl-fx{display:none}}
@@ -24353,10 +24369,41 @@ function ask(auth){
 function make(){
   if(el||!document.body)return;
   el=document.createElement("div");el.id="jkpl";
-  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><p class="n"></p><div class="pl-gr"></div><button type="button">عندك متجر؟ ادخل وجهّزه</button>';
-  el.querySelector("button").onclick=function(){skip=true;el.remove();el=null};
+  el.innerHTML='<img class="pl-logo" src="icon-192.png" alt="جملتي kr"><div class="pl-wl"><q>فَامْشُوا فِي مَنَاكِبِهَا وَكُلُوا مِن رِّزْقِهِ</q><small>سورة الملك · 15</small><b>أهلًا وسهلًا بكم في جملتي</b></div><h1>السوق قرّب يفتح 🔥</h1><p>المتاجر تجهّز في رفوفها، استنونا</p><div class="pl-cd"></div><div class="pl-ct" hidden><strong>📍 المدن المشمولة</strong><div></div></div><p class="n"></p><div class="pl-gr"></div><div class="pl-ft"><button type="button" class="pl-go" data-nst="1">أضف متجر جديد</button><button type="button" class="pl-go pl-mine">عندي متجر</button></div>';
+  [].forEach.call(el.querySelectorAll(".pl-go"),function(x){x.onclick=function(){skip=true;el.remove();el=null}});
   ["🛒","📦","🏷️","🛍️","📦","🛒"].forEach(function(t,k){var f=document.createElement("span");f.className="pl-fx";f.textContent=t;f.style.cssText="left:"+(6+k*16)+"%;animation-delay:-"+(k*1.7)+"s";el.appendChild(f)});
   document.body.appendChild(el);
+  snd(true);
+}
+/* إيقاع دفوف مولَّد داخل المتصفح. يبدأ مع الشاشة، وإن منعه الجهاز يبدأ من أول لمسة */
+["touchend","click","keydown"].forEach(function(n){document.addEventListener(n,function(){if(ac&&ac.state!="running")ac.resume()},true)});
+var ac=null,loop=0,next=0,step=0,noise=null;
+function hit(t,dum){
+  var g=ac.createGain();g.connect(ac.destination);
+  g.gain.setValueAtTime(dum?.5:.16,t);g.gain.exponentialRampToValueAtTime(.001,t+(dum?.28:.09));
+  if(dum){var o=ac.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(65,t+.2);o.connect(g);o.start(t);o.stop(t+.3)}
+  else{var n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noise;f.type="bandpass";f.frequency.value=2600;n.connect(f);f.connect(g);n.start(t);n.stop(t+.1)}
+}
+function beep(){
+  var t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2);
+}
+function snd(on){
+  clearInterval(loop);if(ac){ac.close();ac=null}
+  var C=window.AudioContext||window.webkitAudioContext;
+  if(on&&C){
+    ac=new C();ac.resume();
+    noise=ac.createBuffer(1,ac.sampleRate/5,ac.sampleRate);var d=noise.getChannelData(0);for(var i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    next=ac.currentTime+.05;step=0;
+    loop=setInterval(function(){
+      if(!el){snd(false);return}
+      if(document.hidden)return;
+      if(next<ac.currentTime)next=ac.currentTime+.05;
+      /* دُم تك . تك دُم . تك . */
+      while(next<ac.currentTime+.2){var k="DT.TD.T."[step++%8];if(k!=".")hit(next,k=="D");next+=.24}
+    },50);
+  }
+  var b=el&&el.querySelector(".pl-snd");
+  if(b){b.textContent=ac?"🔇 أوقف الدفوف":"🔊 شغّل الدفوف";b.setAttribute("aria-pressed",!!ac)}
 }
 function tick(){
   if(!el)return;
@@ -24364,6 +24411,7 @@ function tick(){
   if(!at){c.innerHTML="";return}
   var s=Math.max(0,Math.floor((at-Date.now()-skew)/1000));
   c.innerHTML=[[Math.floor(s/86400),"يوم"],[Math.floor(s/3600)%24,"ساعة"],[Math.floor(s/60)%60,"دقيقة"],[s%60,"ثانية"]].map(function(x){return"<div><b>"+x[0]+"</b><span>"+x[1]+"</span></div>"}).join("");
+  if(ac&&s&&s<=10)beep();
   if(!s)check();
 }
 function stores(list){
@@ -24372,21 +24420,53 @@ function stores(list){
     var p=Math.min(100,+s.progress||0),u=/^https:\/\//.test(s.logo_url||"")?s.logo_url:"";
     return'<div class="pl-st"><div class="pl-aw"></div>'+(u?'<img class="pl-lg" alt="" src="'+esc(u)+'">':'<span class="pl-lg">🏪</span>')+"<b>"+esc(s.name)+"</b><small>"+esc(s.city||"")+'</small><div class="pl-br"><i style="width:'+p+'%"></i></div><small>يجهّز للافتتاح · '+p+"%</small></div>"}).join("");
 }
-function open_(){
-  set("jk_pl","0");
-  if(!el)return;
-  var x=el;el=null;x.querySelector("h1").textContent="افتتحنا! 🎉";
+var pick="",last=null;
+function cities(r){
+  last=r;var all=r.stores||[];
+  var has=function(s,c){return String(s.city||"").trim()==c||(s.covers||[]).indexOf(c)>-1};
+  var a=r.cities&&r.cities.length?r.cities:all.reduce(function(x,s){return x.concat(s.city,s.covers||[])},[]);
+  a=a.map(function(c){return String(c||"").trim()}).filter(function(c,i,x){return c&&x.indexOf(c)==i});
+  if(a.indexOf(pick)<0)pick="";
+  var b=el.querySelector(".pl-ct"),box=b.lastChild;b.hidden=!a.length;
+  box.innerHTML=[""].concat(a).map(function(c){return'<button type="button" data-c="'+esc(c)+'" aria-pressed="'+(c==pick)+'">'+esc(c||"الكل")+"</button>"}).join("");
+  box.onclick=function(e){var t=e.target.closest("button");if(t){pick=t.getAttribute("data-c");cities(last)}};
+  var f=pick?all.filter(function(s){return has(s,pick)}):all;
+  stores(f);
+  if(pick)el.querySelector(".n").textContent=f.length?"متاجر تشمل "+pick+": "+f.length:"لا يوجد متجر يشمل "+pick+" حتى الآن";
+}
+var shown=false;
+function seen(v){try{if(v)sessionStorage.setItem("jk_op",v);return sessionStorage.getItem("jk_op")}catch(e){return null}}
+function burst(){
   for(var i=0;i<60;i++){var d=document.createElement("i");d.className="jkcf";d.style.cssText="left:"+Math.random()*100+"%;background:hsl("+Math.random()*360+",80%,55%);animation-delay:"+Math.random()*.8+"s";document.body.appendChild(d);setTimeout(d.remove.bind(d),3200)}
-  x.className="open";setTimeout(function(){x.remove();location.reload()},3200);
+}
+/* صفحة «افتتحنا»: تبقى دقيقتين من وقت الافتتاح */
+function open_(r){
+  set("jk_pl","0");
+  var ms=r.opened?r.left*1000:120000,key=String((r.at?Date.parse(r.at):at)||"off");
+  if(shown||seen()==key)return;
+  if(!el&&!(r.opened&&ms>3000))return;
+  if(!el)make();
+  if(!el)return;
+  shown=true;var x=el;snd(false);el=null;
+  x.className="done";x.scrollTop=0;
+  x.querySelector("h1").textContent="افتتحنا! 🎉";
+  x.querySelector("p").textContent="السوق مفتوح، تفضلوا";
+  var b=document.createElement("button");b.type="button";b.className="pl-in";b.textContent="ادخل السوق 🛒";x.appendChild(b);
+  burst();var again=setInterval(burst,8000),gone=false;
+  function enter(){
+    if(gone)return;gone=true;clearInterval(again);seen(key);
+    x.className="done open";setTimeout(function(){x.remove();location.reload()},2000);
+  }
+  b.onclick=enter;setTimeout(enter,ms);
 }
 function check(){
   if(busy)return;busy=true;
   ask(true).then(function(r){
     busy=false;
-    if(!r.on)return open_();
+    if(!r.on)return open_(r);
     if(r.mine){set("jk_pl","0");if(el){el.remove();el=null}return}
     set("jk_pl","1");at=r.at?Date.parse(r.at):0;skew=r.now?Date.parse(r.now)-Date.now():0;
-    if(skip)return;make();if(el){stores(r.stores||[]);tick()}
+    if(skip)return;make();if(el){cities(r);tick()}
   }).catch(function(){busy=false});
 }
 if(ls("jk_pl")=="1")make();
