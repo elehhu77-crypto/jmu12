@@ -18602,8 +18602,8 @@ var ic=function(p){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"
 var mz=function(att,c,icon,label,badge){return '<button '+att+' class="mz-t"><span class="mz-i '+c+'">'+icon+'</span><b>'+label+'</b>'+(badge?'<em>'+badge+'</em>':'')+'</button>'};
 
 var sub2=!!(window.pkCurG&&window.pkCurG(window.mgiGet()));var g='<div class="mx">'+(sub2?'':'<div class="pk-al"><span class="pk-ai">!</span><div><b>متجرك لا يظهر في قائمة المتاجر</b><small>يجب الاشتراك في باقة ليظهر متجرك للتجار.</small></div><button data-pk="1">اشترك الآن</button></div>')
-+'<div class="mx-hero"><div class="mx-row"><span class="mx-av">'+window.jkLG(t)+'</span><div class="mx-nm"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></div><span class="mx-st '+(sub2&&op?'on':'off')+'"><i></i>'+(!sub2?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span></div>'
-+'<button data-ot="1" class="mx-sw"'+(sub2?'':' disabled style="opacity:.55"')+'><span class="mx-swt"><b>'+(!sub2?'المتجر غير مفعّل':(op?'يستقبل الطلبات':'الطلبات متوقفة'))+'</b><small>'+(window.jkVfLocked&&window.jkVfLocked((T[window.mgiGet()]||{}).sid)?'بانتظار اعتماد التوثيق':!sub2?'اشترك في باقة لتفعيل متجرك':(op?'اضغط لإيقاف استقبال الطلبات':'اضغط لتفعيل استقبال الطلبات'))+'</small></span><span class="mx-tg '+(sub2&&op?'on':'')+'"><i></i></span></button></div>'
++'<div class="mx-hero"><div class="mx-row"><span class="mx-av">'+window.jkLG(t)+'</span><div class="mx-nm"><b>'+t.n+'</b><small>'+window.jkKindT(t)+'</small></div><span class="mx-st '+(sub2&&op?'on':'off')+'"><i></i>'+(window.jkVfLocked&&window.jkVfLocked((T[window.mgiGet()]||{}).sid)?'قيد المراجعة':!sub2?'غير مفعّل':(op?'مفتوح':'مغلق'))+'</span></div>'
++'<button data-ot="1" class="mx-sw"'+(sub2?'':' disabled style="opacity:.55"')+'><span class="mx-swt"><b>'+(window.jkVfLocked&&window.jkVfLocked((T[window.mgiGet()]||{}).sid)?'قيد المراجعة':!sub2?'المتجر غير مفعّل':(op?'يستقبل الطلبات':'الطلبات متوقفة'))+'</b><small>'+(window.jkVfLocked&&window.jkVfLocked((T[window.mgiGet()]||{}).sid)?'بانتظار اعتماد التوثيق':!sub2?'اشترك في باقة لتفعيل متجرك':(op?'اضغط لإيقاف استقبال الطلبات':'اضغط لتفعيل استقبال الطلبات'))+'</small></span><span class="mx-tg '+(sub2&&op?'on':'')+'"><i></i></span></button></div>'
 +'<div class="mz-g">'
 +mz('data-mgo="p"','r',sv('prd'),'المنتجات')
 +mz('data-mgo="o"','r',sv('ord'),'الفواتير',(window.moNew?orders.filter(function(o){return window.moNew(o)&&o.st==i}).length:0))
@@ -22997,8 +22997,7 @@ function call(path,opt){var a=auth();opt=opt||{};opt.headers=Object.assign({apik
   return fetch(U+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t?JSON.parse(t):null})}
 function hide(){var e=document.getElementById("jk-vfq");if(e)e.remove()}
 function hideNote(){var e=document.getElementById("jk-vfn");if(e)e.remove();document.body.classList.remove("jk-vflock")}
-/* تنبيه "اشترك الآن" لا يظهر إلا بعد اعتماد التوثيق */
-document.head.insertAdjacentHTML("beforeend","<style>body.jk-vflock #v .pk-al{display:none!important}</style>");
+
 function pending(){return want.filter(function(s){var r=rows[s.id];return r&&r.required&&r.status==="pending"})}
 window.jkVfLocked=function(id){var r=rows[String(id)];return !!(r&&r.required&&r.status!=="approved")};
 /* حالة "مغلق/مفتوح" في الواجهة تطابق قفل الخادم */
@@ -23007,19 +23006,8 @@ function syncOpen(old){want.forEach(function(w){var r=rows[w.id],o=old[w.id],loc
   try{T.forEach(function(t,i){if(!t||String(t.sid)!==w.id)return;t.op=!locked;t.o=locked?0:1;
     var e=JSON.parse(localStorage.getItem("jk_edits"))||{};if(e[i]&&"op" in e[i]){delete e[i].op;localStorage.setItem("jk_edits",JSON.stringify(e))}})}catch(x){}})}
 window.jkVfPending=function(id){var r=rows[String(id)];return !!(r&&r.required&&r.status==="pending")};
-/* تنبيه "قيد المراجعة" داخل لوحة المتجر، تحت شريط العنوان */
-function note(){
-  var v=document.getElementById("v"),p=pending(),el=document.getElementById("jk-vfn");
-  document.body.classList.toggle("jk-vflock",form&&want.some(function(w){return window.jkVfLocked(w.id)}));
-  if(!v||!form||!p.length){hideNote();return}
-  var t=want.length>1?"متجر «"+p[0].n+"» قيد المراجعة":"متجرك قيد المراجعة";
-  if(el){var h=el.querySelector("b");if(h.textContent!==t)h.textContent=t;return}
-  el=document.createElement("div");el.id="jk-vfn";el.setAttribute("role","status");
-  el.style.cssText="display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:18px;border:1px solid #F3D9A4;background:#FFF7E6;color:#6B4A00;text-align:right;direction:rtl";
-  el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b style="display:block;font-size:14.5px"></b><small style="display:block;font-size:12.5px;line-height:1.7">المتجر مغلق ولا يستقبل طلبات ولا يسجّل فواتير بيع إلى أن يتم اعتماده.</small></div>';
-  el.querySelector("b").textContent=t;
-  var bar=v.querySelector(".mg-top,.ms-bar,.em-bar");
-  if(bar)bar.parentNode.insertBefore(el,bar.nextSibling);else v.insertBefore(el,v.firstChild)}
+/* لا شريط علوي: الحالة تظهر مكان "غير مفعّل" */
+function note(){document.body.classList.toggle("jk-vflock",form&&want.some(function(w){return window.jkVfLocked(w.id)}))}
 function load(){
   if(!want.length||!auth())return;last=Date.now();
   call("/rest/v1/rpc/my_store_verifications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_stores:want.map(function(s){return s.id})})})
