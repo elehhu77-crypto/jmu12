@@ -17282,9 +17282,12 @@ function jkSusGuard(){
   /* الشخصي يفتح القطاعي فقط، والتجاري يفتح الجملة والمسوّقين والمصانع فقط (ومعاينة متجره) */
   if(tab=="store"&&T[sv]&&!window.jkHasStoreAt(sv)&&(window.jkPers()?T[sv].k!="r":T[sv].k=="r")){tab="home";sv=0}
   /* 3) تجميد لوحة تحكم المالك */
-  var mgt=(tab=="tools"||tab=="mgr"||/^mg/.test(tab)),mine=jkSusMine();
+  var mgt=(tab=="tools"||tab=="mgr"||/^mg/.test(tab)),mine=jkSusMine().filter(function(i){var t=T[i];return !(/توثيق/.test(t.sr||"")&&window.jkVfPending&&window.jkVfPending(t.sid))});
   if(mgt&&mine.length){jkSusShow(T[mine[0]])}else jkSusHide();
-  if(window.jkVfGuard){var ms=[];try{ms=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){}window.jkVfGuard(mgt,ms.filter(function(i){return T[i]&&T[i].sid}).map(function(i){return{id:String(T[i].sid),n:T[i].n}}))}}
+  if(window.jkVfGuard){var vin=(tab=="mgr"||/^mg/.test(tab)),vi=window.mgiGet?window.mgiGet():-1,vids=[vi];
+  if(tab=="tools"){try{vids=JSON.parse(localStorage.getItem("jk_managed"))||[]}catch(e){vids=[]}}
+  var vs=vids.map(function(i){return T[i]}).filter(function(t){return t&&t.sid}).map(function(t){return{id:String(t.sid),n:t.n}});
+  window.jkVfGuard(mgt&&vs.length>0,vs,vin)}}
 function jkSusHide(){var e=document.getElementById("jk-sus");if(e)e.remove();document.documentElement.classList.remove("jk-sus-on")}
 function jkSusShow(t){
   if(document.getElementById("jk-sus"))return;
@@ -18382,7 +18385,7 @@ if(d.zrm){var cd=b.closest("[data-zc]");if(cd)cd.remove();return}
 if(d.zac){var zi=document.getElementById("zci"),nm=cl(zi.value);if(!nm){zi.focus();return}var have=[].map.call(document.querySelectorAll("#nsw [data-zc]"),function(x){return x.dataset.zc});if(have.indexOf(nm)>-1){toast("المدينة مضافة مسبقًا");return}var zz=document.getElementById("shz");zz.insertAdjacentHTML("beforeend",window.shCard(nm));zi.value="";zz.lastElementChild.scrollIntoView({behavior:"smooth",block:"center"});return}
 if(d.mg!=null){mgi=+d.mg;mgt="o";go("mgr");return}
 if(d.mt){mgt=d.mt;render();return}
-if(d.ot){var tt=T[mgi];tt.op=tt.op===false;try{var e2=JSON.parse(localStorage.getItem("jk_edits"))||{};e2[mgi]=Object.assign(e2[mgi]||{},{op:tt.op});localStorage.setItem("jk_edits",JSON.stringify(e2))}catch(x){}render();return}
+if(d.ot){var tt=T[mgi];if(window.jkVfLocked&&window.jkVfLocked(tt.sid)){try{toast("المتجر مغلق إلى أن يتم اعتماد توثيقه")}catch(x){}return}tt.op=tt.op===false;try{var e2=JSON.parse(localStorage.getItem("jk_edits"))||{};e2[mgi]=Object.assign(e2[mgi]||{},{op:tt.op});localStorage.setItem("jk_edits",JSON.stringify(e2))}catch(x){}render();return}
 if(d.ep){var pp=P.find(function(p){return p.id==+d.ep});if(!pp)return;jkMod('<h3>تعديل السعر</h3><p>'+pp.n+'</p><label for="epm">طريقة البيع</label><select id="epm">'+[["c","بالكرتونة فقط"],["p","بالقطعة فقط"],["b","بالقطعة والكرتونة"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]==(pp.sm=="p"?"p":(pp.u>1?"b":"c"))?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select><label id="epl" for="epv">'+(pp.sm=="p"?"سعر القطعة (د.ل)":"سعر الكارتون (د.ل)")+'</label><input id="epv" type="number" inputmode="decimal" value="'+pp.p/1000+'"><button type="button" id="epqt"'+((pp.m>1||pp.mp>0)?" hidden":"")+' style="display:block;width:100%;text-align:right;margin:0 2px 18px;padding:2px 0;color:var(--mut);font-weight:800;font-size:14px">+ بيع بكمية مخصصة (تحديد حد أدنى للطلب)</button><div id="epqw"'+((pp.m>1||pp.mp>0)?"":" hidden")+'><label id="epql" for="epmn">'+(pp.sm=="p"?"أقل كمية للطلب (قطعة)":(pp.u>1?"أقل كمية بالكرتونة":"أقل كمية للطلب (كرتون)"))+'</label><input id="epmn" type="number" inputmode="numeric" placeholder="1" value="'+(pp.m||"")+'"></div><div id="epg"'+(pp.sm!="p"&&pp.u>1?"":" hidden")+'><label for="epu">عدد القطع في الكرتونة</label><input id="epu" type="number" inputmode="numeric" placeholder="مثال: 24" value="'+(pp.u||"")+'"><div id="epmw"'+((pp.m>1||pp.mp>0)?"":" hidden")+'><label for="epmp">أقل كمية بالقطعة</label><input id="epmp" type="number" inputmode="numeric" placeholder="1" value="'+(pp.mp||"")+'"></div></div><div class="bz-r"><button class="bz-p" id="eps" data-id="'+pp.id+'">حفظ</button><button class="bz-sw" id="esx">إلغاء</button></div>');return}
 if(b.id=="eps"){var v=parseFloat(document.getElementById("epv").value);if(!(v>0))return;if(document.getElementById("epm").value=="b"&&!(parseInt(document.getElementById("epu").value)>1)){document.getElementById("epu").focus();return}var q=P.find(function(p){return p.id==+d.id});q.p=Math.round(v*1000);var emn=parseInt(document.getElementById("epmn").value),emp=parseInt(document.getElementById("epmp").value);q.m=emn>0?emn:1;var em=document.getElementById("epm").value,eu=parseInt(document.getElementById("epu").value),eup=0;if(em=="b"){q.sm="b";q.u=eu;if(eup>0)q.up=Math.round(eup*1000);else delete q.up;if(emp>0)q.mp=emp;else delete q.mp}else{delete q.u;delete q.up;delete q.mp;if(em=="p")q.sm="p";else delete q.sm}try{JKDB.saveProduct(q)}catch(x){}
 
@@ -22992,21 +22995,51 @@ window.jkSkCards=function(n){var o="";for(var i=0;i<n;i++)o+='<div class="jk-skc
 <script>
 /* توثيق إجباري للمتجر الذي تطلبه إدارة المنصة (انظر verification.sql) */
 (function(){
-var U="https://nphzmrfblrabqkczqgka.supabase.co",K="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y",want=[],rows={},last=0,key="";
+var U="https://nphzmrfblrabqkczqgka.supabase.co",K="sb_publishable_xeuFG6N7DtZoq6PkrMQC5Q_DkfXWJ4Y",want=[],rows={},last=0,key="",form=false;
 function auth(){try{return JSON.parse(localStorage.getItem("jk_sb"))||null}catch(e){return null}}
 function call(path,opt){var a=auth();opt=opt||{};opt.headers=Object.assign({apikey:K,Authorization:"Bearer "+(a&&a.at)},opt.headers||{});
   return fetch(U+path,opt).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){return t?JSON.parse(t):null})}
 function hide(){var e=document.getElementById("jk-vfq");if(e)e.remove()}
-window.jkVfGuard=function(on,stores){
-  want=on?stores:[];if(!want.length||!auth()){hide();return}
-  var k=auth().uid+":"+want.map(function(s){return s.id}).join();
-  if(k!==key){key=k;rows={};last=0;hide()}
-  draw();
-  if(Date.now()-last<20000)return;last=Date.now();
+function hideNote(){var e=document.getElementById("jk-vfn");if(e)e.remove()}
+function pending(){return want.filter(function(s){var r=rows[s.id];return r&&r.required&&r.status==="pending"})}
+window.jkVfLocked=function(id){var r=rows[String(id)];return !!(r&&r.required&&r.status!=="approved")};
+/* حالة "مغلق/مفتوح" في الواجهة تطابق قفل الخادم */
+function syncOpen(old){want.forEach(function(w){var r=rows[w.id],o=old[w.id],locked=!!(r&&r.required&&r.status!=="approved"),was=!!(o&&o.required&&o.status!=="approved");
+  if(!locked&&!was)return;
+  try{T.forEach(function(t,i){if(!t||String(t.sid)!==w.id)return;t.op=!locked;t.o=locked?0:1;
+    var e=JSON.parse(localStorage.getItem("jk_edits"))||{};if(e[i]&&"op" in e[i]){delete e[i].op;localStorage.setItem("jk_edits",JSON.stringify(e))}})}catch(x){}})}
+window.jkVfPending=function(id){var r=rows[String(id)];return !!(r&&r.required&&r.status==="pending")};
+/* تنبيه "قيد المراجعة" داخل لوحة المتجر، تحت شريط العنوان */
+function note(){
+  var v=document.getElementById("v"),p=pending(),el=document.getElementById("jk-vfn");
+  if(!v||!p.length){hideNote();return}
+  var t=want.length>1?"متجر «"+p[0].n+"» قيد المراجعة":"متجرك قيد المراجعة";
+  if(el){var h=el.querySelector("b");if(h.textContent!==t)h.textContent=t;return}
+  el=document.createElement("div");el.id="jk-vfn";el.setAttribute("role","status");
+  el.style.cssText="display:flex;gap:12px;align-items:center;margin:0 0 14px;padding:12px 14px;border-radius:18px;border:1px solid #F3D9A4;background:#FFF7E6;color:#6B4A00;text-align:right;direction:rtl";
+  el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b style="display:block;font-size:14.5px"></b><small style="display:block;font-size:12.5px;line-height:1.7">المتجر مغلق ولا يستقبل طلبات ولا يسجّل فواتير بيع إلى أن يتم اعتماده.</small></div>';
+  el.querySelector("b").textContent=t;
+  var bar=v.querySelector(".ms-bar,.em-bar");
+  if(bar)bar.parentNode.insertBefore(el,bar.nextSibling);else v.insertBefore(el,v.firstChild)}
+function load(){
+  if(!want.length||!auth())return;last=Date.now();
   call("/rest/v1/rpc/my_store_verifications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_stores:want.map(function(s){return s.id})})})
-  .then(function(r){rows={};(r||[]).forEach(function(x){rows[x.store_id]=x});draw()}).catch(function(e){console.warn("[verify]",e)})};
+  .then(function(r){var old=rows;rows={};(r||[]).forEach(function(x){rows[x.store_id]=x});syncOpen(old);draw();try{render()}catch(e){}}).catch(function(e){console.warn("[verify]",e)})}
+/* إعادة رسم اللوحة تمسح التنبيه، فنعيده */
+var mv=document.getElementById("v");
+if(mv)new MutationObserver(function(){if(!document.getElementById("jk-vfn")&&pending().length)note()}).observe(mv,{childList:true,subtree:true});
+/* متابعة حالة التوثيق ليختفي التنبيه بعد الموافقة */
+setInterval(function(){if(!document.hidden&&pending().length)load()},30000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&pending().length)load()});
+window.jkVfGuard=function(on,stores,full){
+  want=on?stores:[];form=!!full;if(!want.length||!auth()){hide();hideNote();return}
+  var k=auth().uid+":"+want.map(function(s){return s.id}).join();
+  if(k!==key){key=k;rows={};last=0;hide();hideNote()}
+  draw();
+  if(Date.now()-last<20000)return;load()};
 function draw(){
-  var s=want.filter(function(s){var r=rows[s.id];return r&&r.required&&r.status!=="approved"})[0];
+  note();
+  var s=form&&want.filter(function(s){var r=rows[s.id];return r&&r.required&&r.status!=="approved"&&r.status!=="pending"})[0];
   if(!s){hide();return}
   var r=rows[s.id],sig=s.id+r.status+r.need_license+r.need_selfie,el=document.getElementById("jk-vfq");
   if(el&&el.dataset.s===sig)return;hide();
@@ -23045,14 +23078,12 @@ function draw(){
   ].map(function(r){return Q+r}).join("");document.head.appendChild(cs)}
   var cam='<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
   function up(id,t){return '<label class="vfq-up"><span class="vfq-pv">'+cam+'</span><span><b>'+t+'</b><small class="vfq-st">اضغط لاختيار صورة</small></span><input id="'+id+'" type="file" accept="image/*"></label>'}
-  var wait=r.status==="pending";
-  el.innerHTML='<div class="vfq-hd"><button type="button" class="vfq-bk" aria-label="رجوع">→</button><b>توثيق المتجر</b><span></span></div><div class="vfq-bd"><div class="vfq-cd"><p class="vfq-n"></p><p class="vfq-mt">'+(wait?"طلبك قيد المراجعة. ستُفتح لوحة المتجر بعد موافقة إدارة المنصة.":"إدارة المنصة تطلب توثيق متجرك للمتابعة.")+'</p><p class="vfq-why"></p></div>'
-   +(wait?'':'<div class="vfq-cd"><h4>المستندات</h4>'+(r.need_license?up("vq1","السجل التجاري أو وثيقة رسمية"):"")+up("vq2","جواز السفر")+(r.need_selfie?up("vq3","صورة شخصية"):"")+'</div><div class="vfq-cd"><h4>التعهد والتوقيع</h4><label class="vfq-ag"><input id="vqok" type="checkbox"><span>أتعهد بأن المستندات صحيحة، وأنني مخوّل باستعمالها، وسأنشر متجري في منصة جملتي وألتزم بشروطها.</span></label><div class="vfq-sg"><b>التوقيع</b><button type="button" class="vfq-cl">مسح</button></div><canvas width="600" height="220" aria-label="وقّع بإصبعك هنا"></canvas></div><div class="vfq-ft"><p class="vfq-msg" role="status"></p><button type="button" class="vfq-go">إرسال للتوثيق</button></div>')+'</div>';
+    el.innerHTML='<div class="vfq-hd"><button type="button" class="vfq-bk" aria-label="رجوع لمتاجري">→</button><b>توثيق المتجر</b><span></span></div><div class="vfq-bd"><div class="vfq-cd"><p class="vfq-n"></p><p class="vfq-mt">إدارة المنصة تطلب توثيق متجرك للمتابعة.</p><p class="vfq-why"></p></div>'
+   +'<div class="vfq-cd"><h4>المستندات</h4>'+(r.need_license?up("vq1","السجل التجاري أو وثيقة رسمية"):"")+up("vq2","جواز السفر")+(r.need_selfie?up("vq3","صورة شخصية"):"")+'</div><div class="vfq-cd"><h4>التعهد والتوقيع</h4><label class="vfq-ag"><input id="vqok" type="checkbox"><span>أتعهد بأن المستندات صحيحة، وأنني مخوّل باستعمالها، وسأنشر متجري في منصة جملتي وألتزم بشروطها.</span></label><div class="vfq-sg"><b>التوقيع</b><button type="button" class="vfq-cl">مسح</button></div><canvas width="600" height="220" aria-label="وقّع بإصبعك هنا"></canvas></div><div class="vfq-ft"><p class="vfq-msg" role="status"></p><button type="button" class="vfq-go">إرسال للتوثيق</button></div></div>';
   [].forEach.call(el.querySelectorAll(".vfq-up input"),function(f){f.onchange=function(){var x=f.files[0];if(!x)return;var p=f.parentNode,v=p.querySelector(".vfq-pv");v.style.backgroundImage="url("+URL.createObjectURL(x)+")";v.innerHTML="";p.querySelector(".vfq-st").textContent="تم اختيار الصورة، اضغط لتغييرها"}});
   el.querySelector(".vfq-n").textContent=s.n||"";
-  el.querySelector(".vfq-bk").onclick=function(){want=[];hide();try{go("home")}catch(e){location.hash="";location.reload()}};
+  el.querySelector(".vfq-bk").onclick=function(){want=[];hide();hideNote();try{go("tools")}catch(e){location.hash="";location.reload()}};
   document.body.appendChild(el);
-  if(r.status==="pending")return;
   if(r.status==="rejected")el.querySelector(".vfq-why").textContent="رُفض الطلب السابق: "+(r.note||"أعد رفع المستندات");
   var c=el.querySelector("canvas"),g=c.getContext("2d"),on=0,signed=0;
   function clear(){g.fillStyle="#fff";g.fillRect(0,0,600,220);signed=0}clear();g.lineWidth=4;g.lineCap="round";g.strokeStyle="#111";
@@ -23071,7 +23102,7 @@ function draw(){
     Promise.all([f1&&shrink(f1),shrink(f2),new Promise(function(ok){c.toBlob(ok,"image/jpeg",.9)}),f3&&shrink(f3)]).then(function(bl){
       return Promise.all(bl.map(function(x,i){return x&&call("/storage/v1/object/verification/"+P[i],{method:"POST",headers:{"Content-Type":"image/jpeg"},body:x})}))})
     .then(function(){return call("/rest/v1/rpc/submit_store_verification",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({p_store:String(s.id),p_license:P[0],p_passport:P[1],p_signature:P[2],p_selfie:P[3]})})})
-    .then(function(){r.status="pending";draw()})
+    .then(function(){r.status="pending";syncOpen({});draw();try{render()}catch(e){}})
     .catch(function(e){b.disabled=false;m.textContent="تعذر الإرسال. تأكد من الاتصال أو أعد فتح التطبيق ("+(e&&e.message)+")"})};
 }
 })();
