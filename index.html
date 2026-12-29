@@ -17070,6 +17070,15 @@ html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap #sg .p .add{position:abso
 html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap #sg .p .add svg{width:20px!important;height:20px!important;margin:0!important}
 html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap #sg .p .st{margin:8px 0 0!important;width:100%!important}
 </style>
+<style id="jk-store-find-css">
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap:not(.sv-fp) label.search.sv-s{display:none!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap .sv-cov .sv-find{position:absolute!important;left:62px!important;right:auto!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap .fp-top{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;background:var(--card);padding:calc(10px + var(--sat,env(safe-area-inset-top,0px))) 14px 10px}
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap .fp-top label.search.sv-s{flex:1;margin:0!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap .fp-x{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap .fp-x svg{width:20px;height:20px}
+html body:not(#za):not(#zb):not(#zc):not(#zd) .sv-wrap.sv-fp .sv-body{padding-top:12px!important}
+</style>
 </head>
 <body data-tab="home">
 
@@ -17441,7 +17450,7 @@ function skel(){const c='<div class="p jksk" aria-hidden="true"><i class="a"></i
 return '<style>.jksk{pointer-events:none}.jksk i{display:block;border-radius:10px;background:linear-gradient(90deg,var(--line) 25%,var(--card) 50%,var(--line) 75%);background-size:200% 100%;animation:jksk 1.3s linear infinite}.jksk .a{aspect-ratio:1}.jksk .b{height:14px;width:75%;margin-top:10px}.jksk .c{height:14px;width:45%;margin-top:8px}.jksk .d{height:38px;margin-top:10px}@keyframes jksk{from{background-position:200% 0}to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.jksk i{animation:none}}</style>'+c.repeat(4)+'<span role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">جارٍ تحميل المنتجات</span>'}
 function storeV(){const t=T[sv],ps=P.filter(p=>p.t==sv),cs=window.jkCats?window.jkCats(sv):[];if(cs.indexOf(skc)<0)skc="all";
 return `<div class="sv-wrap"><section><div class="sv-cov"><button class="sv-back" data-bk="1" aria-label="رجوع">${ic("back")}</button><button class="sv-back sv-share" data-shr="${t.n}" aria-label="مشاركة المتجر"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></button><button class="sv-back sv-menu" id="svm" aria-label="القائمة" aria-expanded="false"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div class="sv-mn" id="svmn" hidden><button type="button" data-lat="${t.lat==null?'':t.lat}" data-lng="${t.lng==null?'':t.lng}" data-nm="${encodeURIComponent(t.n||'')}" data-loc="${encodeURIComponent(t.n+' '+(t.adr||'')+' '+t.city)}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-12a7 7 0 0 0-14 0c0 6 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><span>موقع المتجر</span></button>${t.k=="w"?`<button type="button" data-dl="${sv}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.6 0 4.5 1.8 4.5 4.5"/></svg><span>الوكلاء والموزعون</span></button>`:""}<button data-shr="${t.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg><span>مشاركة المتجر</span></button><button data-cpl="${t.n}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>نسخ الرابط</span></button></div></div>
-<div class="sv-info"><div class="sv-lg">${jkLG(t)}</div><div class="sv-t"><h1>${t.n}${ic("ok")}</h1><p class="sv-sub">${[t.city,((window.jkSecs?window.jkSecs():[]).filter(x=>x[0]==t.sec)[0]||[])[1]].filter(Boolean).join(" · ")}</p></div></div></section>
+<div class="sv-info"><div class="sv-lg">${jkLG(t)}</div><div class="sv-t"><h1>${t.n}${ic("ok")}</h1><p class="sv-sub">${[t.city?"المدينة: "+t.city:"",((window.jkSecs?window.jkSecs():[]).filter(x=>x[0]==t.sec)[0]||[])[1]].filter(Boolean).join(" · ")}</p></div><span class="sv-state${(t.op===false||(t.op!==true&&!t.o))?" off":""}"><i></i>${(t.op===false||(t.op!==true&&!t.o))?"مغلق":"متاح"}</span></div></section>
 <div class="sv-body"><div class="sv-stats"><div><small>الحد الأدنى</small><b>لا يوجد</b></div><div><small>التوصيل</small><b>${window.jkShipLbl(sv,t.d)}</b></div><div><small>${pubL(ps.length)}</small><b>${ps.length}</b></div></div>
 
 <div class="sv-ship">${window.jkShip(sv).dl?'<span>'+ic("truck")+'توصيل'+'</span>':''}${window.jkShip(sv).pk?'<span>'+ic("store")+'استلام من المتجر'+'</span>':''}</div>
@@ -21079,6 +21088,22 @@ render=function(){var out=_r.apply(this,arguments);setTimeout(check,0);return ou
 setInterval(function(){if(!uiBusy())Object.keys(pend).forEach(apply)},1000);
 setTimeout(check,0);
 })();</script>
+<script type="jk/def" id="jk-store-find">
+(function(){
+/* أيقونة البحث في المتجر تفتح صفحة بحث خاصة بنفس المتجر */
+var fp=null,base=storeV,_go=go;
+var ICO='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+storeV=function(){
+  if(fp!==null&&fp===sv)return '<div class="sv-wrap sv-fp"><div class="fp-top"><button type="button" class="fp-x" aria-label="رجوع">'+ic("back")+'</button><label class="search sv-s">'+ICO+'<input id="sq" type="search" placeholder="ابحث في منتجات '+T[sv].n+'" aria-label="بحث في المتجر" value="'+String(sq).replace(/"/g,"&quot;")+'"></label></div><div class="sv-body"><div class="grid" id="sg">'+sgrid()+'</div></div></div>';
+  return base().replace('<button class="sv-back sv-menu"','<button type="button" class="sv-back sv-find" aria-label="بحث في المتجر">'+ICO+'</button><button class="sv-back sv-menu"');
+};
+go=function(t){fp=null;return _go.apply(this,arguments)};
+document.addEventListener("click",function(e){
+  if(e.target.closest(".sv-find")){fp=sv;sq="";skc="all";render();scrollTo(0,0);var q=document.getElementById("sq");if(q)q.focus()}
+  else if(e.target.closest(".fp-x")){fp=null;sq="";render();scrollTo(0,0)}
+});
+})();
+</script>
 <script id="jk-run">(function(){var G=window.__jkGate,done=0;
 function run(){var L=[].slice.call(document.querySelectorAll('script[type="jk/def"]'));G.rel=1;
  L.forEach(function(o){var n=document.createElement("script");[].forEach.call(o.attributes,function(a){if(a.name!="type")n.setAttribute(a.name,a.value)});n.text=o.text;o.parentNode.replaceChild(n,o)});
@@ -23130,6 +23155,17 @@ function draw(){
 }
 })();
 </script>
+<style id="sv-fix">
+html:root body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg),html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap,html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-body{background:var(--card)!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap #sg .p,html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-ship span{border:1px solid var(--line)!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-info .sv-t{flex:1!important;min-width:0!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-t h1{font-size:18px!important;line-height:1.4!important}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-state{flex:none;align-self:center;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;font-size:13px;font-weight:700;background:#E7F6EC;color:#157A3D}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-state i{width:8px;height:8px;border-radius:50%;background:currentColor}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-state.off{background:#F1EEED;color:#6E625F}
+html body:not(#za):not(#zb):not(#zc):not(#zd):not(#ze):not(#zf):not(#zg) .sv-wrap .sv-cov{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='64' fill='none' stroke='%23F7DC6F' stroke-opacity='.17' stroke-width='1.3' stroke-linejoin='round'%3E%3Cpath d='M28 8l18 10v20L28 48 10 38V18zM10 18l18 10 18-10M28 28v20M19 13l18 10v8'/%3E%3C/svg%3E") center top/56px 64px,radial-gradient(120% 90% at 15% 100%,rgba(247,220,111,.38),transparent 60%),linear-gradient(165deg,#4A0F0A 0%,#8F1F16 55%,#D93527 100%)!important;border-radius:0 0 34px 34px!important}
+html.sv-on body::before,body:has(.sv-wrap)::before{background:#4A0F0A!important}
+</style>
 </body>
 <script type="jk/def" id="jk-store-info">(function(){
 function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
