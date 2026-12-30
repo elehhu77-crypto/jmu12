@@ -2222,7 +2222,7 @@ setTimeout(function(){location.reload();},30);}else{window.__jkCatOk=0;window.__
 login(u);setTimeout(function(){location.reload();},250);}
 })
 .catch(function(m){err(typeof m=="string"?m:(m&&m.message)||"تعذّر الاتصال بالخادم. حاول مرة أخرى.","#lgpwb");})
-.then(function(){b.disabled=false;});});var RC={DEMO:false,SEND_URL:"",VERIFY_URL:"",HEADERS:{},LEN:6,TTL:300000,WAIT:60,MAXSEND:3,MAXTRY:5,};var R=$l("#lgr"),rs={st:"phone",ph:"",code:"",exp:0,tries:0,sent:[],tm:0,ok:false};var RF=["#rph","#rc","#rpw","#rpw2"],RB=["#rphb","#rcb","#rpb","#rp2b"];var RV={phone:{h:"استعادة كلمة المرور",p:"أدخل رقم هاتفك المسجّل وسنرسل لك رمز تحقق لإعادة تعيين كلمة المرور.",b:"إرسال الرمز",f:["#rphb"],},code:{h:"أدخل رمز التحقق",p:"",b:"تأكيد الرمز",f:["#rcb"]},pass:{h:"كلمة مرور جديدة",p:"اختر كلمة مرور جديدة لحسابك، 6 أحرف على الأقل.",b:"حفظ ودخول",f:["#rpb","#rp2b"],},};function rE(m,id){$l("#re").textContent=m||"";RB.forEach(function(s){$l(s).classList.remove("er");});if(id)$l(id).classList.add("er");}
+.then(function(){b.disabled=false;});});var RC={DEMO:false,LEN:6,TTL:300000,WAIT:60,MAXSEND:3,MAXTRY:5,};var R=$l("#lgr"),rs={st:"phone",ph:"",code:"",exp:0,tries:0,sent:[],tm:0,ok:false};var RF=["#rph","#rc","#rpw","#rpw2"],RB=["#rphb","#rcb","#rpb","#rp2b"];var RV={phone:{h:"استعادة كلمة المرور",p:"أدخل رقم هاتفك المسجّل وسنرسل لك رمز تحقق لإعادة تعيين كلمة المرور.",b:"إرسال الرمز",f:["#rphb"],},code:{h:"أدخل رمز التحقق",p:"",b:"تأكيد الرمز",f:["#rcb"]},pass:{h:"كلمة مرور جديدة",p:"اختر كلمة مرور جديدة لحسابك، 7 أحرف على الأقل.",b:"حفظ",f:["#rpb","#rp2b"],},};function rE(m,id){$l("#re").textContent=m||"";RB.forEach(function(s){$l(s).classList.remove("er");});if(id)$l(id).classList.add("er");}
 function rDig(v){return String(v||"")
 .replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;})
 .replace(/\D/g,"");}
@@ -2240,23 +2240,22 @@ function rTick(){clearInterval(rs.tm);var left=RC.WAIT,b=$l("#rrs");function u()
 }
 u();rs.tm=setInterval(function(){left--;u();},1000);}
 function rOpen(){err("");rs.ok=false;var P0=parse($l("#lgph").value||"","#lgcc");RF.forEach(function(s){$l(s).value="";});if(P0.ok){$l("#rcc").value=P0.cc;$l("#rph").value=P0.cc=="218"?"0"+P0.n:P0.n;}else $l("#rph").value="";R.hidden=false;R.scrollTop=0;rView("phone");}
-function rClose(){clearInterval(rs.tm);R.hidden=true;rs.ok=false;rs.code="";RF.forEach(function(s){$l(s).value="";});}
-function sendOtp(ph){var now=Date.now();rs.sent=rs.sent.filter(function(t){return now-t<3600000;});if(rs.sent.length>=RC.MAXSEND)return Promise.reject("تجاوزت عدد المحاولات، حاول بعد ساعة");if(RC.SEND_URL)
-return fetch(RC.SEND_URL,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},RC.HEADERS),body:JSON.stringify({phone:e164(ph)}),})
-.then(function(r){if(!r.ok)throw 0;rs.sent.push(now);},function(){throw"تعذّر إرسال الرمز، تحقق من الاتصال";},)
-.catch(function(x){throw typeof x=="string"?x:"تعذّر إرسال الرمز، حاول لاحقًا";});if(RC.DEMO){var a=new Uint32Array(1);crypto.getRandomValues(a);var c=String(100000+(a[0]%900000));rs.code=c;rs.exp=now+RC.TTL;rs.tries=0;rs.sent.push(now);setTimeout(function(){toast("رمز تجريبي: "+c);},400);return Promise.resolve();}
-return Promise.reject("خدمة الرسائل غير مفعّلة بعد");}
-function rVerify(ph,c){if(RC.VERIFY_URL)
-return fetch(RC.VERIFY_URL,{method:"POST",headers:Object.assign({"Content-Type":"application/json"},RC.HEADERS),body:JSON.stringify({phone:e164(ph),code:c}),}).then(function(r){if(!r.ok)return false;return r.json().then(function(j){return!j||j.ok!==false;},function(){return true;},);},function(){throw"تعذّر التحقق، تحقق من الاتصال";},);if(RC.DEMO){if(Date.now()>rs.exp)return Promise.reject("انتهت صلاحية الرمز، اطلب رمزًا جديدًا");if(rs.tries>=RC.MAXTRY)return Promise.reject("محاولات كثيرة، اطلب رمزًا جديدًا");rs.tries++;return Promise.resolve(c===rs.code);}
-return Promise.reject("خدمة الرسائل غير مفعّلة بعد");}
+function rClose(){clearInterval(rs.tm);R.hidden=true;rs.ok=false;rs.code="";rs.vc="";RF.forEach(function(s){$l(s).value="";});}
+function sendOtp(ph){var now=Date.now();rs.sent=rs.sent.filter(function(t){return now-t<3600000;});if(rs.sent.length>=RC.MAXSEND)return Promise.reject("تجاوزت عدد المحاولات، حاول بعد ساعة");if(!RC.DEMO)return rApi("send",{phone:e164(ph)}).then(function(){rs.sent.push(now);});if(RC.DEMO){var a=new Uint32Array(1);crypto.getRandomValues(a);var c=String(100000+(a[0]%900000));rs.code=c;rs.exp=now+RC.TTL;rs.tries=0;rs.sent.push(now);setTimeout(function(){toast("رمز تجريبي: "+c);},400);return Promise.resolve();}
+}
+var RE={sms_not_configured:"خدمة الرسائل غير مفعّلة بعد",sms_failed:"تعذّر إرسال الرسالة، حاول لاحقًا",rate_limited:"محاولات كثيرة، حاول بعد ساعة",too_many:"محاولات كثيرة، اطلب رمزًا جديدًا",invalid_or_expired:"الرمز غير صحيح أو انتهت صلاحيته",bad_phone:"رقم الهاتف غير صحيح",bad_password:"كلمة المرور يجب أن تكون 7 أحرف على الأقل"};
+function rApi(action,b){b.action=action;return fetch(JK_BASE.url+"/functions/v1/password-reset",{method:"POST",headers:{"Content-Type":"application/json",apikey:JK_BASE.key},body:JSON.stringify(b)})
+.then(function(r){return r.json().catch(function(){return{};}).then(function(j){if(r.ok&&j.ok)return true;if(j.error=="bad_code")return false;throw RE[j.error]||"تعذّر إتمام العملية، حاول لاحقًا";});},function(){throw"تعذّر الاتصال، تحقق من الإنترنت";});}
+function rVerify(ph,c){if(!RC.DEMO)return rApi("verify",{phone:e164(ph),code:c}).then(function(ok){if(ok)rs.vc=c;return ok;});if(RC.DEMO){if(Date.now()>rs.exp)return Promise.reject("انتهت صلاحية الرمز، اطلب رمزًا جديدًا");if(rs.tries>=RC.MAXTRY)return Promise.reject("محاولات كثيرة، اطلب رمزًا جديدًا");rs.tries++;return Promise.resolve(c===rs.code);}
+}
 $l("#rc").addEventListener("input",function(){this.value=rDig(this.value).slice(0,RC.LEN);});$l("#rbk").onclick=function(){if(rs.st=="code")rView("phone");else rClose();};$l("#rrs").onclick=function(){var b=this;b.disabled=true;sendOtp(rs.ph).then(function(){rTick();rView("code");toast("أعدنا إرسال الرمز");},function(x){rE(rMsg(x));b.disabled=false;},);};$l("#rf").addEventListener("submit",function(e){e.preventDefault();var b=$l("#rs"),us=rd(K,{});function done(){b.disabled=false;}
 if(rs.st=="phone"){var P1=parse($l("#rph").value,"#rcc"),ph=P1.k;if(!P1.ok)return rE(bad(P1.cc),"#rphb");rs.ph=ph;b.disabled=true;sendOtp(ph)
 .then(function(){rView("code");},function(x){rE(rMsg(x));},)
 .then(done,done);}else if(rs.st=="code"){var c=rDig($l("#rc").value);if(c.length!=RC.LEN)return rE("أدخل الرمز المكوّن من "+RC.LEN+" أرقام","#rcb");b.disabled=true;rVerify(rs.ph,c)
 .then(function(ok){if(ok){rs.ok=true;rView("pass");}else rE("الرمز غير صحيح","#rcb");},function(x){rE(rMsg(x));},)
-.then(done,done);}else{var p1=$l("#rpw").value,p2=$l("#rpw2").value,ph2=rs.ph;if(!rs.ok||!us[ph2])return rE("انتهت الجلسة، ابدأ من جديد");if(p1.length<6)return rE("كلمة المرور 6 أحرف على الأقل","#rpb");if(p1!=p2)return rE("كلمتا المرور غير متطابقتين","#rp2b");b.disabled=true;hash(p1)
-.then(function(h){var u2=rd(K,{});if(!u2[ph2])throw 0;u2[ph2].h=h;wr(K,u2);var nm=u2[ph2].name;rClose();$l("#lgpw").value="";login({ph:ph2,name:nm});})
-.catch(function(){rE("تعذّر حفظ كلمة المرور");})
+.then(done,done);}else{var p1=$l("#rpw").value,p2=$l("#rpw2").value,ph2=rs.ph;if(!rs.ok)return rE("انتهت الجلسة، ابدأ من جديد");if(p1.length<7)return rE("كلمة المرور 7 أحرف على الأقل","#rpb");if(p1!=p2)return rE("كلمتا المرور غير متطابقتين","#rp2b");b.disabled=true;rApi("reset",{phone:e164(ph2),code:rs.vc,password:p1})
+.then(function(ok){if(!ok)throw RE.invalid_or_expired;rs.vc="";rClose();$l("#lgpw").value="";toast("تم تغيير كلمة المرور، سجّل الدخول بها");})
+.catch(function(x){rE(rMsg(x));})
 .then(done,done);}
 });$l("#lgfp").onclick=rOpen;var _a=acctV;acctV=function(){var s=rd(SS,{}),h=_a().replace("<b>حسابي</b>","<b>"+(s.name||"حسابي").replace(/[<>&]/g,"")+"</b>");return(h+
 '<button class="acr" data-lo="1"'+
