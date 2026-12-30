@@ -2,6 +2,7 @@
   "name": "jumlatikr-app",
   "version": "1.0.0",
   "private": true,
+  "scripts": { "build": "node tools/build.mjs" },
   "dependencies": {
     "jsqr": "1.4.0",
     "@zxing/library": "0.21.3",
