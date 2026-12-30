@@ -411,6 +411,33 @@ window.fetch=function(input,init){
   return F.call(window,input,n);
 };
 })();</script>
+<script id="jk-rate-gate">(function(){
+/* منظّم القراءة: حد الخادم store-api لكل مستخدم 240 قراءة و30 لكل دالة RPC في الدقيقة.
+   ننتظر في طابور قبل بلوغ الحد، وإن وصل 429 ننتظر انتهاء النافذة ثم نعيد المحاولة. عمليات الكتابة لا تمر هنا. */
+var F=window.fetch;if(!F)return;
+var GW="https://nphzmrfblrabqkczqgka.supabase.co/functions/v1/store-api",WIN=61000,B={};
+var READ_RPC=/^\/rest\/v1\/rpc\/(my_dashboard|my_store_stats|my_counters|catalog_(products|stores)\w*page\w*)$/;
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+function slot(k,max){
+  var b=B[k]||(B[k]={t:[],until:0}),now=Date.now();
+  while(b.t.length&&now-b.t[0]>=WIN)b.t.shift();
+  var wait=b.until>now?b.until-now:b.t.length>=max?b.t[0]+WIN-now:0;
+  if(wait>0)return sleep(wait).then(function(){return slot(k,max)});
+  b.t.push(now);return Promise.resolve(b);
+}
+window.fetch=function(input,init){
+  var o=init||{},q=null;
+  if(input===GW&&typeof o.body==="string"){try{q=JSON.parse(o.body)}catch(e){}}
+  var rpc=q&&q.m==="POST"&&READ_RPC.test(q.p);
+  if(!q||!(q.m==="GET"||rpc))return F.call(window,input,init);
+  var k=rpc?q.p:"get",max=rpc?25:200;
+  function go(n){return slot(k,max).then(function(b){
+    return F.call(window,input,init).then(function(r){
+      if(r.status!==429||n>=2)return r;
+      b.until=Date.now()+WIN;return go(n+1)})})}
+  return go(0);
+};
+})();</script>
 <script id="jk-batch10">(function(){
 /* كل قراءة قوائم تُجلب على دفعات أقصاها 10 سجلات حتى آخر سجل */
 var F=window.fetch,SB="https://nphzmrfblrabqkczqgka.supabase.co",N=50,WAIT=[5000,15000,40000];
@@ -670,6 +697,7 @@ var URL_="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7
 /* ---------- بوابة السيرفر (Edge Function: store-api) ---------- */
 var USE_GW=true,GWU=URL_+"/functions/v1/store-api";
 
+var ORD_BULK=/^\/rest\/v1\/orders\?select=[^&]+&order=id\.desc&limit=200&id=lt\.\d+$/;
 var PUR_RPC=/^\/rest\/v1\/rpc\/(stock_check|set_order_buyer_store|store_purchases|receive_purchase|my_dashboard|custody_list|custody_give|custody_pay|dist_sales_list|dist_sale_add|accept_policy)$|^\/rest\/v1\/orders\?select=buyer_store_id,received_at&/;
 
 function gwAuthBody(p,body){return JSON.stringify({a:"auth",p:p,b:body})}
@@ -1069,7 +1097,7 @@ function api(method,path,body,prefer){
 function apiRaw(method,path,body,prefer,retried){
   if(isOffline()&&method!=="GET")return Promise.reject({message:MSG_OFF,offline:1,status:0});
   /* دوال المشتريات تُستدعى مباشرة (ليست ضمن قائمة store-api) */
-  return (PUR_RPC.test(path)?fetch(URL_+path,{method:method,headers:hdr(),body:method==="GET"?undefined:JSON.stringify(body||{})}):fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)})).then(function(r){
+  return (PUR_RPC.test(path)||ORD_BULK.test(path)?fetch(URL_+path,{method:method,headers:hdr(),body:method==="GET"?undefined:JSON.stringify(body||{})}):fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)})).then(function(r){
     if(r.status==401&&!retried&&AUTH)return refreshAsync().then(function(){return apiRaw(method,path,body,prefer,true)});
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var er=j||{message:"HTTP "+r.status};try{if(er.status==null)er.status=r.status}catch(e0){}throw er}return j})})}
 window.jkSid=sidOf;
@@ -1209,7 +1237,8 @@ function pbChunk(ids,since){return shipFetch(ids).then(function(){return directP
    بعد أول جلب كامل في الجلسة نحفظ أحدث updated_at، والتحديثات الدورية تجلب ما تغيّر بعده فقط وتدمجه.
    الحذف لا يظهر في updated_at، لذلك نعيد جلباً كاملاً كل PB_FULL_MS للمطابقة. */
 var PB_FULL_MS=15*60*1000;
-function pbDeltaOk(){return !!PB.since&&PB.fullAt&&Date.now()-PB.fullAt<PB_FULL_MS}
+/* لا نكتفي بالمعدّل بعد آخر جلب: إن كانت النسخة المحلية ناقصة تبقى المتاجر بلا منتجات. نجلب كاملاً دائماً */
+function pbDeltaOk(){return false}
 function pbBump(rows){var m=PB.since||"";(rows||[]).forEach(function(r){if(r&&r.updated_at&&r.updated_at>m)m=r.updated_at});if(m)PB.since=m}
 function pbBase(ps){return(SNAP&&SNAP.prods)||PREV[ps.products]||[]}
 function pbChunks(ids,since){
@@ -2018,11 +2047,11 @@ function moreOrders(size){
     ORD_CUR=cur;if(rows.length<size)ORD_END=1;
     orders.sort(function(a,b){return b.id-a.id});
     ORD_BUSY=0;return add},function(e){ORD_BUSY=0;throw e})}
-/* للمالية: كل الفواتير الأقدم على دفعات من 10 حتى تكتمل الأرقام */
+/* للمالية: كل الفواتير الأقدم على دفعات من 200 مباشرة من قاعدة البيانات (خارج حد store-api) حتى تكتمل الأرقام */
 function allOrders(){
   if(ORD_END||ORD_CUR==null||!ME||isOffline())return Promise.resolve();
   if(ORD_BUSY)return new Promise(function(r){setTimeout(r,500)}).then(allOrders);
-  return moreOrders(10).then(allOrders)}
+  return moreOrders(200).then(allOrders)}
 function loadOrders(){
   if(!ME)return[];load();
   var rows=fetchOrders(true);
@@ -2250,7 +2279,24 @@ async function idPh(raw){if(window.__jkScan)return{ph:raw};var d=String(raw||"")
 window.addEventListener("online",function(){bar();Object.keys(OUT).forEach(function(k){OUT[k]._retryAt=0});try{watch();poll()}catch(e){}});
 window.addEventListener("offline",bar);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bar);else bar();
-window.JKDB={flushOrders:watch,findStore:function(v){try{v=decodeURIComponent(v)}catch(e){}v=String(v).toLowerCase();
+/* السحب للتحديث: كل صفحة تجلب بياناتها هي فقط. ترجع قائمة النطاقات التي يعاد رسمها */
+var PG_CAT={c:1},PG={home:PG_CAT,store:PG_CAT,prods:PG_CAT,cart:PG_CAT,fol:PG_CAT,orders:{o:1},
+  mfin:{c:1,o:1,lz:["ledger","invoices"],f:["cust","pp"]},mdb:{lz:["ledger"],f:["cust"]},mcu:{lz:["ledger"],f:["cust","reqs"]},
+  mpr:{c:1,f:["pp"]},mct:{c:1},mgp:{c:1,f:["pp"]},wallet:{lz:["wallet"],f:["wal"]},prof:{f:["prof"]},acct:{f:["prof","notes"]}};
+var PG_F={cust:"/rest/v1/store_customers?select=*&order=id",pp:"/rest/v1/product_private?select=*",reqs:"/rest/v1/customer_requests?select=*&order=id",prof:"/rest/v1/profiles?select=*",notes:"/rest/v1/notifications?select=*&is_read=eq.false&order=created_at.desc&limit=10",wal:WALP};
+function refreshPage(t){
+  var c=PG[t]||(!ME?PG_CAT:/^(tools|mg)/.test(t)?{c:1,me:1,o:1}:{me:1});
+  if(!ME&&!c.c)return Promise.resolve([]);
+  var sc=c.c?(c.me?"catalog+me":"catalog"):c.me?"me":null;
+  return Promise.resolve(sc?refreshAll(sc):null).then(function(){
+    if(!ME)return;
+    load();
+    return Promise.all((c.lz||[]).map(lzFetch).concat((c.f||[]).map(function(n){
+      return directPrefetch(PG_F[n]).then(function(r){r=r||[];PREV[PG_F[n]]=r;SNAP[n]=n==="wal"?(r[0]||{balance:0}):r.slice()})})))
+      .then(function(){wqOverlay();VIEW={};UC={}})
+  }).then(function(){return c.o&&ME?refreshAll("orders"):null}).then(function(){
+    var out=[];if(sc)out.push(sc);else if(c.f||c.lz)out.push("me");if(c.o&&ME)out.push("orders");return out})}
+window.JKDB={refreshPage:refreshPage,flushOrders:watch,findStore:function(v){try{v=decodeURIComponent(v)}catch(e){}v=String(v).toLowerCase();
     return directPrefetchPage(ST_PATH+"&limit=1&"+(/^\d+$/.test(v)?"store_no=eq."+("00"+(+v)).slice(-Math.max(3,String(+v).length)):"slug=eq."+encodeURIComponent(v))).then(stMerge)},storesMore:stMore,storesAll:stAll,storesDone:function(c,q){return !!(ST.all||(ST.cur[stKeyOf(c,q)]||{}).end)},catHit:catHit,catNext:catNext,catDone:function(c,y){return catQ(c,y).end},page:pbPage,allOrders:allOrders,moreActive:moreActive,activeHasMore:function(){return !ACT_END},moreStores:pbMore,walletFresh:walletFresh,need:pbNeed,needAll:pbAll,has:pbHas,outbox:function(){return Object.keys(OUT).length+WQ.length},syncMe:function(){ME=AUTH?{uid:AUTH.uid}:null},idPh:idPh,byNo:byNo,myNo:myNo,refresh:refreshAll,user:userAsync,userPeek:userPeek,userAsync:userAsync,saveProduct:saveProduct,cities:citiesList,plans:plansList,auth:auth,loadOrders:loadOrders,ordersTotalText:ordTotalText,serverDebt:function(){return SRV_DEBT},refreshOrdersCount:ordCount,moreOrders:moreOrders,ordersHasMore:function(){return !ORD_END&&ORD_CUR!=null},ordersBusy:function(){return !!ORD_BUSY},flush:function(){return Q},get failed(){return failed},me:function(){return ME}};
 })();
 </script>
@@ -2311,7 +2357,7 @@ function refreshRemoteConfig(){return Promise.all([loadAll("app_settings?select=
  function apply(){if(window.jkAD){var a=jkAds(window.__jkIMG);jkAD.length=0;a.forEach(function(x){jkAD.push(x)})}dom();try{if(typeof render=="function")render()}catch(e){}}
  if(document.readyState=="complete")apply();else window.addEventListener("load",apply)
 }).catch(function(){if(window.jkAdsFail||!(window.jkAdsPending()||window.jkTextsPending()||pending()))return;window.jkAdsFail=1;function off(){trust();try{if(typeof render=="function")render()}catch(e){}}if(document.readyState=="complete")off();else window.addEventListener("load",off)});}
-var rcAt=0;function rcNow(){if(document.hidden||navigator.onLine===false||Date.now()-rcAt<10000)return;rcAt=Date.now();refreshRemoteConfig()}
+var rcAt=0;window.jkRefreshRemote=function(){if(navigator.onLine===false)return Promise.resolve();rcAt=Date.now();return refreshRemoteConfig()};function rcNow(){if(document.hidden||navigator.onLine===false||Date.now()-rcAt<10000)return;rcAt=Date.now();refreshRemoteConfig()}
 rcNow();setInterval(rcNow,600000);document.addEventListener("visibilitychange",rcNow);window.addEventListener("online",rcNow);
 })();
 </script>
@@ -10384,8 +10430,6 @@ document.addEventListener("touchmove",function(e){
 document.addEventListener("touchend",function(){
   if(!on||busy){on=false;return}on=false;
   if(dy*.5>=TH/1.4)refresh();else hide()},{passive:true});
-var CAT={home:1,prods:1,store:1,fol:1,cart:1},ORD={orders:1};
-function scopeOf(){var t;try{t=tab}catch(e){t="home"}return CAT[t]?"catalog":ORD[t]?"orders":(t=="tools"||t=="mgr")?"catalog+me":"me"}
 function apply(sc){
   var jl=function(k){return JSON.parse(localStorage.getItem(k))||[]};
   if(sc.indexOf("catalog")>-1){
@@ -10400,17 +10444,19 @@ window.jkApplyScope=apply;
 /* بعد تغيير نوع الحساب: إعادة جلب المتاجر والمنتجات حسب صلاحيات السيرفر */
 window.jkReloadCatalog=function(){if(!(window.JKDB&&JKDB.refresh))return;try{JKDB.refresh("catalog").then(function(){try{apply("catalog")}catch(x){console.error(x)}},function(){})}catch(x){}};
 function refresh(){
-  /* تحديث بيانات السيرفر فقط، دون إعادة تحميل الصفحة (الإعلانات والبانر لا تتأثر) */
+  /* تحديث بيانات السيرفر والإعلانات، دون إعادة تحميل الصفحة */
   if(!(window.JKDB&&JKDB.refresh)){location.reload();return}
   busy=true;var t0=Date.now(),fin=false;
   try{window.jkForceFresh&&window.jkForceFresh()}catch(e){}
   el.style.transition="transform .2s,opacity .2s";el.style.opacity=1;el.style.transform="translateY(66px)";el.classList.add("spin");
   var done=function(){if(fin)return;fin=true;
     setTimeout(function(){el.classList.remove("spin");hide();busy=false},Math.max(0,1200-(Date.now()-t0)))};
-  var sc=scopeOf(),p;try{p=JKDB.refresh(sc)}catch(x){p=Promise.reject(x)}
-  p.then(function(){try{apply(sc)}catch(x){console.error(x);location.reload();return}done()},
+  var t="home";try{t=tab}catch(e){}
+  var rc=t==="home"&&window.jkRefreshRemote?window.jkRefreshRemote():null; /* الإعلانات تظهر في الرئيسية فقط */
+  var p;try{p=JKDB.refreshPage(t)}catch(x){p=Promise.reject(x)}
+  Promise.all([p,rc]).then(function(a){try{a[0].forEach(apply)}catch(x){console.error(x);location.reload();return}try{toast("تم التحديث")}catch(x){}done()},
     function(){try{toast("تعذّر التحديث، تحقق من الاتصال")}catch(x){}done()});
-  setTimeout(done,2500)}
+  setTimeout(done,15000)}
 /* بعد إعادة التحميل: ارجع لنفس الصفحة */
 window.addEventListener("load",function(){setTimeout(function(){
   try{var t=sessionStorage.getItem("jk_ptr_tab");sessionStorage.removeItem("jk_ptr_tab");
