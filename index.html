@@ -703,6 +703,8 @@ var URL_="https://nphzmrfblrabqkczqgka.supabase.co",KEY="sb_publishable_xeuFG6N7
 /* ---------- بوابة السيرفر (Edge Function: store-api) ---------- */
 var USE_GW=true,GWU=URL_+"/functions/v1/store-api";
 
+/* الحساب المصرفي ومحفظة المبيعات: مباشرة إلى Supabase (ليست ضمن قائمة store-api، والحماية بسياسات RLS) */
+var WAL_DIRECT=/^\/rest\/v1\/(store_bank_accounts|store_bank_change_requests|store_sales_ledger|app_admins|rpc\/(store_sales_balance|request_sales_payout|review_sales_payout|review_bank_change))(\?|$)/;
 var ORD_BULK=/^\/rest\/v1\/orders\?select=[^&]+&order=id\.desc&limit=200&id=lt\.\d+$/;
 var PUR_RPC=/^\/rest\/v1\/rpc\/(stock_check|set_order_buyer_store|store_purchases|receive_purchase|my_dashboard|custody_list|custody_give|custody_pay|dist_sales_list|dist_sale_add|accept_policy)$|^\/rest\/v1\/orders\?select=buyer_store_id,received_at&/;
 
@@ -1103,7 +1105,7 @@ function api(method,path,body,prefer){
 function apiRaw(method,path,body,prefer,retried){
   if(isOffline()&&method!=="GET")return Promise.reject({message:MSG_OFF,offline:1,status:0});
   /* دوال المشتريات تُستدعى مباشرة (ليست ضمن قائمة store-api) */
-  return (PUR_RPC.test(path)||ORD_BULK.test(path)?fetch(URL_+path,{method:method,headers:hdr(),body:method==="GET"?undefined:JSON.stringify(body||{})}):fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)})).then(function(r){
+  return (PUR_RPC.test(path)||ORD_BULK.test(path)||WAL_DIRECT.test(path)?fetch(URL_+path,{method:method,headers:hdr(),body:method==="GET"?undefined:JSON.stringify(body||{})}):fetch(GWU,{method:"POST",headers:hdr(),body:gwBody(method,path,body,prefer)})).then(function(r){
     if(r.status==401&&!retried&&AUTH)return refreshAsync().then(function(){return apiRaw(method,path,body,prefer,true)});
     return r.text().then(function(t){var j=null;try{j=t?JSON.parse(t):null}catch(e){}if(!r.ok){var er=j||{message:"HTTP "+r.status};try{if(er.status==null)er.status=r.status}catch(e0){}throw er}return j})})}
 window.jkSid=sidOf;
