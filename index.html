@@ -2027,7 +2027,7 @@ function o2l(r){
     dt:Date.parse(r.created_at),tm:r.pickup_slot,code:r.pickup_code,cy:r.city,cu:{name:r.customer_name,ph:r.customer_phone},
     ac:r.accepted?1:0,rj:r.rejected?1:0,mi:r.is_manual?1:0,led:1,_sv:1}}
 function osig(o){return o.s+"|"+(o.ac?1:0)+"|"+(o.rj?1:0)}
-var ORD_CUR=null,ORD_END=0,ORD_BUSY=0,ORD_TOTAL=null,ORD_CT=0,SRV_DEBT=null;
+var ORD_FULL=null,ORD_CUR=null,ORD_END=0,ORD_BUSY=0,ORD_TOTAL=null,ORD_CT=0,SRV_DEBT=null;
 /* إجمالي عدد الفواتير الحقيقي (الصفحة الأولى فقط 10): دالة orders_count في القاعدة (06_orders_count.sql) */
 function ordCount(){
   if(!ME||isOffline()||Date.now()-ORD_CT<8000)return;ORD_CT=Date.now();
@@ -2082,7 +2082,7 @@ function moreOrders(size){
 function allOrders(){
   if(ORD_END||ORD_CUR==null||!ME||isOffline())return Promise.resolve();
   if(ORD_BUSY)return new Promise(function(r){setTimeout(r,500)}).then(allOrders);
-  return moreOrders(200).then(allOrders)}
+  return moreOrders(200).then(function(){if(ORD_END){ORD_FULL={u:swrUid(),t:Date.now()};return}return allOrders()})}
 function loadOrders(){
   if(!ME)return[];load();
   var rows=fetchOrders(true);
@@ -2093,6 +2093,10 @@ function loadOrders(){
   L.forEach(function(o){SIG[o.id]=osig(o)});
   rows.forEach(function(r){var q=r&&r.request_id;if(q&&OUT[q]&&!OUT[q]._busy)delete OUT[q]});
   Object.keys(OUT).forEach(function(k){if(!OUT[k]._sv)L.unshift(OUT[k])});
+  /* الفواتير القديمة المجلوبة للمالية تبقى 10 دقائق، حتى لا تُجلب كلها من جديد بعد كل تحديث */
+  if(ORD_FULL&&ORD_FULL.u===swrUid()&&Date.now()-ORD_FULL.t<6e5&&typeof orders!="undefined"){
+    var has={};L.forEach(function(o){has[o.id]=1});
+    orders.forEach(function(o){if(!has[o.id]&&!o._pending&&ORD_CUR!=null&&+o.id<ORD_CUR)L.push(o)});ORD_END=1}
   outSave();return L}
 function isMine(i){return B.jk_managed().indexOf(i)>-1}
 function queueOrder(o){
@@ -7622,25 +7626,18 @@ function obs(){if(io){io.disconnect();io=null}
   io=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting){io.disconnect();go()}},{rootMargin:"400px"});
   io.observe(el)}
 render=function(){_r.apply(this,arguments);try{obs()}catch(e){}try{fin()}catch(e){}}})();
-var FIN_RUN=0,FIN_FAIL=0,FIN_ERR="",FIN_T0=0;
+var FIN_RUN=0,FIN_FAIL=0,FIN_ERR="";
 function fin(){
   var box=document.querySelector("#v .bz.fx");
   if(!box||!window.JKDB||!JKDB.allOrders||!JKDB.ordersHasMore||!JKDB.ordersHasMore())return;
   var on=navigator.onLine!==false&&!FIN_FAIL;
-  if(on&&!FIN_T0){FIN_T0=Date.now();setTimeout(function(){if(FIN_RUN&&document.querySelector("#v .bz.fx")){var y=scrollY;render();scrollTo(0,y)}},3100)}
-  if(on&&Date.now()-FIN_T0<3000&&window.jkSkel){
-    var k=document.createElement("div");k.className="fx-sk";k.setAttribute("aria-busy","true");k.setAttribute("aria-label","جاري التحميل");
-    [].slice.call(box.children,1).forEach(function(c){c.style.display="none"});
-    box.appendChild(k);jkSkel(k,4,96);
-  }else{
   var w=document.createElement("p");w.className="fx-n fx-warn";
   w.textContent=navigator.onLine===false||FIN_FAIL?"الأرقام غير مكتملة: تعذّر تحميل كل الفواتير"+(FIN_ERR?" ("+FIN_ERR+")":"")+". اضغط هنا لإعادة المحاولة.":"جاري تحديث الأرقام…";
   box.insertBefore(w,box.children[1]||null);
   if(FIN_FAIL)w.onclick=function(){FIN_FAIL=0;render()};
-  }
   if(FIN_RUN||Date.now()-FIN_FAIL<30000||navigator.onLine===false)return;
   FIN_RUN=1;
-  JKDB.allOrders().then(function(){FIN_RUN=0;FIN_FAIL=0;FIN_T0=0;var y=scrollY;render();scrollTo(0,y)},function(e){FIN_RUN=0;FIN_T0=0;FIN_FAIL=Date.now();FIN_ERR=String((e&&(e.status||e.code||e.message))||"").slice(0,60);console.error("[jk] allOrders",e);var y=scrollY;render();scrollTo(0,y)})}
+  JKDB.allOrders().then(function(){FIN_RUN=0;FIN_FAIL=0;var y=scrollY;render();scrollTo(0,y)},function(e){FIN_RUN=0;FIN_FAIL=Date.now();FIN_ERR=String((e&&(e.status||e.code||e.message))||"").slice(0,60);console.error("[jk] allOrders",e);var y=scrollY;render();scrollTo(0,y)})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-of]");if(!b)return;e.stopPropagation();window.jkOF=b.dataset.of;render()},true);
 })();
 </script>
@@ -9207,10 +9204,15 @@ function card(p,on){
 var nOut=ps.filter(function(p){return p.st===0||(p.oos&&!(p.st>0))}).length;
 ps=ps.slice().sort(function(a,b){return (b.st===0||b.oos?1:0)-(a.st===0||a.oos?1:0)});
 var rows=ps.map(function(p){return card(p,true)}).join("")+hs.map(function(p){return card(p,false)}).join("");
-return '<div class="bz pp">'+top('المنتجات ('+(ps.length+hs.length)+')','mgm')
+/* منتجات المتجر لم تصل بعد من السيرفر: بطاقات تحميل بدل "لا توجد منتجات" */
+var wait=!ps.length&&!hs.length&&window.JKDB&&JKDB.has&&T[i]&&typeof T[i].sid=="number"&&!JKDB.has(i);
+if(wait){JKDB.need([i]);var B=function(w,h,m){return '<i class="jk-b" style="width:'+w+';height:'+h+'px;margin-top:'+(m||0)+'px"></i>'};
+var sk='<div class="jpc" aria-hidden="true"><div class="jpc-m"><i class="jk-b jpc-th"></i><div class="jpc-t">'+B("55%",14)+B("40%",11,10)+B("25%",14,10)+'</div><div class="jpc-s">'+B("52px",30)+'</div></div></div>';
+rows=sk+sk+sk+sk}
+return '<div class="bz pp">'+top('المنتجات'+(wait?'':' ('+(ps.length+hs.length)+')'),'mgm')
 +'<div class="pp-bar"><button class="pp-add" data-ap="1">'+PL+'إضافة منتج</button><button class="pp-cat" data-cats="1" aria-label="الأقسام">'+GR+'الأقسام'+(cn?'<em>'+cn+'</em>':'')+'</button></div>'
 +(nOut?'<div role="alert" style="margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#FDECEA;color:#C62A1B;font-weight:700">⚠ منتجات نفد مخزونها: '+nOut+'. حدّث المخزون لتظهر للزبائن من جديد.</div>':'')
-+((ps.length||hs.length)?'<div class="jpc-l">'+rows+'</div>':'<div class="pp-em" style="border:1px solid var(--line)!important;border-radius:20px!important"><span>'+BX+'</span><b>لا توجد منتجات بعد</b><p>أضف أول منتج ليظهر لدى التجار في متجرك.</p></div>')+'</div>'}
++((wait||ps.length||hs.length)?'<div class="jpc-l"'+(wait?' role="status" aria-label="جاري تحميل المنتجات"':'')+'>'+rows+'</div>':'<div class="pp-em" style="border:1px solid var(--line)!important;border-radius:20px!important"><span>'+BX+'</span><b>لا توجد منتجات بعد</b><p>أضف أول منتج ليظهر لدى التجار في متجرك.</p></div>')+'</div>'}
 function catPage(){var i=window.mgiGet(),cs=window.jkCats(i),ps=P.filter(function(p){return p.t==i});
 var none=ps.filter(function(p){return !p.cat||cs.indexOf(p.cat)<0});
 function card(n,L,del){var u=del&&window.jkCatImg?window.jkCatImg(i,n):"",q=String(n).replace(/&/g,"&amp;").replace(/"/g,"&quot;");return '<div class="cu-c"><div class="oh">'+(del?'<button type="button" class="jkct-pick" data-ci="'+q+'" aria-label="صورة القسم">'+(u?'<img src="'+u+'" alt="">':'<span>+ صورة</span>')+'</button>':'')+'<b style="flex:1">'+n+'</b><b style="color:var(--mut)">'+L.length+' منتج</b></div>'+(L.length?'<small style="color:var(--mut)">'+L.map(function(p){return p.n}).join("، ")+'</small>':'')+(del?'<div class="cu-a"><button data-cd="'+n+'">حذف القسم</button></div>':'')+'</div>'}
@@ -11134,7 +11136,11 @@ function choose(wallet,bank){var o=el("div",null,"position:fixed;inset:0;backgro
  k.appendChild(btn("حسابي المصرفي",function(){o.remove();bank()},alt));
  k.appendChild(btn("إلغاء",function(){o.remove()},";background:transparent;color:inherit;opacity:.65"));
  o.onclick=function(e){if(e.target===o)o.remove()};o.appendChild(k);pg.appendChild(o)}
-function load(sid){var b=body;b.textContent="جاري التحميل…";
+/* هيكل تحميل بشكل بطاقة الرصيد وسجل العمليات (بنفس وميض .jk-b المستعمل في باقي الصفحات) */
+function skel(){function B(w,h,m){return '<i class="jk-b" style="width:'+w+';height:'+h+'px;margin-top:'+(m||0)+'px"></i>'}
+ var row='<div style="'+CARD+';display:flex;justify-content:space-between;align-items:center;gap:10px"><span style="flex:1">'+B("55%",14)+B("30%",10,10)+'</span><span style="width:64px">'+B("100%",14)+'</span></div>';
+ return '<div role="status" aria-label="جاري التحميل"><div style="'+CARD+';border-radius:20px;padding:20px;margin-top:20px">'+B("45%",12)+B("35%",34,12)+B("100%",48,16)+'</div>'+B("30%",15,18)+'<div style="margin-top:12px">'+row+row+row+'</div></div>'}
+function load(sid){var b=body;b.innerHTML=skel();
  Promise.all([req("POST","rpc/store_sales_balance",{p_store:sid}),req("GET","store_sales_ledger?select=*&store_id=eq."+sid+"&order=id.desc&limit=50")]).then(function(r){
   var bal=+r[0]||0,L=r[1]||[],wait=L.some(function(x){return x.status=="pending"});b.textContent="";
   var c=el("div",null,"background:#D63323;color:#fff;border-radius:20px;padding:20px;margin-top:20px");
