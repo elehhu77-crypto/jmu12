@@ -7589,10 +7589,16 @@ var FIN_RUN=0,FIN_FAIL=0,FIN_ERR="";
 function fin(){
   var box=document.querySelector("#v .bz.fx");
   if(!box||!window.JKDB||!JKDB.allOrders||!JKDB.ordersHasMore||!JKDB.ordersHasMore())return;
+  if(navigator.onLine!==false&&!FIN_FAIL&&window.jkSkel){
+    var k=document.createElement("div");k.className="fx-sk";k.setAttribute("aria-busy","true");k.setAttribute("aria-label","جاري التحميل");
+    [].slice.call(box.children,1).forEach(function(c){c.style.display="none"});
+    box.appendChild(k);jkSkel(k,4,96);
+  }else{
   var w=document.createElement("p");w.className="fx-n fx-warn";
-  w.textContent=navigator.onLine===false||FIN_FAIL?"الأرقام غير مكتملة: تعذّر تحميل كل الفواتير"+(FIN_ERR?" ("+FIN_ERR+")":"")+". اضغط هنا لإعادة المحاولة.":"جاري تحميل كل الفواتير، الأرقام غير مكتملة بعد…";
+  w.textContent=navigator.onLine===false||FIN_FAIL?"الأرقام غير مكتملة: تعذّر تحميل كل الفواتير"+(FIN_ERR?" ("+FIN_ERR+")":"")+". اضغط هنا لإعادة المحاولة.":"الأرقام غير مكتملة.";
   box.insertBefore(w,box.children[1]||null);
   if(FIN_FAIL)w.onclick=function(){FIN_FAIL=0;render()};
+  }
   if(FIN_RUN||Date.now()-FIN_FAIL<30000||navigator.onLine===false)return;
   FIN_RUN=1;
   JKDB.allOrders().then(function(){FIN_RUN=0;FIN_FAIL=0;var y=scrollY;render();scrollTo(0,y)},function(e){FIN_RUN=0;FIN_FAIL=Date.now();FIN_ERR=String((e&&(e.status||e.code||e.message))||"").slice(0,60);console.error("[jk] allOrders",e);var y=scrollY;render();scrollTo(0,y)})}
