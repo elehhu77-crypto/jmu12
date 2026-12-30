@@ -112,7 +112,13 @@ function dropCatalogCache(){drop("jk_swr_v3");drop("jk_swr_long_v1");drop("jk_ap
 try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_orders_cache_v1:")===0)drop(k);});}catch(e){}
 try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("jk_dash_v1:")===0)drop(k);});}catch(e){}
 }
-window.jkHomeCountry=home;window.jkBrowsing=function(){return browsing()?browse:"";};window.jkCountries=function(){return list.slice();};window.jkBrowseSet=function(cc){var next=!cc||cc===code?"":cc;if(next===(browsing()?browse:""))return true;if(navigator.onLine===false||raw("jk_outbox_v1:"+uidNow()))return false;if(next&&!browsing())stashCart();browse=next;if(next)keep("jk_browse",next);else{drop("jk_browse");restoreCart();}
+window.jkHomeCountry=home;window.jkBrowsing=function(){return browsing()?browse:"";};window.jkCountries=function(){return list.slice();};
+/* رقم هاتف صالح بصيغته الموحدة (09… لليبيا و+رمز البلد لغيرها)، أو "" */
+window.jkPhone=function(v){var d=String(v==null?"":v).replace(/[٠-٩]/g,function(c){return c.charCodeAt(0)-1632;}).replace(/\D/g,"").replace(/^00/,"");
+function fit(c,n){n=n.replace(/^0/,"");return c&&c.phone_pattern&&new RegExp(c.phone_pattern).test(n)?(c.code==="LY"?"0"+n:"+"+c.dial_code+n):"";}
+var all=list.concat([LY]),i,r;for(i=0;i<all.length;i++)if(all[i].dial_code&&d.indexOf(all[i].dial_code)===0&&(r=fit(all[i],d.slice(String(all[i].dial_code).length))))return r;
+return fit(cur(),d)||fit(LY,d);};
+window.jkPhoneErr=function(){return"أدخل رقم هاتف صحيح مثل "+(cur().phone_example||LY.phone_example);};window.jkBrowseSet=function(cc){var next=!cc||cc===code?"":cc;if(next===(browsing()?browse:""))return true;if(navigator.onLine===false||raw("jk_outbox_v1:"+uidNow()))return false;if(next&&!browsing())stashCart();browse=next;if(next)keep("jk_browse",next);else{drop("jk_browse");restoreCart();}
 dropCatalogCache();location.reload();return true;};var GEO=
 /^\/rest\/v1\/(store_public|stores|products|cities|wallets|wallet_transactions|rpc\/request_topup|rpc\/my_counters|rpc\/my_store_stats|rpc\/catalog_[a-z0-9_]+|rpc\/(jk_ledger_rows|jk_sync_stamps|jk_debt_balances|jk_debt_payments_page|store_balances_page|store_statement_page|store_invoices_page|custody_list))(\?|$)/;window.jkBrowseRead=function(body){if(!browsing()||typeof body!=="string")return null;try{var q=JSON.parse(body),p=String(q.p||"");if(q.m==="GET"?p.indexOf("/rest/v1/")!==0:!GEO.test(p))return null;var rpc=p.indexOf("/rest/v1/rpc/")===0;if(q.m!=="GET"&&!(rpc&&q.m==="POST"))return null;return{url:SB+p,method:q.m,body:rpc?JSON.stringify(q.b||{}):null};}catch(e){return null;}
 };function byDial(d){return list.filter(function(c){return c.dial_code===String(d);})[0];}
@@ -5617,7 +5623,7 @@ var fseq=0;async function find(raw){var my=++fseq;try{await find0(raw,my);}catch
 }
 async function find0(raw,my){var i=window.mgiGet(),box=document.getElementById("stbox");if(!box)return;if(!String(raw||"").trim()){sErr("أدخل المعرف أولاً");return;}
 delete box.dataset.ph;delete box.dataset.nm;var sp0=document.getElementById("stperm");if(sp0)sp0.hidden=true;var R=await JKDB.idPh(raw);if(my!==fseq)return;if(R.err){sErr(R.err);return;}
-var ph=norm(R.ph);if(!/^09[1-6]\d{7}$/.test(ph)){sErr("أدخل رقم هاتف ليبي صحيح مثل 0912345678");return;}
+var ph=window.jkPhone(R.ph);if(!ph){sErr(window.jkPhoneErr());return;}
 if(ph==me()){sErr("لا يمكنك إضافة نفسك");return;}
 if(staff(i).some(function(x){return x.ph==ph;})){sErr("هذا المستخدم مضاف مسبقاً");return;}
 var u=await usr(ph);if(my!==fseq||!box.isConnected)return;if(!u){sErr("تعذّر جلب بيانات المستخدم، أعد تسجيل الدخول وحاول مرة أخرى");return;}
@@ -6158,13 +6164,13 @@ if(d.dsdel!=null){e.stopImmediatePropagation();if(!b.dataset.arm){b.dataset.arm=
 var a=list(i);a.splice(+d.dsdel,1);save(i,a);var vm=document.getElementById("nsw");if(vm)vm.remove();if(typeof toast=="function")toast("تم الحذف");render();return;}
 if(b.id=="dssv"){e.stopImmediatePropagation();[].forEach.call(document.querySelectorAll("[data-arin]"),function(x){if(x.value.trim())arAdd(x.dataset.arin);});var ix=+d.ix,pr=document.querySelector("[data-dst][aria-pressed=true]"),t=pr?pr.dataset.dst:"d";var csl=[].map
 .call(document.querySelectorAll("[data-dsct][aria-pressed=true]"),function(x){return String(x.dataset.dsct||"").replace(/[<>&"]/g,"");})
-.filter(Boolean),rec={t:t,name:v("dsn"),ph:norm(v("dsp")),ph2:norm(v("dsp2")),id:v("dsid"),city:csl[0]||"",cs:csl,addr:v("dsa"),area:v("dsr"),note:v("dsno"),};if(ix<0&&(!rec.name||!/^09[1-6]\d{7}$/.test(rec.ph))){var pw=document.getElementById("dsn");if(pw){pw=pw.parentNode.parentNode;pw.hidden=false;pw.style.display="";pw.scrollIntoView({block:"start"});}
+.filter(Boolean),rec={t:t,name:v("dsn"),ph:window.jkPhone(v("dsp"))||norm(v("dsp")),ph2:window.jkPhone(v("dsp2"))||norm(v("dsp2")),id:v("dsid"),city:csl[0]||"",cs:csl,addr:v("dsa"),area:v("dsr"),note:v("dsno"),};if(ix<0&&(!rec.name||!window.jkPhone(rec.ph))){var pw=document.getElementById("dsn");if(pw){pw=pw.parentNode.parentNode;pw.hidden=false;pw.style.display="";pw.scrollIntoView({block:"start"});}
 }
 if(window.jkOwns&&window.jkOwns(window.mgiGet())){var myp=norm(rd("jk_session",{}).ph);if(myp&&(rec.ph==myp||rec.ph2==myp)){err("لا يمكنك تعيين نفسك في متجرك");return;}
 }
 if(!rec.name){err("أدخل الاسم الكامل");return;}
-if(!/^09[1-6]\d{7}$/.test(rec.ph)){err("أدخل رقم هاتف ليبي صحيح مثل 0912345678");return;}
-if(rec.ph2&&!/^09[1-6]\d{7}$/.test(rec.ph2)){err("رقم الهاتف الآخر غير صحيح");return;}
+if(!window.jkPhone(rec.ph)){err(window.jkPhoneErr());return;}
+if(rec.ph2&&!window.jkPhone(rec.ph2)){err("رقم الهاتف الآخر غير صحيح");return;}
 if(!rec.cs.length){err("اختر مدينة واحدة على الأقل");return;}
 if(t=="r"){if(!rec.area){err("حدّد المناطق المسؤول عنها المندوب");return;}
 rec.addr="";}
@@ -6455,8 +6461,8 @@ var dt=$("cudt");if(dt)dt.hidden=false;msg("\u2713 تم جلب بيانات ال
 raw=R.ph;var d=dg(raw);if(d.length<9){clear();msg("أدخل رقم هاتف صحيح (9 أرقام على الأقل)",false);return;}
 var sid=window.mgiGet(),name="",ph="",found=false;var L=(rd("jk_cust")[sid]||[]).find(function(x){return dg(x.ph)==d;});if(L){name=L.name;ph=L.ph;found=true;}else{var U0=await JKDB.user(d);if(my!==kseq)return;if(U0){name=U0.name||"";ph=U0.ph;found=true;}
 }
-if(!found){var np=d.slice(-9);if(!/^9[1-6]\d{7}$/.test(np)){clear();msg("أدخل رقم هاتف ليبي صحيح",false);return;}
-if($("cup").value=="0"+np)return;clear();$("cup").value="0"+np;$("cunw").style.display="";var t=$("cudt");if(t)t.hidden=false;msg("لا يوجد حساب بهذا الرقم، أدخل اسم العميل لإضافته",false);return;}
+if(!found){var np=window.jkPhone(raw);if(!np){clear();msg(window.jkPhoneErr(),false);return;}
+if($("cup").value==np)return;clear();$("cup").value=np;$("cunw").style.display="";var t=$("cudt");if(t)t.hidden=false;msg("لا يوجد حساب بهذا الرقم، أدخل اسم العميل لإضافته",false);return;}
 $("cun").value=esc(name||ph);$("cup").value=esc(ph);window.cuShow();}
 document.addEventListener("input",function(e){if(e.target&&e.target.id=="cunm"){var n=$("cun");if(n)n.value=e.target.value;}
 });document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b||b.id!="cusb")return;var q=$("cusq");if(q)look(q.value);});document.addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target&&e.target.id=="cusq"){e.preventDefault();look(e.target.value);}
