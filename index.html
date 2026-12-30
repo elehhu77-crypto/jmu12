@@ -11031,15 +11031,41 @@ function screen(title){if(pg)pg.remove();pg=el("div",null,"position:fixed;inset:
  pg.appendChild(el("h2",title,"font-size:18px"));body=el("div");pg.appendChild(body);document.body.appendChild(pg)}
 function fail(){body.textContent="تعذّر التحميل. تحقق من الإنترنت ثم حاول مرة أخرى."}
 function open(){var sid;try{sid=T[window.mgiGet()].sid}catch(e){}if(!sid)return;screen("محفظة المبيعات");load(sid)}
+/* الترحيل: كتابة المبلغ ثم مراجعة بيانات الحساب ثم التأكيد */
+function num(v){return +String(v).trim().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[٫,]/g,".")}
+function payForm(sid,bal,card,go){
+ var w=el("div",null,CARD+";margin-top:12px;color:var(--ink,#261A18)");card.parentNode.insertBefore(w,card.nextSibling);
+ var alt=";background:var(--card,#fff);color:inherit;border:1px solid var(--line,#eee6e2)";
+ function close(){w.remove();go.style.display="block"}
+ function step1(val){w.textContent="";w.appendChild(el("b","المبلغ المراد ترحيله (د.ل)","display:block"));
+  var i=el("input",null,"display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;border-radius:14px;border:1px solid var(--line,#eee6e2);padding:0 14px;font:inherit;font-size:18px;background:var(--card,#fff);color:inherit");
+  i.inputMode="decimal";i.dir="ltr";i.value=val||"";w.appendChild(i);w.appendChild(el("small","المتاح: "+money(bal),"display:block;margin-top:6px;opacity:.65"));
+  w.appendChild(btn("التالي",function(x){var a=num(i.value);
+   if(!(a>0)||a>bal||Math.abs(a*1000-Math.round(a*1000))>1e-6){alert("اكتب مبلغاً أكبر من صفر ولا يتجاوز "+money(bal));return}
+   x.disabled=true;req("GET","store_bank_accounts?select=*&store_id=eq."+sid).then(function(r){
+    if(!r||!r[0]){x.disabled=false;alert("اربط حسابك المصرفي أولاً (إعدادات المتجر ← خيارات الدفع)");return}step2(a,r[0])
+   }).catch(function(){x.disabled=false;alert("تعذّر تحميل بيانات الحساب. تحقق من الإنترنت")})}));
+  w.appendChild(btn("إلغاء",close,alt))}
+ function step2(a,acc){w.textContent="";w.appendChild(el("b","تأكيد الترحيل","display:block;font-size:17px"));
+  [["المبلغ",money(a)],["اسم صاحب الحساب",acc.holder_name],["رقم الآيبان IBAN",acc.iban]].forEach(function(r,k){
+   w.appendChild(el("small",r[0],"display:block;margin-top:10px;opacity:.65"));var v=el("b",r[1],"display:block");if(k==2)v.dir="ltr";w.appendChild(v)});
+  w.appendChild(btn("تأكيد الترحيل",function(x){x.disabled=true;
+   req("POST","rpc/request_sales_payout",{p_store:sid,p_amount:a}).then(function(){load(sid)}).catch(function(){alert("لم يُرسل الطلب. تحقق من الإنترنت والرصيد ثم حاول مرة أخرى");load(sid)})}));
+  w.appendChild(btn("تعديل المبلغ",function(){step1(a)},alt))}
+ step1()}
 function load(sid){var b=body;b.textContent="جاري التحميل…";
  Promise.all([req("POST","rpc/store_sales_balance",{p_store:sid}),req("GET","store_sales_ledger?select=*&store_id=eq."+sid+"&order=id.desc&limit=50")]).then(function(r){
   var bal=+r[0]||0,L=r[1]||[],wait=L.some(function(x){return x.status=="pending"});b.textContent="";
   var c=el("div",null,"background:#D63323;color:#fff;border-radius:20px;padding:20px");
   c.appendChild(el("small","الرصيد المتاح للترحيل","display:block;opacity:.85"));c.appendChild(el("b",money(bal),"display:block;font-size:34px"));
-  if(bal>0&&!wait)c.appendChild(btn("ترحيل إلى حسابي",function(x){if(!confirm("ترحيل "+money(bal)+" إلى حسابك المصرفي؟"))return;x.disabled=true;
-    req("POST","rpc/request_sales_payout",{p_store:sid}).then(function(){load(sid)}).catch(function(){alert("لم يُرسل الطلب. تأكد من ربط حسابك المصرفي (إعدادات المتجر ← خيارات الدفع) ومن الإنترنت");load(sid)})},";background:#fff;color:#D63323"));
+  var go=btn("ترحيل إلى حسابي",function(x){x.style.display="none";payForm(sid,bal,c,x)},";background:#fff;color:#D63323");
+  c.appendChild(go);
+  if(!wait&&!(bal>0)){go.disabled=true;go.style.opacity=".55"}
+  if(wait){go.disabled=true;go.style.opacity=".55"}
   if(wait)c.appendChild(el("p","طلب الترحيل بانتظار الإدارة","margin:12px 0 0;font-weight:800"));
   b.appendChild(c);
+  if(wait||!(bal>0)){var w=el("div",null,CARD+";margin-top:12px");w.appendChild(el("b","لماذا لا يمكن الترحيل؟","display:block;margin-bottom:6px"));
+   ["لا يوجد رصيد: تُحتسب فقط المبيعات المدفوعة عبر وسيلة دفع المنصة، أما الكاش فتستلمه بنفسك.","يوجد طلب ترحيل سابق بانتظار الإدارة.","لم تربط حسابك المصرفي (إعدادات المتجر ← خيارات الدفع)."].forEach(function(t,i){w.appendChild(el("p",(i+1)+". "+t,"margin:8px 0 0;font-size:14px;line-height:1.7"))});b.appendChild(w)}
   b.appendChild(el("h3","سجل العمليات","font-size:15px"));
   if(!L.length)b.appendChild(el("p","لا توجد عمليات بعد","text-align:center;opacity:.6"));
   L.forEach(function(x){var row=el("div",null,CARD+";display:flex;justify-content:space-between;gap:10px");var t=el("span");
