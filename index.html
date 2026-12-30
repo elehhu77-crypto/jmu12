@@ -7585,23 +7585,25 @@ function obs(){if(io){io.disconnect();io=null}
   io=new IntersectionObserver(function(en){if(en[0]&&en[0].isIntersecting){io.disconnect();go()}},{rootMargin:"400px"});
   io.observe(el)}
 render=function(){_r.apply(this,arguments);try{obs()}catch(e){}try{fin()}catch(e){}}})();
-var FIN_RUN=0,FIN_FAIL=0,FIN_ERR="";
+var FIN_RUN=0,FIN_FAIL=0,FIN_ERR="",FIN_T0=0;
 function fin(){
   var box=document.querySelector("#v .bz.fx");
   if(!box||!window.JKDB||!JKDB.allOrders||!JKDB.ordersHasMore||!JKDB.ordersHasMore())return;
-  if(navigator.onLine!==false&&!FIN_FAIL&&window.jkSkel){
+  var on=navigator.onLine!==false&&!FIN_FAIL;
+  if(on&&!FIN_T0){FIN_T0=Date.now();setTimeout(function(){if(FIN_RUN&&document.querySelector("#v .bz.fx")){var y=scrollY;render();scrollTo(0,y)}},3100)}
+  if(on&&Date.now()-FIN_T0<3000&&window.jkSkel){
     var k=document.createElement("div");k.className="fx-sk";k.setAttribute("aria-busy","true");k.setAttribute("aria-label","جاري التحميل");
     [].slice.call(box.children,1).forEach(function(c){c.style.display="none"});
     box.appendChild(k);jkSkel(k,4,96);
   }else{
   var w=document.createElement("p");w.className="fx-n fx-warn";
-  w.textContent=navigator.onLine===false||FIN_FAIL?"الأرقام غير مكتملة: تعذّر تحميل كل الفواتير"+(FIN_ERR?" ("+FIN_ERR+")":"")+". اضغط هنا لإعادة المحاولة.":"الأرقام غير مكتملة.";
+  w.textContent=navigator.onLine===false||FIN_FAIL?"الأرقام غير مكتملة: تعذّر تحميل كل الفواتير"+(FIN_ERR?" ("+FIN_ERR+")":"")+". اضغط هنا لإعادة المحاولة.":"جاري تحديث الأرقام…";
   box.insertBefore(w,box.children[1]||null);
   if(FIN_FAIL)w.onclick=function(){FIN_FAIL=0;render()};
   }
   if(FIN_RUN||Date.now()-FIN_FAIL<30000||navigator.onLine===false)return;
   FIN_RUN=1;
-  JKDB.allOrders().then(function(){FIN_RUN=0;FIN_FAIL=0;var y=scrollY;render();scrollTo(0,y)},function(e){FIN_RUN=0;FIN_FAIL=Date.now();FIN_ERR=String((e&&(e.status||e.code||e.message))||"").slice(0,60);console.error("[jk] allOrders",e);var y=scrollY;render();scrollTo(0,y)})}
+  JKDB.allOrders().then(function(){FIN_RUN=0;FIN_FAIL=0;FIN_T0=0;var y=scrollY;render();scrollTo(0,y)},function(e){FIN_RUN=0;FIN_T0=0;FIN_FAIL=Date.now();FIN_ERR=String((e&&(e.status||e.code||e.message))||"").slice(0,60);console.error("[jk] allOrders",e);var y=scrollY;render();scrollTo(0,y)})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-of]");if(!b)return;e.stopPropagation();window.jkOF=b.dataset.of;render()},true);
 })();
 </script>
@@ -9518,7 +9520,7 @@ var UI='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2
 function esc(v){return String(v||"").replace(/[<>&"]/g,"")}
 
 function empNo(ph){var db=window.JKDB,c=db&&db.userPeek&&db.userPeek(ph);if(c&&c.no)return c.no;if(c!==undefined||!db||!db.userAsync)return "غير متوفر";
- db.userAsync(ph).then(function(x){document.querySelectorAll('[data-empno="'+esc(ph)+'"]').forEach(function(e){e.textContent=(x&&x.no)||"غير متوفر"})});return "…"}
+ db.userAsync(ph).then(function(x){document.querySelectorAll('[data-empno="'+esc(ph)+'"]').forEach(function(e){if(x&&x.no){e.textContent=x.no;e.parentNode.style.display="block"}})});return "…"}
 function empCss(){if(document.getElementById("emp-css"))return;var s=document.createElement("style");s.id="emp-css";var c="html body .pp .emp";
  s.textContent=[c+"{display:block!important;padding:18px!important;margin:0 0 14px!important;border-radius:22px!important;border:1px solid var(--line)!important;background:var(--card)!important;box-shadow:0 6px 20px rgba(70,35,25,.06)!important}",
  c+" .emp-h{display:flex;align-items:center;gap:12px}",
@@ -9634,8 +9636,8 @@ function ucs(u){return (u&&u.cs&&u.cs.length)?u.cs:((u&&u.city)?[u.city]:[])}
 var AV='<svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true"><circle cx="12" cy="7.5" r="4.2"/><path d="M3.8 20.5c0-4.6 3.7-7.2 8.2-7.2s8.2 2.6 8.2 7.2z"/></svg>';
 function accNo(u){var n="";try{var x=window.JKDB&&JKDB.userPeek&&JKDB.userPeek(u.ph);if(x&&x.no)n=x.no}catch(e){}return n}
 function role(u){return tn(u.t)+(u.t=="a"&&u.wk?(u.wk=="w"?" جملة":" قطاعي"):"")+" معتمد"}
-function noLine(u){var no=accNo(u),db=window.JKDB;if(!no&&db&&db.userAsync){var put=function(x){document.querySelectorAll('[data-dsno="'+esc(u.ph)+'"]').forEach(function(e){e.textContent=(x&&x.no)||"غير متوفر"})};db.userAsync(u.ph).then(put,function(){put(null)})}return esc(no||(db&&db.userAsync?"…":"غير متوفر"))}
-function head(u,btn){return '<div class="cu-h" style="margin-bottom:0"><span class="bz-av jk-ico">'+AV+'</span><span class="bz-i"><b>'+esc(u.name)+'</b>'+ '<small style="display:block;margin-top:2px;font-size:13px;color:var(--mut)">معرف: <bdi dir="ltr" data-dsno="'+esc(u.ph)+'">'+noLine(u)+'</bdi></small>' +'<em class="ds-tg '+u.t+'" style="align-self:flex-start;margin:6px 0 0">'+role(u)+'</em>'+(window.jkDebtBadge?window.jkDebtBadge(window.mgiGet(),u):'')+'</span>'+(btn||"")+'</div>'}
+function noLine(u){var no=accNo(u),db=window.JKDB;if(!no&&db&&db.userAsync){var put=function(x){document.querySelectorAll('[data-dsno="'+esc(u.ph)+'"]').forEach(function(e){if(x&&x.no){e.textContent=x.no;e.parentNode.style.display="block"}})};db.userAsync(u.ph).then(put,function(){put(null)})}return esc(no||(db&&db.userAsync?"…":"غير متوفر"))}
+function head(u,btn){return '<div class="cu-h" style="margin-bottom:0"><span class="bz-av jk-ico">'+AV+'</span><span class="bz-i"><b>'+esc(u.name)+'</b>'+ '<small style="display:'+(accNo(u)?'block':'none')+';margin-top:2px;font-size:13px;color:var(--mut)">معرف: <bdi dir="ltr" data-dsno="'+esc(u.ph)+'">'+noLine(u)+'</bdi></small>' +'<em class="ds-tg '+u.t+'" style="align-self:flex-start;margin:6px 0 0">'+role(u)+'</em>'+(window.jkDebtBadge?window.jkDebtBadge(window.mgiGet(),u):'')+'</span>'+(btn||"")+'</div>'}
 function view(ix){var i=window.mgiGet(),u=list(i)[ix];if(!u)return;
 var no=accNo(u),cs=ucs(u),am={};String(u.area||"").split("؛").forEach(function(p){p=p.trim();if(!p)return;var k=p.indexOf(":"),c=k>-1?p.slice(0,k).trim():"",l=p.slice(k+1).split(/[،,]/).map(function(a){return a.trim()}).filter(Boolean);if(l.length)am[c]=(am[c]||[]).concat(l)});
 function sec(t,n,h){return h?'<section class="dv-s"><h4>'+t+(n?'<i>'+n+'</i>':'')+'</h4>'+h+'</section>':""}
