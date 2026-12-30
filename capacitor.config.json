@@ -2,13 +2,17 @@
   "appId": "com.myompany.jumlatikr",
   "appName": "جملتي kr",
   "webDir": "www",
+  "plugins": {
+    "SplashScreen": { "launchAutoHide": true, "launchShowDuration": 5000, "backgroundColor": "#D93627", "showSpinner": false }
+  },
   "ios": {
     "contentInset": "always",
     "includePlugins": [
       "@capacitor-community/screen-brightness",
       "onesignal-cordova-plugin",
       "@capacitor/filesystem",
-      "@capacitor/share"
+      "@capacitor/share",
+      "@capacitor/splash-screen"
     ]
   },
   "android": {
