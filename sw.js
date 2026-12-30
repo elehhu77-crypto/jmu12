@@ -3,7 +3,7 @@
    - لا يلمس أبداً طلبات Supabase (rest / auth / functions): تبقى مباشرة على الشبكة.
    - عند تحديث index.html يصل التحديث تلقائياً عند توفر الإنترنت (النسخة المحفوظة فوراً، والجديدة عند الفتح التالي).
    لإجبار تحديث الكاش بعد تعديل هذا الملف غيّر رقم VERSION. */
-const VERSION = 'v454';
+const VERSION = 'v455';
 const SHELL = 'jk-shell-' + VERSION;
 const RUNTIME = 'jk-rt-' + VERSION;
 const SHELL_URLS = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png',
@@ -83,7 +83,8 @@ async function staleWhileRevalidate(req, name, max) {
 async function navigate(e) {
   const cache = await caches.open(SHELL);
   const cached = await cache.match('./index.html');
-  const net = fetch(e.request).then((res) => {
+  // no-cache: يتأكد من وجود نسخة أحدث بدل انتظار انتهاء كاش الاستضافة
+  const net = fetch('./index.html', { cache: 'no-cache' }).then((res) => {
     if (res && res.ok) cache.put('./index.html', res.clone()).catch(() => {});
     return res;
   });
