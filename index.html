@@ -9035,7 +9035,7 @@ function finPage(){var i=window.mgiGet(),now=new Date(),d0=new Date(now.getFullY
  var net=pr-XT;
  return HD("المالية",'data-n="mgm"')
   +'<div class="fx-two" style="margin-bottom:12px"><button class="fx-btn" data-dadd="1">+ دين</button><button class="fx-btn fx-alt" data-xadd="1">+ مصروف</button></div>'
-  +box(nav('data-fs="s"',"sal","المبيعات",N+" فاتورة",S)+nav('data-mdb="1"',"debt","الديون",L.length+" عميل مدين",tot,tot?"fx-red":"")+nav('data-fs="x"',"exp","المصاريف",PL[FP],XT)+nav('data-fs="k"',"cap","رأس المال","المخزون بسعر الشراء",CP),"fx-list")+'</div>'}
+  +box((window.jkSwRow?window.jkSwRow():"")+nav('data-fs="s"',"sal","المبيعات",N+" فاتورة",S)+nav('data-mdb="1"',"debt","الديون",L.length+" عميل مدين",tot,tot?"fx-red":"")+nav('data-fs="x"',"exp","المصاريف",PL[FP],XT)+nav('data-fs="k"',"cap","رأس المال","المخزون بسعر الشراء",CP),"fx-list")+'</div>'}
 (function(){if(document.getElementById("fx-css"))return;var st=document.createElement("style");st.id="fx-css";st.textContent=[
 '.fx{padding-bottom:24px}.fx small{color:var(--mut);font-size:12.5px;font-weight:600}.fx button{font-family:inherit;color:inherit}',
 '.fx-seg{display:flex;gap:2px;background:var(--line);border-radius:12px;padding:3px;margin-bottom:12px}.fx-seg>*{flex:1;min-width:0;height:36px;display:grid;place-items:center;border-radius:9px;font-size:13px;font-weight:700;white-space:nowrap}.fx .fx-seg>*{color:var(--mut)}.fx .fx-seg>.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}.fx-seg label{position:relative;flex:1.35;cursor:pointer}.fx-seg label input{position:absolute;inset:0;width:100%;height:100%;opacity:0}',
@@ -10924,7 +10924,9 @@ function pyBox(){var i=window.mgiGet(),c=window.jkPayOn(i,"cash"),b=window.jkPay
  +r("cash",'<rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/>',"دفع نقدي","الدفع نقداً عند الاستلام",c)
  +r("bank",'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',"بطاقة مصرفية","فيزا / ماستركارد / بطاقات محلية",b)
  +r("credit",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',"الدفع بالدين (آجل)","السماح للعملاء بالشراء بالدين",d)
- +(d&&window.jkCreditBox?'<div class="pyc">'+window.jkCreditBox()+'</div>':'')+'</div>'}
+ +(d&&window.jkCreditBox?'<div class="pyc">'+window.jkCreditBox()+'</div>':'')+(window.jkBankRow?window.jkBankRow():'')+'</div>'}
+window.jkPyPage=function(){page(pyBox())};
+window.jkBankPage=function(h){page(h)};
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-pygo")){page(pyBox());return}
  var k=b.dataset.pyt;if(!k)return;var i=window.mgiGet(),on=window.jkPayOn(i,k);
@@ -10941,6 +10943,122 @@ function page(box){var sub=document.getElementById("nsw");
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
  if(b.hasAttribute("data-visgo")){page(window.jkVisBox());return}
  if(b.hasAttribute("data-crgo")&&window.jkCreditBox){page(window.jkCreditBox())}});
+})();
+</script>
+<script id="bank-link-js">
+/* إعدادات المتجر: ربط الحساب المصرفي لإيداع أموال المبيعات (جدول store_bank_accounts، لصاحب المتجر فقط) */
+(function(){
+var IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>';
+function sid(){try{return (T[window.mgiGet()]||{}).sid}catch(e){return null}}
+window.jkBankRow=function(){return '<button type="button" class="pyr bk-go" data-bkgo="1"><span class="pyi">'+IC+'</span><span class="pyt"><b>ربط حسابك المصرفي</b><small>لإيداع أموال مبيعاتك فيه</small></span><span aria-hidden="true">‹</span></button>'};
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";"})}
+/* تحويل الأرقام العربية وحذف الفراغات */
+function clean(v){return String(v||"").replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[\s-]/g,"").toUpperCase()}
+function ibanOk(v){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)||(v.slice(0,2)=="LY"&&v.length!=25))return false;
+ var t=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,function(c){return c.charCodeAt(0)-55}),m=0;for(var i=0;i<t.length;i++)m=(m*10+ +t[i])%97;return m==1}
+function say(t){try{toast(t)}catch(e){}}
+function field(id,l,v,extra){return '<label for="'+id+'">'+l+'</label><input id="'+id+'" value="'+esc(v)+'" autocomplete="off" '+(extra||'')+'>'}
+function view(body){window.jkBankPage('<div id="bkbox"><h3>ربط حسابك المصرفي</h3><p class="pyh">تُودع أموال مبيعاتك في هذا الحساب. لا يراه العملاء.</p>'+body+'<button type="button" class="bk-2" data-bkback="1">رجوع إلى خيارات الدفع</button></div>')}
+function form(a){var ed=!!a.iban;view((ed?'<p class="pyh">التعديل لا يتم إلا بعد موافقة الإدارة.</p>':'')+field("bkh","اسم صاحب الحساب",a.holder_name,'maxlength="120"')+field("bki","رقم الآيبان IBAN",a.iban,'dir="ltr" placeholder="LY.." maxlength="42" autocapitalize="characters"')
+ +'<button type="button" class="bk-1" data-bksave="1">'+(ed?"إرسال طلب التعديل":"ربط الحساب")+'</button>')}
+/* بطاقة الحساب المربوط، ومعها طلب التعديل المعلّق إن وجد */
+var cur={};
+function num(v){return esc(String(v).replace(/(.{4})/g,"$1 ").trim())}
+function card(a,q){cur=a;view('<div class="bk-card"><div class="bk-top"><span class="bk-ic">'+IC+'</span><span class="bk-ok">✓ مربوط</span></div><small>رقم الآيبان IBAN</small><b class="bk-num" dir="ltr">'+num(a.iban)+'</b><small>اسم صاحب الحساب</small><b>'+esc(a.holder_name)+'</b></div>'
+ +(q?'<div class="bk-wait"><b>طلب التعديل بانتظار موافقة الإدارة</b><span dir="ltr">'+num(q.iban)+'</span><span>'+esc(q.holder_name)+'</span></div>':'<button type="button" class="bk-1" data-bkedit="1">طلب تعديل الحساب</button>'))}
+function open(){var id=sid();if(!id){say("انتظر حتى يكتمل إنشاء المتجر");return}
+ view('<p class="pyh">جاري التحميل…</p>');
+ var get=function(t){return window.jkServerRequest("GET","/rest/v1/"+t+"?select=*&store_id=eq."+id)};
+ Promise.all([get("store_bank_accounts"),get("store_bank_change_requests")]).then(function(r){
+   if(!document.getElementById("bkbox")||sid()!=id)return;var a=r[0]&&r[0][0];a?card(a,r[1]&&r[1][0]):form({})
+ }).catch(function(){if(document.getElementById("bkbox"))view('<p class="pyh">تعذّر التحميل. تحقق من الإنترنت ثم حاول مرة أخرى.</p><button type="button" class="bk-1" data-bkgo="1">إعادة المحاولة</button>')})}
+function val(i){return (document.getElementById(i).value||"").trim()}
+function save(btn){var id=sid(),h=val("bkh"),ib=clean(val("bki"));
+ if(h.length<3){say("اكتب اسم صاحب الحساب");return}
+ if(!ibanOk(ib)){say("رقم الآيبان غير صحيح");return}
+ var ed=!!cur.iban&&cur.store_id==id;
+ btn.disabled=true;
+ window.jkServerRequest("POST","/rest/v1/"+(ed?"store_bank_change_requests":"store_bank_accounts"),{store_id:id,holder_name:h,iban:ib},"return=minimal")
+ .then(function(){say(ed?"أُرسل طلب التعديل إلى الإدارة":"تم ربط حسابك المصرفي");if(sid()==id&&document.getElementById("bkbox"))open()})
+ .catch(function(){btn.disabled=false;say("لم يتم الحفظ. تحقق من الإنترنت، والربط متاح لصاحب المتجر فقط")})}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button[data-bkgo],button[data-bksave],button[data-bkedit],button[data-bkback]");if(!b)return;
+ if(b.dataset.bkgo)open();else if(b.dataset.bksave)save(b);else if(b.dataset.bkedit)form(cur);else window.jkPyPage()});
+var st=document.createElement("style");st.textContent='.bk-go{margin-top:8px}.bk-wait{margin-top:14px;padding:14px;border-radius:16px;background:#FFF4DC;color:#7A5300}.bk-wait b,.bk-wait span{display:block;text-align:right}.bk-wait span{font-size:13px;margin-top:4px}.bk-card{padding:18px;border-radius:20px;background:var(--red);color:#fff;text-align:start}.bk-card small{display:block;margin-top:16px;font-size:12px;opacity:.85}.bk-card b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}.bk-card .bk-num{font-size:18px;text-align:right}.bk-top{display:flex;justify-content:space-between;align-items:center}.bk-ic svg{width:30px;height:30px;display:block}.bk-ok{background:#fff;color:#1B7F46;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:800}#bkbox .pyh{margin:0 4px 14px;color:var(--mut);font-size:13px}#bkbox h3{margin:6px 4px 4px;font-size:17px;font-weight:800}#bkbox label{display:block;margin:12px 4px 6px;font-size:13px;font-weight:700}#bkbox input{width:100%;box-sizing:border-box;padding:13px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;font-size:16px;text-align:right}.bk-1,.bk-2{display:block;width:100%;min-height:48px;margin-top:16px;border-radius:14px;font:inherit;font-weight:800}.bk-1{background:var(--red);color:#fff;border:0}.bk-2{background:var(--card);color:inherit;border:1.5px solid var(--line);margin-top:8px}';document.head.appendChild(st);
+})();
+</script>
+<script id="bank-admin-js">
+/* طلبات تعديل الحسابات المصرفية: الزر يظهر في «حسابي» للمدير فقط (جدول app_admins) */
+(function(){
+var who="",ok=false,pg,list;
+function uid(){try{return JSON.parse(localStorage.getItem("jk_sb")).uid||""}catch(e){return ""}}
+function req(m,p,b){return window.jkServerRequest(m,"/rest/v1/"+p,b)}
+function el(t,txt,css){var x=document.createElement(t);if(txt!=null)x.textContent=txt;if(css)x.style.cssText=css;return x}
+var BTN="min-height:44px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;background:#D63323;color:#fff;margin:8px 0 0 8px";
+function btn(t,f){var b=el("button",t,BTN);b.type="button";b.onclick=f;return b}
+function load(){list.textContent="جاري التحميل…";
+ req("GET","store_bank_change_requests?select=*,store_bank_accounts(holder_name,iban,stores(name))&order=created_at").then(function(L){
+  list.textContent=L.length?"":"لا توجد طلبات";
+  L.forEach(function(x){var a=x.store_bank_accounts||{},r=el("div",null,"border:1px solid var(--line,#eee6e2);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card,#fff);overflow-wrap:anywhere");
+   r.appendChild(el("b",(a.stores&&a.stores.name)||("متجر رقم "+x.store_id),"display:block"));
+   r.appendChild(el("small","الحالي: "+a.holder_name+" — "+a.iban,"display:block;margin-top:6px"));
+   r.appendChild(el("small","الجديد: "+x.holder_name+" — "+x.iban,"display:block;margin-top:6px;font-weight:800"));
+   [["موافقة",true],["رفض",false]].forEach(function(o){r.appendChild(btn(o[0],function(){if(!confirm(o[0]+" على طلب التعديل؟"))return;
+    req("POST","rpc/review_bank_change",{p_store:x.store_id,p_iban:x.iban,p_approve:o[1]}).then(load).catch(function(){alert("تعذّر تنفيذ العملية");load()})}))});
+   list.appendChild(r)})}).catch(function(){list.textContent="تعذّر التحميل"})}
+function open(){pg=el("div",null,"position:fixed;inset:0;z-index:100003;background:var(--bg,#FAF7F5);color:var(--ink,#261A18);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))");pg.dir="rtl";
+ pg.appendChild(btn("→ رجوع",function(){pg.remove()}));pg.appendChild(el("h2","طلبات تعديل الحسابات"));list=el("div");pg.appendChild(list);document.body.appendChild(pg);load()}
+function mount(){var id=uid();
+ if(id!==who){who=id;ok=false;if(id&&window.jkServerRequest)req("GET","app_admins?select=user_id").then(function(r){if(who===id){ok=r.length>0;mount()}},function(){who=""})}
+ var box=document.querySelector("#v .ax"),old=document.getElementById("bkadm");if(!ok){if(old)old.remove();return}
+ if(box&&!old){var b=btn("طلبات تعديل الحسابات المصرفية",open);b.id="bkadm";b.style.width="100%";box.appendChild(b)}}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<script id="sales-wallet-js">
+/* محفظة المبيعات: المبيعات المدفوعة عبر وسيلة دفع المنصة فقط (الكاش يستلمه التاجر بنفسه) */
+(function(){
+var pg,body,who="",adm=false;
+function req(m,p,b){return window.jkServerRequest(m,"/rest/v1/"+p,b)}
+function el(t,txt,css){var x=document.createElement(t);if(txt!=null)x.textContent=txt;if(css)x.style.cssText=css;return x}
+var CARD="border:1px solid var(--line,#eee6e2);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card,#fff);overflow-wrap:anywhere",
+BTN="display:block;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:0;font:inherit;font-weight:800;background:#D63323;color:#fff";
+function btn(t,f,css){var b=el("button",t,BTN+(css||""));b.type="button";b.onclick=function(){f(b)};return b}
+function money(v){return (+v).toLocaleString("en-US",{maximumFractionDigits:3})+" د.ل"}
+function screen(title){if(pg)pg.remove();pg=el("div",null,"position:fixed;inset:0;z-index:100003;background:var(--card,#fff);color:var(--ink,#261A18);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))");pg.dir="rtl";
+ pg.appendChild(btn("→ رجوع",function(){pg.remove()},";width:auto;padding:0 18px;margin:0;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#eee6e2)"));
+ pg.appendChild(el("h2",title,"font-size:18px"));body=el("div");pg.appendChild(body);document.body.appendChild(pg)}
+function fail(){body.textContent="تعذّر التحميل. تحقق من الإنترنت ثم حاول مرة أخرى."}
+function open(){var sid;try{sid=T[window.mgiGet()].sid}catch(e){}if(!sid)return;screen("محفظة المبيعات");load(sid)}
+function load(sid){var b=body;b.textContent="جاري التحميل…";
+ Promise.all([req("POST","rpc/store_sales_balance",{p_store:sid}),req("GET","store_sales_ledger?select=*&store_id=eq."+sid+"&order=id.desc&limit=50")]).then(function(r){
+  var bal=+r[0]||0,L=r[1]||[],wait=L.some(function(x){return x.status=="pending"});b.textContent="";
+  var c=el("div",null,"background:#D63323;color:#fff;border-radius:20px;padding:20px");
+  c.appendChild(el("small","الرصيد المتاح للترحيل","display:block;opacity:.85"));c.appendChild(el("b",money(bal),"display:block;font-size:34px"));
+  if(bal>0&&!wait)c.appendChild(btn("ترحيل إلى حسابي",function(x){if(!confirm("ترحيل "+money(bal)+" إلى حسابك المصرفي؟"))return;x.disabled=true;
+    req("POST","rpc/request_sales_payout",{p_store:sid}).then(function(){load(sid)}).catch(function(){alert("لم يُرسل الطلب. تأكد من ربط حسابك المصرفي (إعدادات المتجر ← خيارات الدفع) ومن الإنترنت");load(sid)})},";background:#fff;color:#D63323"));
+  if(wait)c.appendChild(el("p","طلب الترحيل بانتظار الإدارة","margin:12px 0 0;font-weight:800"));
+  b.appendChild(c);
+  b.appendChild(el("h3","سجل العمليات","font-size:15px"));
+  if(!L.length)b.appendChild(el("p","لا توجد عمليات بعد","text-align:center;opacity:.6"));
+  L.forEach(function(x){var row=el("div",null,CARD+";display:flex;justify-content:space-between;gap:10px");var t=el("span");
+   t.appendChild(el("b",x.kind=="sale"?"مبيعات"+(x.order_id?" · طلب #"+x.order_id:""):"ترحيل إلى الحساب","display:block"));
+   t.appendChild(el("small",new Date(x.created_at).toLocaleDateString("en-GB")+(x.status=="pending"?" · بانتظار الإدارة":x.status=="rejected"?" · مرفوض":x.kind=="payout"?" · تم التحويل":""),"opacity:.65"));
+   row.appendChild(t);row.appendChild(el("b",money(x.amount),"white-space:nowrap;direction:ltr"+(x.status=="rejected"?";text-decoration:line-through;opacity:.5":"")));b.appendChild(row)})
+ }).catch(fail)}
+/* طلبات الترحيل للمدير */
+function admin(){screen("طلبات ترحيل المبيعات");var b=body;b.textContent="جاري التحميل…";
+ req("GET","store_sales_ledger?select=*,stores(name)&kind=eq.payout&status=eq.pending&order=id").then(function(L){b.textContent=L.length?"":"لا توجد طلبات";
+  L.forEach(function(x){var r=el("div",null,CARD);r.appendChild(el("b",((x.stores&&x.stores.name)||"متجر "+x.store_id)+" — "+money(-x.amount),"display:block"));
+   r.appendChild(el("small",x.holder_name+" — "+x.iban,"display:block;margin-top:6px"));
+   [["تم التحويل",true],["رفض",false]].forEach(function(o){r.appendChild(btn(o[0],function(k){if(!confirm(o[0]+"؟"))return;k.disabled=true;
+    req("POST","rpc/review_sales_payout",{p_id:x.id,p_done:o[1]}).then(admin).catch(function(){alert("تعذّر تنفيذ العملية");admin()})},o[1]?"":";background:#8A7A75"))});b.appendChild(r)})}).catch(fail)}
+window.jkSwRow=function(){return '<button type="button" class="fx-row" data-salesw="1"><span class="fx-ic">✓</span><span class="fx-t"><b>محفظة المبيعات</b><small>مبيعات الدفع عبر المنصة</small></span><i class="fx-cv"></i></button>'};
+document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-salesw]"))open()});
+function mount(){var id="";try{id=JSON.parse(localStorage.getItem("jk_sb")).uid||""}catch(e){}
+ if(id!==who){who=id;adm=false;if(id&&window.jkServerRequest)req("GET","app_admins?select=user_id").then(function(r){if(who===id){adm=r.length>0;mount()}},function(){who=""})}
+ var box=document.querySelector("#v .ax"),old=document.getElementById("swadm");if(!adm){if(old)old.remove();return}
+ if(box&&!old){var b=btn("طلبات ترحيل المبيعات",admin);b.id="swadm";box.appendChild(b)}}
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(mount,300)}).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 <script id="crbox-js">
