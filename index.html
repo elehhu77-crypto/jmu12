@@ -6192,7 +6192,9 @@ new MutationObserver(function(){if(html.classList.contains("jk-dis")&&!document.
 <style id="jk-native-ld">
 /* تحميل بأسلوب التطبيقات: ظهور تدريجي للمحتوى، وخلفيات ثابتة للصور حتى لا تقفز الصفحة */
 @keyframes jkIn{from{opacity:0}to{opacity:1}}
-#v.jk-in>*{animation:jkIn .25s ease backwards}
+#v.jk-in{animation:jkIn .25s ease backwards}
+/* منع قفزة الدخول: حركة الصفحة من jkIn فقط؛ وإلا تعاد حركة العنصر عند إزالة jk-in */
+.ax,.qx,.empty.big{animation:none}
 #v .ad img,#v .fp img,#v img[data-ad]{background-color:var(--sk-base,#DDD6D2);min-height:40px}
 #v .jk-b{opacity:.95}
 </style>
@@ -8520,7 +8522,7 @@ h=top(1,'data-wx="1"')
 +(CARD||GW.length?'<div class="tp-sec">'+sv("bank")+'<span>الدفع المحلي</span></div>':PMST=="load"&&window.jkSkCards?jkSkCards(2):'<div class="tp-sec"><span>'+(PMST=="load"?"جاري تحميل وسائل الدفع…":PMST=="err"?"تعذر تحميل وسائل الدفع، تحقق من الاتصال وأعد المحاولة":"لا توجد وسائل دفع متاحة في بلدك حالياً")+'</span></div>')
 +(CARD?'<button class="tp-op" data-ws="card"><span class="tp-ic">'+sv(CARD.i)+'</span><span class="x"><b>'+CARD.n+'</b><small class="tp-fee">'+CARD.s+'</small></span><span class="tp-go-ic">'+sv("chev")+'</span></button>':'')
 +GW.map(function(g){var on=g.id==SEL;return '<button class="tp-op'+(on?" on":"")+'" data-ws="sel" data-g="'+g.id+'" aria-pressed="'+on+'"><span class="tp-ic">'+sv(g.i)+'</span><span class="x"><b>'+g.n+'</b><small class="tp-fee">'+sub(g)+'</small></span><span class="tp-rd">'+sv("ck")+'</span></button>'}).join("")
-+(GW.length?'<div class="tp-foot"><button class="tp-next" data-ws="next">التالي: إدخال قيمة الشحن ←</button></div>':'');
++(GW.length?'<div class="tp-foot"><button class="tp-next" data-ws="next">التالي ←</button></div>':'');
 }
 else if(step=="card"){
 h=hd("تعبئة كرت",1)+'<div class="pi"><span class="ic">'+sv("ticket")+'</span><span class="x"><b>تعبئة كرت من المنصة</b><small>أدخل رقم الكرت لإضافة رصيده فوراً</small></span></div>'
