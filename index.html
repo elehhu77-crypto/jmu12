@@ -883,7 +883,7 @@ return;}
 }
 load();var old=jp(view(k),null),nw=jp(v,null);try{if(nw!=null)W[k](old,nw);}catch(e){console.error("[jkdb] write",k,e);}
 dirty();return;}
-return rawSet.call(this,k,v);};SP.removeItem=function(k){if(this===LS&&k=="jk_session"){rawRem.call(this,k);try{Object.keys(LS).forEach(function(x){if(/^jk_(swr_v2$|swr_long_v1$|own_v1:|ownrows_v1:|dash_v1:|orders_cache_v1:|apdone$)/.test(x))
+return rawSet.call(this,k,v);};SP.removeItem=function(k){if(this===LS&&k=="jk_session"){rawRem.call(this,k);try{Object.keys(LS).forEach(function(x){if(/^jk_(swr_v\d+$|swr_long_v1$|lz_v1:|own_v1:|ownrows_v1:|dash_v1:|orders_cache_v1:|apdone$)/.test(x))
 rawRem.call(LS,x);});}catch(e){}
 if(AUTH&&AUTH.at){try{fetch(URL_+"/auth/v1/logout?scope=local",{method:"POST",headers:hdr(),keepalive:true,}).catch(function(){});}catch(e){}
 }
@@ -2047,13 +2047,13 @@ document.addEventListener("focusin",function(e){if(e.target.closest("input,texta
 <div id="lgpp" hidden role="dialog" aria-modal="true" aria-label="سياسة الخصوصية">
 <div class="pp-top"><button type="button" class="pp-bk" id="lgppb" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><b>سياسة الخصوصية</b><span class="pp-sp"></span></div>
 <div class="pp-b">
-<p class="pp-i">نحترم خصوصيتك. توضّح هذه السياسة ما يجمعه تطبيق «جملتي kr» من بيانات، وكيف نستخدمها ونشاركها، وما هي حقوقك. آخر تحديث: 27 ديسمبر 2026.</p>
+<p class="pp-i">نحترم خصوصيتك. توضّح هذه السياسة ما يجمعه تطبيق «جملتي kr» من بيانات، وكيف نستخدمها ونشاركها، وما هي حقوقك. آخر تحديث: 30 ديسمبر 2026.</p>
 <h3>1. البيانات التي تقدمها</h3>
-<p>بيانات الحساب: الاسم أو اسم المحل، رقم الهاتف، وكلمة المرور. بيانات المتجر: الاسم، المدينة، الموقع، الشعار، الصور، وطرق الاستلام والدفع. بيانات النشاط: المنتجات، الطلبات، الفواتير، الديون، وعمليات المحفظة والشحن. ونسجّل نسخة السياسة التي وافقت عليها وتاريخ الموافقة.</p>
+<p>بيانات الحساب: الاسم أو اسم المحل، رقم الهاتف، وكلمة المرور. بيانات المتجر: الاسم، المدينة، الموقع، الشعار، الصور، وطرق الاستلام والدفع. بيانات النشاط: المنتجات، الطلبات، الفواتير، الديون، وعمليات المحفظة والشحن. بيانات التوثيق: عند طلب توثيق المتجر فقط، صورة جواز السفر والتوقيع، وقد نطلب السجل التجاري وصورة شخصية. ونسجّل نسخة السياسة التي وافقت عليها وتاريخ الموافقة.</p>
 <h3>2. بيانات عملائك</h3>
 <p>إذا أدخلت كتاجر أسماء عملائك أو أرقامهم أو ديونهم، فأنت مسؤول عن أن يكون لك حق إدخالها واستخدامها. ونعالجها لتقديم الخدمة لك.</p>
 <h3>3. بيانات تُجمع من الجهاز</h3>
-<p>نوع الجهاز وطرازه ونظام التشغيل والمتصفح ومعرّف عشوائي للجهاز، لأمان الحساب وسجل الدخول. وقد يسجّل مزوّد الاستضافة عنوان الإنترنت (IP).</p>
+<p>نوع الجهاز وطرازه ونظام التشغيل والمتصفح ومعرّف عشوائي للجهاز، لأمان الحساب وسجل الدخول. ونسجّل عنوان الإنترنت (IP) والموقع (إن أذنت به) مع سجل الدخول وشحن الكرت، ونحذفهما من سجل الدخول بعد 30 يوماً.</p>
 <h3>4. الأذونات</h3>
 <p>الموقع: بعد إذنك فقط، عند تسجيل الدخول وشحن الكرت لأغراض الأمان، وعند تحديد موقع على الخريطة. الكاميرا: لقراءة الباركود ورمز QR. الصور: لرفع ما تختاره ولحفظ رمز حسابك. الإشعارات: لإبلاغك بالطلبات وتغيّر حالتها ورصيدك. يمكنك إلغاء أي إذن من إعدادات الجهاز، وقد تتوقف الميزة المرتبطة به.</p>
 <h3>5. كيف نستخدم البيانات</h3>
@@ -2061,13 +2061,13 @@ document.addEventListener("focusin",function(e){if(e.target.closest("input,texta
 <h3>6. المشاركة</h3>
 <p>بيانات المتجر العامة ومنتجاته تظهر للمستخدمين حسب إعدادات الظهور. بيانات الطلب يطّلع عليها طرفاه، ومن يخوّلهم المتجر من موظفين، وإدارة المنصة عند الحاجة للتشغيل أو الدعم. وقد نفصح عن بيانات إذا ألزمنا القانون. لا نبيع بياناتك.</p>
 <h3>7. مزوّدو الخدمة</h3>
-<p>نستعين بـ Supabase للاستضافة وقاعدة البيانات، وOneSignal للإشعارات، وOpenStreetMap وخدمات خرائط أخرى لعرض الخرائط وتحديد العناوين (وقد تُرسل إليها الإحداثيات). قد تُعالج البيانات على خوادم خارج ليبيا. وعند فتح واتساب أو رابط خارجي تنطبق سياسة تلك الجهة.</p>
+<p>نستعين بـ Supabase للاستضافة وقاعدة البيانات، وOneSignal للإشعارات، وOpenStreetMap وخدمات خرائط أخرى لعرض الخرائط وتحديد العناوين (وقد تُرسل إليها الإحداثيات)، وAnthropic لتشغيل مساعد الدعم الذكي (تُرسل إليها رسائلك في محادثة الدعم وملخص آخر طلباتك عند الحاجة). قد تُعالج البيانات على خوادم خارج ليبيا. وعند فتح واتساب أو رابط خارجي تنطبق سياسة تلك الجهة.</p>
 <h3>8. التخزين على جهازك</h3>
 <p>نحفظ جلسة الدخول وبعض البيانات على جهازك ليعمل التطبيق بسرعة ودون اتصال.</p>
 <h3>9. الأمان</h3>
 <p>نستخدم اتصالاً مشفّراً وضوابط وصول لحماية البيانات. لا يمكن ضمان الأمان المطلق، فحافظ على سرية كلمة مرورك ولا تشاركها.</p>
 <h3>10. الاحتفاظ وحذف الحساب</h3>
-<p>نحتفظ ببياناتك ما دام حسابك نشطاً. يمكنك طلب حذف الحساب من داخل التطبيق، فيُحذف نهائياً مع بياناته بعد 30 يوماً، ويمكنك التراجع خلالها بتسجيل الدخول.</p>
+<p>نحتفظ ببياناتك ما دام حسابك نشطاً. يمكنك طلب حذف الحساب من داخل التطبيق، فيُحذف نهائياً بعد 30 يوماً مع ملفك الشخصي ووثائق التوثيق وبيانات التواصل والبنك الخاصة بمتجرك، ويمكنك التراجع خلالها بتسجيل الدخول. وتبقى سجلات الطلبات والفواتير والديون لدى الطرف الآخر لأنها جزء من حساباته.</p>
 <h3>11. حقوقك</h3>
 <p>لك أن تطلع على بياناتك وتصححها وتطلب حذفها، وأن تسحب أي إذن منحته.</p>
 <h3>12. الأطفال</h3>
@@ -8061,7 +8061,7 @@ return;x=x||document.createElement("canvas").getContext("2d");x.font=c.fontWeigh
 Math.ceil(x.measureText(t).width+parseFloat(c.paddingLeft)+parseFloat(c.paddingRight)+4)+"px";e.__fitKey=k;e.__fitW=w;e.classList.add("fit");if(e.style.getPropertyValue("width")!==w){e.style.setProperty("width",w,"important");e.style.setProperty("min-width","0","important");e.style.setProperty("flex","0 0 auto","important");}
 },200);})();</script>
 <style id="jk-tabs-fix">html body .bz .ut-sw {position:static !important;box-shadow:none !important;clip-path:none !important;}</style>
-<script id="jk-consent">(function(){var K="jk_consent_pending",V="2026-12-27",busy=0;function rd(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}
+<script id="jk-consent">(function(){var K="jk_consent_pending",V="2026-12-30",busy=0;function rd(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}
 }
 function flush(){var p=rd(K),s=rd("jk_session");if(busy||!p||!s||s.ph!==p.ph||!window.jkServerRequest||navigator.onLine===false)return;busy=1;window
 .jkServerRequest("POST","/rest/v1/rpc/accept_policy",{p_version:p.v})
