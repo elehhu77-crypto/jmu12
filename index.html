@@ -10332,7 +10332,7 @@ document.addEventListener("touchstart",function(e){fix(e.target)},{passive:true,
 <script type="jk/def" id="pp-js">
 (function(){
 var NOACC="لم تربط حسابك المصرفي بعد (إعدادات المتجر ← خيارات الدفع).";
-function why(t){var o=el("div",null,"position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:2");
+function why(t){var o=el("div",null,"position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:40");
  var k=el("div",null,"width:100%;max-width:340px;border-radius:20px;padding:22px;text-align:center;background:var(--card,#fff);color:var(--ink,#261A18)");
  k.appendChild(el("b","لا يمكن الترحيل","display:block;font-size:18px"));k.appendChild(el("p",t,"margin:10px 0 0;line-height:1.8"));
  k.appendChild(btn("حسناً",function(){o.remove()}));o.appendChild(k);pg.appendChild(o)}
@@ -11036,16 +11036,19 @@ var CARD="border:1px solid var(--line,#eee6e2);border-radius:16px;padding:14px;m
 BTN="display:block;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:0;font:inherit;font-weight:800;background:#D63323;color:#fff";
 function btn(t,f,css){var b=el("button",t,BTN+(css||""));b.type="button";b.onclick=function(){f(b)};return b}
 function money(v){return (+v).toLocaleString("en-US",{maximumFractionDigits:3})+" د.ل"}
-function screen(title){if(pg)pg.remove();pg=el("div",null,"position:fixed;inset:0;z-index:100003;background:var(--card,#fff);color:var(--ink,#261A18);overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))");pg.dir="rtl";
- pg.appendChild(btn("→ رجوع",function(){pg.remove()},";width:auto;padding:0 18px;margin:0;background:var(--card,#fff);color:inherit;border:1px solid var(--line,#eee6e2)"));
- pg.appendChild(el("h2",title,"font-size:18px"));body=el("div");pg.appendChild(body);document.body.appendChild(pg)}
+function screen(title){if(pg)pg.remove();pg=el("div",null,"position:fixed;inset:0;z-index:100003;background:var(--card,#fff);color:var(--ink,#261A18);overflow:auto");pg.dir="rtl";
+ /* نفس الشريط العلوي لباقي الصفحات: زر الرجوع والعنوان في الوسط */
+ var w=el("div",null,"padding-left:16px;padding-right:16px;padding-bottom:calc(24px + env(safe-area-inset-bottom))");w.className="bz fx";
+ w.innerHTML='<div class="mg-top"><button type="button" class="mg-bk" aria-label="رجوع"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><b></b><span style="width:38px;flex:none"></span></div>';
+ w.querySelector("b").textContent=title;w.querySelector("button").onclick=function(){pg.remove()};
+ body=el("div");w.appendChild(body);pg.appendChild(w);document.body.appendChild(pg)}
 function fail(){body.textContent="تعذّر التحميل. تحقق من الإنترنت ثم حاول مرة أخرى."}
 function open(){var sid;try{sid=T[window.mgiGet()].sid}catch(e){}if(!sid)return;screen("محفظة المبيعات");load(sid)}
 /* الترحيل: كتابة المبلغ ثم مراجعة بيانات الحساب ثم التأكيد */
 var NOACC="لم تربط حسابك المصرفي بعد (إعدادات المتجر ← خيارات الدفع).";
-function why(t){var o=el("div",null,"position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:2");
+function why(t,title){var o=el("div",null,"position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:2");
  var k=el("div",null,"width:100%;max-width:340px;border-radius:20px;padding:22px;text-align:center;background:var(--card,#fff);color:var(--ink,#261A18)");
- k.appendChild(el("b","لا يمكن الترحيل","display:block;font-size:18px"));k.appendChild(el("p",t,"margin:10px 0 0;line-height:1.8"));
+ k.appendChild(el("b",title||"لا يمكن الترحيل","display:block;font-size:18px"));k.appendChild(el("p",t,"margin:10px 0 0;line-height:1.8"));
  k.appendChild(btn("حسناً",function(){o.remove()}));o.appendChild(k);pg.appendChild(o)}
 function num(v){return +String(v).trim().replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/[٫,]/g,".")}
 function payForm(sid,bal,card,go){
@@ -11068,25 +11071,51 @@ function payForm(sid,bal,card,go){
    req("POST","rpc/request_sales_payout",{p_store:sid,p_amount:a}).then(function(){load(sid)}).catch(function(){alert("لم يُرسل الطلب. تحقق من الإنترنت والرصيد ثم حاول مرة أخرى");load(sid)})}));
   w.appendChild(btn("تعديل المبلغ",function(){step1(a)},alt))}
  step1()}
+/* الترحيل إلى المحفظة الشخصية: فوري، بحد أقصى 400 د.ل للعملية (الحد مفروض في السيرفر أيضاً) */
+var WMAX=400;
+function walletForm(sid,bal,card,hide){
+ var max=Math.min(bal,WMAX),w=el("div",null,CARD+";margin-top:12px;color:var(--ink,#261A18)"),alt=";background:var(--card,#fff);color:inherit;border:1px solid var(--line,#eee6e2)";
+ card.parentNode.insertBefore(w,card.nextSibling);hide.forEach(function(x){x.style.display="none"});
+ function close(){w.remove();hide.forEach(function(x){x.style.display="block"})}
+ w.appendChild(el("b","الترحيل إلى محفظتي الشخصية","display:block"));
+ var i=el("input",null,"display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:8px;border-radius:14px;border:1px solid var(--line,#eee6e2);padding:0 14px;font:inherit;font-size:18px;background:var(--card,#fff);color:inherit");
+ i.inputMode="decimal";i.dir="ltr";i.placeholder="المبلغ";w.appendChild(i);
+ w.appendChild(el("small","أقصى مبلغ للعملية: "+money(max),"display:block;margin-top:6px;opacity:.65"));
+ w.appendChild(btn("ترحيل الآن",function(x){var a=num(i.value);
+  if(!(a>0)||a>max||Math.abs(a*1000-Math.round(a*1000))>1e-6){alert("اكتب مبلغاً أكبر من صفر ولا يتجاوز "+money(max));return}
+  if(!confirm("ترحيل "+money(a)+" إلى محفظتك الشخصية؟"))return;x.disabled=true;
+  req("POST","rpc/transfer_sales_to_wallet",{p_store:sid,p_amount:a}).then(function(){load(sid);why("أضيف "+money(a)+" إلى محفظتك الشخصية.","تم الترحيل")}).catch(function(){load(sid);why("تعذّر تأكيد العملية. راجع سجل العمليات قبل إعادة المحاولة.")})}));
+ w.appendChild(btn("إلغاء",close,alt))}
+/* اختيار وجهة الترحيل */
+function choose(wallet,bank){var o=el("div",null,"position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:24px;z-index:40");
+ var k=el("div",null,"width:100%;max-width:340px;border-radius:20px;padding:22px;text-align:center;background:var(--card,#fff);color:var(--ink,#261A18)");
+ var alt=";background:var(--card,#fff);color:inherit;border:1px solid var(--line,#eee6e2)";
+ k.appendChild(el("b","الترحيل إلى","display:block;font-size:18px"));
+ k.appendChild(btn("محفظتي الشخصية",function(){o.remove();wallet()}));
+ k.appendChild(btn("حسابي المصرفي",function(){o.remove();bank()},alt));
+ k.appendChild(btn("إلغاء",function(){o.remove()},";background:transparent;color:inherit;opacity:.65"));
+ o.onclick=function(e){if(e.target===o)o.remove()};o.appendChild(k);pg.appendChild(o)}
 function load(sid){var b=body;b.textContent="جاري التحميل…";
  Promise.all([req("POST","rpc/store_sales_balance",{p_store:sid}),req("GET","store_sales_ledger?select=*&store_id=eq."+sid+"&order=id.desc&limit=50")]).then(function(r){
   var bal=+r[0]||0,L=r[1]||[],wait=L.some(function(x){return x.status=="pending"});b.textContent="";
-  var c=el("div",null,"background:#D63323;color:#fff;border-radius:20px;padding:20px");
-  c.appendChild(el("small","الرصيد المتاح للترحيل","display:block;opacity:.85"));c.appendChild(el("b",money(bal),"display:block;font-size:34px"));
-  var go=btn("ترحيل إلى حسابي",function(x){
+  var c=el("div",null,"background:#D63323;color:#fff;border-radius:20px;padding:20px;margin-top:20px");
+  c.appendChild(el("small","الرصيد المتاح للترحيل","display:block;color:#fff!important;opacity:.9"));c.appendChild(el("b",money(bal),"display:block;font-size:34px"));
+  function toBank(){
     if(wait){why("يوجد طلب ترحيل سابق بانتظار الإدارة.");return}
+    go.disabled=true;req("GET","store_bank_accounts?select=*&store_id=eq."+sid).then(function(r){go.disabled=false;
+     if(!r||!r[0]){why(NOACC);return}go.style.display="none";payForm(sid,bal,c,go)
+    }).catch(function(){go.disabled=false;why("تعذّر تحميل بيانات الحساب. تحقق من الإنترنت.")})}
+  var go=btn("ترحيل",function(){
     if(!(bal>0)){why("لا يوجد رصيد للترحيل. تُحتسب فقط المبيعات المدفوعة عبر وسيلة دفع المنصة، أما الكاش فتستلمه بنفسك.");return}
-    x.disabled=true;req("GET","store_bank_accounts?select=*&store_id=eq."+sid).then(function(r){x.disabled=false;
-     if(!r||!r[0]){why(NOACC);return}x.style.display="none";payForm(sid,bal,c,x)
-    }).catch(function(){x.disabled=false;why("تعذّر تحميل بيانات الحساب. تحقق من الإنترنت.")})},";background:#fff;color:#D63323");
+    choose(function(){walletForm(sid,bal,c,[go])},toBank)},";background:#fff;color:#D63323");
   c.appendChild(go);
   if(wait)c.appendChild(el("p","طلب الترحيل بانتظار الإدارة","margin:12px 0 0;font-weight:800"));
   b.appendChild(c);
-  b.appendChild(el("h3","سجل العمليات","font-size:15px"));
+  b.appendChild(el("h3","سجل العمليات","font-size:15px;margin:18px 0 10px"));
   if(!L.length)b.appendChild(el("p","لا توجد عمليات بعد","text-align:center;opacity:.6"));
   L.forEach(function(x){var row=el("div",null,CARD+";display:flex;justify-content:space-between;gap:10px");var t=el("span");
-   t.appendChild(el("b",x.kind=="sale"?"مبيعات"+(x.order_id?" · طلب #"+x.order_id:""):"ترحيل إلى الحساب","display:block"));
-   t.appendChild(el("small",new Date(x.created_at).toLocaleDateString("en-GB")+(x.status=="pending"?" · بانتظار الإدارة":x.status=="rejected"?" · مرفوض":x.kind=="payout"?" · تم التحويل":""),"opacity:.65"));
+   t.appendChild(el("b",x.kind=="sale"?"مبيعات"+(x.order_id?" · طلب #"+x.order_id:""):x.iban?"ترحيل إلى الحساب":"ترحيل إلى محفظتي","display:block"));
+   t.appendChild(el("small",new Date(x.created_at).toLocaleDateString("en-GB")+(x.status=="pending"?" · بانتظار الإدارة":x.status=="rejected"?" · مرفوض":x.kind=="payout"?(x.iban?" · تم التحويل":" · تم"):""),"opacity:.65"));
    row.appendChild(t);row.appendChild(el("b",money(x.amount),"white-space:nowrap;direction:ltr"+(x.status=="rejected"?";text-decoration:line-through;opacity:.5":"")));b.appendChild(row)})
  }).catch(fail)}
 /* طلبات الترحيل للمدير */
@@ -11096,7 +11125,7 @@ function admin(){screen("طلبات ترحيل المبيعات");var b=body;b.t
    r.appendChild(el("small",x.holder_name+" — "+x.iban,"display:block;margin-top:6px"));
    [["تم التحويل",true],["رفض",false]].forEach(function(o){r.appendChild(btn(o[0],function(k){if(!confirm(o[0]+"؟"))return;k.disabled=true;
     req("POST","rpc/review_sales_payout",{p_id:x.id,p_done:o[1]}).then(admin).catch(function(){alert("تعذّر تنفيذ العملية");admin()})},o[1]?"":";background:#8A7A75"))});b.appendChild(r)})}).catch(fail)}
-window.jkSwRow=function(){return '<button type="button" class="fx-row" data-salesw="1"><span class="fx-ic">✓</span><span class="fx-t"><b>محفظة المبيعات</b><small>مبيعات الدفع عبر المنصة</small></span><i class="fx-cv"></i></button>'};
+window.jkSwRow=function(){return '<button type="button" class="fx-row" data-salesw="1"><span class="fx-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M16 14h.01"/></svg></span><span class="fx-t"><b>محفظة المبيعات</b><small>مبيعات الدفع عبر المنصة</small></span><i class="fx-cv"></i></button>'};
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-salesw]"))open()});
 function mount(){var id="";try{id=JSON.parse(localStorage.getItem("jk_sb")).uid||""}catch(e){}
  if(id!==who){who=id;adm=false;if(id&&window.jkServerRequest)req("GET","app_admins?select=user_id").then(function(r){if(who===id){adm=r.length>0;mount()}},function(){who=""})}
