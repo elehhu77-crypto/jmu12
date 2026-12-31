@@ -7003,50 +7003,30 @@ if(b.hasAttribute("data-crgo")&&window.jkCreditBox){page(window.jkCreditBox());}
 window.jkBankRow=function(){return('<button type="button" class="pyr bk-go" data-bkgo="1"><span class="pyi">'+
 IC+
 '</span><span class="pyt"><b>ربط حسابك المصرفي</b><small>لإيداع أموال مبيعاتك فيه</small></span><span aria-hidden="true">‹</span></button>');};function esc(x){return JK_BASE.esc(x);}
+var LEN={LY:25,SA:24,AE:23};function home(){try{var c=window.jkHomeCountry().code;return LEN[c]?c:"LY";}catch(e){return"LY";}}
 function clean(v){return String(v||"")
 .replace(/[٠-٩]/g,function(d){return"٠١٢٣٤٥٦٧٨٩".indexOf(d);})
 .replace(/[\s-]/g,"")
 .toUpperCase();}
-function ibanOk(v){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)||(v.slice(0,2)=="LY"&&v.length!=25))return false;var t=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,function(c){return c.charCodeAt(0)-55;}),m=0;for(var i=0;i<t.length;i++)m=(m*10+ +t[i])%97;return m==1;}
+function ibanOk(v){if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(v)||(LEN[v.slice(0,2)]&&v.length!=LEN[v.slice(0,2)]))return false;var t=(v.slice(4)+v.slice(0,4)).replace(/[A-Z]/g,function(c){return c.charCodeAt(0)-55;}),m=0;for(var i=0;i<t.length;i++)m=(m*10+ +t[i])%97;return m==1;}
 function say(t){try{toast(t);}catch(e){}
 }
-function field(id,l,v,extra){return('<label for="'+
-id+
-'">'+
-l+
-'</label><input id="'+
-id+
-'" value="'+
-esc(v)+
-'" autocomplete="off" '+
-(extra||"")+
-">");}
-function view(body){window.jkBankPage('<div id="bkbox"><h3>ربط حسابك المصرفي</h3><p class="pyh">تُودع أموال مبيعاتك في هذا الحساب. لا يراه العملاء.</p>'+
-body+
-'<button type="button" class="bk-2" data-bkback="1">رجوع إلى خيارات الدفع</button></div>',);}
-function form(a){var ed=!!a.iban;view((ed?'<p class="pyh">التعديل لا يتم إلا بعد موافقة الإدارة.</p>':"")+
-field("bkh","اسم صاحب الحساب",a.holder_name,'maxlength="120"')+
-field("bki","رقم الآيبان IBAN",a.iban,'dir="ltr" placeholder="LY.." maxlength="42" autocapitalize="characters"',)+
-'<button type="button" class="bk-1" data-bksave="1">'+
-(ed?"إرسال طلب التعديل":"ربط الحساب")+
-"</button>",);}
+var LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',OKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+/* البطاقة نفسها للمعاينة أثناء الكتابة وللحساب المربوط */
+function plate(iban,name,tag){return'<div class="bk-card"><div class="bk-top"><span class="bk-ic">'+IC+'</span><span class="bk-ok" id="bkt"'+(tag?"":" hidden")+">"+OKI+"<span>"+(tag||"")+'</span></span></div><b class="bk-num" id="bkn" dir="ltr">'+shape(iban)+'</b><small>اسم صاحب الحساب</small><b class="bk-nm" id="bkm">'+(esc(name||"")||"—")+"</b></div>";}
+/* الخانات التي لم تُكتب تظهر نقاطاً */
+function shape(v){v=clean(v);var cc=v.slice(0,2),n=LEN[cc.length==2?cc:home()]||Math.max(v.length,24),o="";if(!v)v=home();for(var i=0;i<Math.max(n,v.length);i++){if(i&&i%4==0)o+=" ";o+=i<v.length?esc(v[i]):"•";}
+return o.split(" ").map(function(g){return"<i>"+g+"</i>";}).join("");}
+function view(body){window.jkBankPage('<div id="bkbox">'+body+'<button type="button" class="bk-2" data-bkback="1">رجوع إلى خيارات الدفع</button></div>',);}
+function group(v){return clean(v).replace(/(.{4})(?=.)/g,"$1 ");}
+function form(a){var ed=!!a.iban,cc=home();view(plate(a.iban,a.holder_name,"")+'<div class="bk-hd"><h3>'+(ed?"تعديل الحساب المصرفي":"ربط حسابك المصرفي")+"</h3><p>"+(ed?"التعديل لا يتم إلا بعد موافقة الإدارة.":"تُودع أموال مبيعاتك في هذا الحساب.")+'</p></div><label for="bkh">اسم صاحب الحساب</label><input id="bkh" value="'+esc(a.holder_name||"")+'" autocomplete="off" maxlength="120" placeholder="كما هو مكتوب في المصرف"><label for="bki">رقم الآيبان IBAN</label><div class="bk-f"><input id="bki" dir="ltr" value="'+esc(group(a.iban||""))+'" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="48" placeholder="'+cc+'00 0000 0000"><span id="bkc" dir="ltr"></span></div><p class="bk-e" id="bke" role="status"></p><button type="button" class="bk-1" data-bksave="1">'+(ed?"إرسال طلب التعديل":"ربط الحساب")+'</button><p class="bk-s">'+LOCK+"لا يرى العملاء بيانات حسابك</p>",);live();}
+function live(){var i=document.getElementById("bki");if(!i)return;var v=clean(i.value),n=LEN[v.slice(0,2)]||LEN[home()],ok=ibanOk(v),full=v.length>=n&&!ok,c=document.getElementById("bkc");document.getElementById("bkn").innerHTML=shape(v);document.getElementById("bkm").textContent=val("bkh")||"—";c.innerHTML=ok?OKI:v.length+"/"+n;c.className=ok?"ok":full?"no":"";i.parentNode.classList.toggle("no",full);document.getElementById("bke").textContent=full?"رقم الآيبان غير صحيح، راجع الأرقام":"";}
+document.addEventListener("input",function(e){var i=e.target;if(i.id=="bki"){if(i.selectionStart===i.value.length&&!e.isComposing){var g=group(i.value);if(g!==i.value)i.value=g;}live();}else if(i.id=="bkh")live();});
+document.addEventListener("focusout",function(e){if(e.target.id=="bki")e.target.value=group(e.target.value);});
 var cur={};function num(v){return esc(String(v)
 .replace(/(.{4})/g,"$1 ")
 .trim(),);}
-function card(a,q){cur=a;view('<div class="bk-card"><div class="bk-top"><span class="bk-ic">'+
-IC+
-'</span><span class="bk-ok">✓ مربوط</span></div><small>رقم الآيبان IBAN</small><b class="bk-num" dir="ltr">'+
-num(a.iban)+
-"</b><small>اسم صاحب الحساب</small><b>"+
-esc(a.holder_name)+
-"</b></div>"+
-(q
-?'<div class="bk-wait"><b>طلب التعديل بانتظار موافقة الإدارة</b><span dir="ltr">'+
-num(q.iban)+
-"</span><span>"+
-esc(q.holder_name)+
-"</span></div>"
-:'<button type="button" class="bk-1" data-bkedit="1">طلب تعديل الحساب</button>'),);}
+function card(a,q){cur=a;view(plate(a.iban,a.holder_name,"مربوط")+'<div class="bk-hd"><h3>حسابك المصرفي</h3><p>تُودع أموال مبيعاتك في هذا الحساب.</p></div>'+(q?'<div class="bk-wait"><b>طلب التعديل بانتظار موافقة الإدارة</b><span dir="ltr">'+num(q.iban)+"</span><span>"+esc(q.holder_name)+"</span></div>":'<button type="button" class="bk-1 alt" data-bkedit="1">طلب تعديل الحساب</button>')+'<p class="bk-s">'+LOCK+"لا يرى العملاء بيانات حسابك</p>",);}
 function open(){var id=sid();if(!id){say("انتظر حتى يكتمل إنشاء المتجر");return;}
 view('<p class="pyh">جاري التحميل…</p>');var get=function(t){return window.jkServerRequest("GET","/rest/v1/"+t+"?select=*&store_id=eq."+id);};Promise.all([get("store_bank_accounts"),get("store_bank_change_requests")])
 .then(function(r){if(!document.getElementById("bkbox")||sid()!=id)return;var a=r[0]&&r[0][0];a?card(a,r[1]&&r[1][0]):form({});})
@@ -7054,15 +7034,14 @@ view('<p class="pyh">جاري التحميل…</p>');var get=function(t){return
 view('<p class="pyh">تعذّر التحميل. تحقق من الإنترنت ثم حاول مرة أخرى.</p><button type="button" class="bk-1" data-bkgo="1">إعادة المحاولة</button>',);});}
 function val(i){return(document.getElementById(i).value||"").trim();}
 function save(btn){var id=sid(),h=val("bkh"),ib=clean(val("bki"));if(h.length<3){say("اكتب اسم صاحب الحساب");return;}
-if(!ibanOk(ib)){say("رقم الآيبان غير صحيح");return;}
+if(!ibanOk(ib)){say("رقم الآيبان غير صحيح");document.getElementById("bki").focus();return;}
 var ed=!!cur.iban&&cur.store_id==id;btn.disabled=true;window
 .jkServerRequest("POST","/rest/v1/"+(ed?"store_bank_change_requests":"store_bank_accounts"),{store_id:id,holder_name:h,iban:ib},"return=minimal",)
 .then(function(){say(ed?"أُرسل طلب التعديل إلى الإدارة":"تم ربط حسابك المصرفي");if(sid()==id&&document.getElementById("bkbox"))open();})
 .catch(function(){btn.disabled=false;say("لم يتم الحفظ. تحقق من الإنترنت، والربط متاح لصاحب المتجر فقط");});}
 document.addEventListener("click",function(e){var b=
 e.target.closest&&
-e.target.closest("button[data-bkgo],button[data-bksave],button[data-bkedit],button[data-bkback]");if(!b)return;if(b.dataset.bkgo)open();else if(b.dataset.bksave)save(b);else if(b.dataset.bkedit)form(cur);else window.jkPyPage();});var st=document.createElement("style");st.textContent=
-".bk-go{margin-top:8px}.bk-wait{margin-top:14px;padding:14px;border-radius:16px;background:#FFF4DC;color:#7A5300}.bk-wait b,.bk-wait span{display:block;text-align:right}.bk-wait span{font-size:13px;margin-top:4px}.bk-card{padding:18px;border-radius:20px;background:var(--red);color:#fff;text-align:start}.bk-card small{display:block;margin-top:16px;font-size:12px;opacity:.85}.bk-card b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}.bk-card .bk-num{font-size:18px;text-align:right}.bk-top{display:flex;justify-content:space-between;align-items:center}.bk-ic svg{width:30px;height:30px;display:block}.bk-ok{background:#fff;color:#1B7F46;border-radius:99px;padding:3px 12px;font-size:12px;font-weight:800}#bkbox .pyh{margin:0 4px 14px;color:var(--mut);font-size:13px}#bkbox h3{margin:6px 4px 4px;font-size:17px;font-weight:800}#bkbox label{display:block;margin:12px 4px 6px;font-size:13px;font-weight:700}#bkbox input{width:100%;box-sizing:border-box;padding:13px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:inherit;font:inherit;font-size:16px;text-align:right}.bk-1,.bk-2{display:block;width:100%;min-height:48px;margin-top:16px;border-radius:14px;font:inherit;font-weight:800}.bk-1{background:var(--red);color:#fff;border:0}.bk-2{background:var(--card);color:inherit;border:1.5px solid var(--line);margin-top:8px}";document.head.appendChild(st);})();</script>
+e.target.closest("button[data-bkgo],button[data-bksave],button[data-bkedit],button[data-bkback]");if(!b)return;if(b.dataset.bkgo)open();else if(b.dataset.bksave)save(b);else if(b.dataset.bkedit)form(cur);else window.jkPyPage();});var st=document.createElement("style");st.textContent=".bk-go{margin-top:8px}#bkbox .bk-card{position:relative;overflow:hidden;padding:20px 20px 18px;margin-bottom:22px;border-radius:24px;background:linear-gradient(135deg,#E2452F,#B72518);color:#fff;text-align:start;box-shadow:0 10px 24px rgba(183,37,24,.24)}#bkbox .bk-card:before{content:\"\";position:absolute;width:230px;height:230px;border-radius:50%;left:-80px;bottom:-130px;background:rgba(255,255,255,.08)}#bkbox .bk-card>*{position:relative}#bkbox .bk-top{display:flex;justify-content:space-between;align-items:center;min-height:30px;margin-bottom:22px}#bkbox .bk-ic svg{width:30px;height:30px;display:block}#bkbox .bk-ok{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#1B7F46;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800}#bkbox .bk-ok[hidden]{display:none}#bkbox .bk-ok svg{width:14px;height:14px}#bkbox .bk-num{display:flex;justify-content:space-between;font-size:clamp(12.5px,4.25vw,19px);font-weight:700;line-height:32px;font-variant-numeric:tabular-nums;white-space:nowrap}#bkbox .bk-num i{font-style:normal}#bkbox .bk-card small{display:block;margin-top:12px;font-size:12.5px;font-weight:600;opacity:.85}#bkbox .bk-nm{display:block;min-height:26px;font-size:16.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bkbox .bk-hd{margin:0 4px 18px}#bkbox .bk-hd h3{margin:0;font-size:19px;font-weight:800}#bkbox .bk-hd p{margin:2px 0 0;color:var(--mut);font-size:14px;line-height:1.7}#bkbox>.pyh{margin:0 4px 14px;color:var(--mut);font-size:14px}#bkbox label{display:block;margin:0 4px 8px;font-size:14.5px;font-weight:700;color:var(--ink)}#bkbox input{display:block;width:100%;height:56px!important;box-sizing:border-box;margin:0 0 18px!important;padding:0 16px!important;border:1.5px solid var(--line)!important;border-radius:16px!important;background:var(--card)!important;color:var(--ink);font:600 16px var(--font);text-align:right;outline:0;box-shadow:none!important}#bkbox input:focus{border-color:var(--red)!important}#bkbox input::placeholder{color:var(--mut);opacity:.6;font-weight:500}#bkbox .bk-f{position:relative}#bkbox .bk-f input{margin-bottom:0!important;padding-right:62px!important;text-align:left!important;letter-spacing:.4px}#bkbox .bk-f.no input{border-color:var(--red)!important}#bkc{position:absolute;right:14px;top:0;height:56px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--mut)}#bkc.no{color:var(--red)}#bkc svg{width:24px;height:24px;padding:5px;box-sizing:border-box;border-radius:50%;background:#1B7F46;color:#fff}#bkbox .bk-e{min-height:20px;margin:4px 4px 10px;font-size:13px;font-weight:600;color:var(--red)}#bkbox .bk-1,#bkbox .bk-2{display:block;width:100%;font-family:inherit;cursor:pointer}#bkbox .bk-1{height:56px;margin:0;border:0;border-radius:18px;background:var(--red);color:#fff;font-size:17px;font-weight:800}#bkbox .bk-1.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}#bkbox .bk-1:active{transform:scale(.985)}#bkbox .bk-1:disabled{opacity:.6}#bkbox .bk-s{display:flex;align-items:center;justify-content:center;gap:7px;margin:14px 0 0;font-size:13.5px;font-weight:600;color:var(--mut)}#bkbox .bk-s svg{width:17px;height:17px}#bkbox .bk-2{height:48px;margin:6px 0 0;border:0;background:none;color:var(--ink);font-size:14.5px;font-weight:700}#bkbox .bk-wait{padding:14px 16px;border-radius:18px;background:#FFF4DC;color:#7A5300}#bkbox .bk-wait b,#bkbox .bk-wait span{display:block;text-align:right}#bkbox .bk-wait span{font-size:13.5px;margin-top:4px;overflow-wrap:anywhere}";document.head.appendChild(st);})();</script>
 <script id="bank-admin-js">(function(){var who="",ok=false,pg,list;function uid(){try{return JSON.parse(localStorage.getItem("jk_sb")).uid||"";}catch(e){return"";}
 }
 function req(m,p,b){return window.jkServerRequest(m,"/rest/v1/"+p,b);}
