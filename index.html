@@ -8824,8 +8824,8 @@ tx("فاتورة",M,y+34,52,1,RED,"left");tx("#"+d.no,M,y+92,34,1,INK,"left","lt
 d.meta.forEach(function(m){f(28,0);var ls=wrap(x,m[1],W-2*M-300);tx(m[0],W-M,y+24,28,0,MUT);ls.forEach(function(l,i){tx(l,W-M-250,y+24+i*42,28,1,INK,"right",/^[+\d\s]+$/.test(l)?"ltr":"rtl");});y+=ls.length*42+8;});y+=22;
 var cq=555,cp=385,ct=M+16,nw=W-M-20-630;if(go){x.fillStyle=INK;x.fillRect(M,y,W-2*M,64);}
 [["المنتج",W-M-20,"right"],["الكمية",cq,"center"],["السعر",cp,"center"],["الإجمالي",ct,"left"]].forEach(function(h){tx(h[0],h[1],y+33,27,1,"#fff",h[2]);});y+=64;
-d.items.forEach(function(it,i){f(30,1);var ls=wrap(x,(i+1)+". "+it.n,nw),h=Math.max(ls.length*44+(it.k?36:0),it.e||it.w?84:48)+32;if(go&&i%2){x.fillStyle="#faf6f4";x.fillRect(M,y,W-2*M,h);}
-ls.forEach(function(l,j){tx(l,W-M-20,y+38+j*44,30,1);});if(it.k)tx(it.k,W-M-20,y+36+ls.length*44,25,0,MUT);var my=y+38;tx(it.q,cq,my,32,1,INK,"center");if(it.w)tx(it.w,cq,my+42,24,0,MUT,"center");tx(it.u,cp,my,30,0,INK,"center");if(it.e)tx(it.e,cp,my+42,24,0,MUT,"center");tx(it.t,ct,my,32,1,INK,"left");y+=h;hr(y-1);});
+d.items.forEach(function(it,i){f(30,1);var ls=wrap(x,(i+1)+". "+it.n,nw),h=Math.max(ls.length*44+(it.k?36:0),it.w?84:48)+32;if(go&&i%2){x.fillStyle="#faf6f4";x.fillRect(M,y,W-2*M,h);}
+ls.forEach(function(l,j){tx(l,W-M-20,y+38+j*44,30,1);});if(it.k)tx(it.k,W-M-20,y+36+ls.length*44,25,0,MUT);var my=y+38;tx(it.q,cq,my,32,1,INK,"center");if(it.w)tx(it.w,cq,my+42,24,0,MUT,"center");tx(it.u,cp,my,30,0,INK,"center");tx(it.t,ct,my,32,1,INK,"left");y+=h;hr(y-1);});
 y+=26;d.tot.forEach(function(r){var g=r[2],h=g?92:52;if(g){y+=8;if(go){x.fillStyle="#FDF0EE";x.fillRect(M,y,W-2*M,h);}}tx(r[0],W-M-20,y+h/2,g?34:29,g,g?INK:MUT);tx(r[1],ct,y+h/2,g?42:30,1,g?RED:INK,"left");y+=h;});
 y+=34;String(d.note).split("\n").forEach(function(l){tx(l,W/2,y+16,24,0,MUT,"center");y+=38;});return y+30;}
 var m=document.createElement("canvas");m.width=8;m.height=8;var H=Math.ceil(pass(m,false)),c=document.createElement("canvas"),k=Math.min(1,15000/H);c.width=Math.round(W*k);c.height=Math.round(H*k);c.getContext("2d").scale(k,k);pass(c,true);return c;}
@@ -8838,18 +8838,18 @@ async function printData(d){if(busy)return;busy=true;try{await shareReceipt(d);}
 busy=false;}
 var CUR=null;
 function curS(){return window.jkCurSym?window.jkCurSym():"د.ل";}
-function num(x,d){return(x/1000).toLocaleString("en-US",{maximumFractionDigits:d||3});}
-function mon(x,d){return num(x,d)+" "+curS();}
+function num(x){return(x/1000).toLocaleString("en-US",{maximumFractionDigits:3});}
+function mon(x){return num(x)+" "+curS();}
 function payN(y){var m=PAY.find(function(x){return x[0]==y;});return m?m[1]:"";}
 function qtyN(v){var q={};v.items.forEach(function(i){var k=i.u||"وحدة";q[k]=(q[k]||0)+ +i.q;});return Object.keys(q).map(function(k){return q[k]+" "+k;}).join(" + ");}
 /* بيانات الصورة الرسمية من بيانات الفاتورة نفسها، لا من شكل الصفحة */
 function fromInvoice(){var v=CUR,x=document.createElement("textarea");function T(h){x.innerHTML=h==null?"":h;return x.value.trim();}
-return{img:LG,title:T(v.n),sub:T(v.c),no:String(v.no),meta:[["العميل",T(v.b)],["الهاتف",T(v.ph)],["التاريخ",fdt(v.dt)],["طريقة الدفع",payN(v.y)],["الاستلام",T(v.d)],["حالة الطلب",v.s]].filter(function(m){return m[1];}),items:v.items.map(function(i){var n=+i.pcs||0;return{n:T(i.n),k:n>1?n+" قطعة":"",q:String(i.q),w:i.u,u:mon(i.p),e:n>1&&i.p?"القطعة "+mon(i.p/n,2):"",t:mon(i.p*i.q)};}),tot:[["عدد المنتجات",String(v.items.length)],["إجمالي الكمية",qtyN(v)]].concat(v.df?[["قيمة المنتجات",mon(v.t)],["رسوم التوصيل",mon(v.df)]]:[],[["الإجمالي المستحق",mon(v.t+(v.df||0)),true]]),note:"صادرة إلكترونياً عن تطبيق جملتي kr وتُعدّ صالحة بدون توقيع"};}
+return{img:LG,title:T(v.n),sub:T(v.c),no:String(v.no),meta:[["العميل",T(v.b)],["الهاتف",T(v.ph)],["التاريخ",fdt(v.dt)],["طريقة الدفع",payN(v.y)],["الاستلام",T(v.d)],["حالة الطلب",v.s]].filter(function(m){return m[1];}),items:v.items.map(function(i){var n=+i.pcs||0;return{n:T(i.n),k:n>1?n+" قطعة":"",q:String(i.q),w:i.u,u:mon(i.p),t:mon(i.p*i.q)};}),tot:[["عدد المنتجات",String(v.items.length)],["إجمالي الكمية",qtyN(v)]].concat(v.df?[["قيمة المنتجات",mon(v.t)],["رسوم التوصيل",mon(v.df)]]:[],[["الإجمالي المستحق",mon(v.t+(v.df||0)),true]]),note:"صادرة إلكترونياً عن تطبيق جملتي kr وتُعدّ صالحة بدون توقيع"};}
 /* صفحة الفاتورة: مصدر واحد لفاتورة الطلب والفاتورة اليدوية */
 window.jkInvPage=function(v){CUR=v;var lg=v.img||"";LG=null;if(lg){LG=new Image();LG.crossOrigin="anonymous";LG.src=/^https?:/.test(lg)?lg+(lg.indexOf("?")<0?"?":"&")+"cv=1":lg;}
 function g(d){return'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>";}
 var OK='<path d="M5 12.5l4.5 4.5L19 7.5"/>',rows=v.items.map(function(it){var n=+it.pcs||0,im="";try{im=it.o&&window.phi?phi(it.o):"";}catch(e){}
-return'<div class="nvx-r"><span class="nvx-im">'+(im||g('<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>'))+'</span><div class="nvx-n"><b>'+it.n+"</b><small>"+(it.u?"ال"+it.u+" ":"السعر ")+mon(it.p)+(n>1&&it.p?" · "+n+" قطعة":"")+"</small>"+(n>1&&it.p?"<small>سعر القطعة "+mon(it.p/n,2)+"</small>":"")+'<div class="nvx-l"><u>'+it.q+" "+(it.u||"")+"</u><strong>"+mon(it.p*it.q)+"</strong></div></div></div>";}).join("");
+return'<div class="nvx-r"><span class="nvx-im">'+(im||g('<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>'))+'</span><div class="nvx-n"><b>'+it.n+"</b><small>"+(it.u?"ال"+it.u+" ":"السعر ")+mon(it.p)+(n>1&&it.p?" · "+n+" قطعة":"")+"</small>"+'<div class="nvx-l"><u>'+it.q+" "+(it.u||"")+"</u><strong>"+mon(it.p*it.q)+"</strong></div></div></div>";}).join("");
 function li(ic,l,b){return b?'<div class="nvx-li"><i>'+g(ic)+"</i><span>"+l+"</span><b>"+b+"</b></div>":"";}
 var st=v.st,SN=v.pk?["أُرسل","التجهيز","جاهز","الاستلام"]:["أُرسل","التجهيز","الطريق","التسليم"];
 var trk=st==null||st<0?"":'<section class="nvx-c nvx-tk"><div class="nvx-st">'+SN.map(function(x,k){return'<div class="'+(k<st||st>2?"ok":k==st?"on":"")+'"><i>'+g(OK)+"</i>"+x+"</div>";}).join("")+"</div>"+(v.code&&st==2?'<div class="nvx-cd"><span>رمز الاستلام<small>أعطه للمتجر عند الاستلام</small></span><b dir="ltr">'+v.code+"</b></div>":"")+"</section>";
