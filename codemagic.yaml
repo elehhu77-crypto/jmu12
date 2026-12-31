@@ -17,7 +17,7 @@ workflows:
       - name: Prepare www
         script: |
           mkdir -p www
-          for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
+          for f in index.html sw.js manifest.json icon-192.png icon-512.png pay-sadad.png pay-mobicash.png pay-masrafi.png pay-sahara.png pay-evo.png pay-hawali.png; do
             if [ -f "$f" ]; then mv "$f" www/; fi
           done
           grep -q 'VERSION:"1.0.7",' www/index.html
@@ -94,7 +94,7 @@ workflows:
       - name: Prepare www
         script: |
           mkdir -p www
-          for f in index.html sw.js manifest.json icon-192.png icon-512.png; do
+          for f in index.html sw.js manifest.json icon-192.png icon-512.png pay-sadad.png pay-mobicash.png pay-masrafi.png pay-sahara.png pay-evo.png pay-hawali.png; do
             if [ -f "$f" ]; then mv "$f" www/; fi
           done
           grep -q 'VERSION:"1.0.7",' www/index.html
