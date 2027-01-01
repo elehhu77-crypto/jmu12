@@ -6246,7 +6246,7 @@ function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.
 var g=x.createLinearGradient(W,0,0,h);g.addColorStop(0,"#E4432F");g.addColorStop(.55,"#D03020");g.addColorStop(1,"#AE281A");x.fillStyle=g;x.fillRect(0,0,W,h);
 /* دوائر هادئة في الخلفية */
 x.fillStyle="rgba(255,255,255,.05)";[[W-40,40,430],[W-40,40,290],[30,h-60,400],[30,h-60,260]].forEach(function(o){x.beginPath();x.arc(o[0],o[1],o[2],0,7);x.fill();});
-var P=400+X*.28,B=h-mix(196,236),m=76,R=mix(128,158),top=P-R-14;
+var P=mix(430,620)+sp*.28,B=h-76,m=76,R=mix(128,158),top=P-R-14;
 /* العنوان وتحته ابتسامة الشعار */
 var hc=top/2+6;tx("تسوّق من متجرنا",M,hc-mix(36,52),mix(68,88),"800","#fff");tx("واطلب بضاعتك من هاتفك",M,hc+mix(38,50),mix(38,45),"500","rgba(255,255,255,.9)");
 if(k>.45){x.strokeStyle="#F7DC6F";x.lineWidth=9;x.lineCap="round";x.beginPath();x.moveTo(M-62,hc+mix(84,112));x.quadraticCurveTo(M,hc+mix(118,152),M+62,hc+mix(84,112));x.stroke();}
@@ -6254,14 +6254,13 @@ if(k>.45){x.strokeStyle="#F7DC6F";x.lineWidth=9;x.lineCap="round";x.beginPath();
 x.save();x.shadowColor="rgba(70,12,5,.3)";x.shadowBlur=70;x.shadowOffsetY=24;x.fillStyle="#fff";rr(m,P,W-2*m,B-P,64);x.fill();x.restore();
 /* شعار المتجر */
 x.save();x.shadowColor="rgba(80,20,10,.2)";x.shadowBlur=36;x.shadowOffsetY=10;x.fillStyle="#fff";x.beginPath();x.arc(M,P,R+14,0,7);x.fill();x.restore();x.save();x.beginPath();x.arc(M,P,R,0,7);x.clip();if(lg){x.fillStyle="#fff";x.fillRect(M-R,P-R,2*R,2*R);var q=Math.min(2*R*.94/lg.naturalWidth,2*R*.94/lg.naturalHeight),lw=lg.naturalWidth*q,lh=lg.naturalHeight*q;x.drawImage(lg,M-lw/2,P-lh/2,lw,lh);}else{x.fillStyle="#FCEAE6";x.fillRect(M-R,P-R,2*R,2*R);tx(String(t.n||"م").trim().charAt(0),M,P+7,R,"800","#D63323");}x.restore();
-var ny=P+R+mix(72,104)+sp*.12;tx(t.n,M,ny,mix(64,80),"800","#1F1514","center",W-2*m-120);tx([KN[t.k]||"متجر",t.city].filter(Boolean).join("  ·  "),M,ny+mix(66,86),mix(34,41),"500","#76635E","center",W-2*m-160);
+var ny=P+R+mix(84,112)+sp*.12;tx(t.n,M,ny,mix(64,80),"800","#1F1514","center",W-2*m-120);tx([KN[t.k]||"متجر",t.city].filter(Boolean).join("  ·  "),M,ny+mix(66,86),mix(34,41),"500","#76635E","center",W-2*m-160);
 /* فاصل تذكرة منقّط */
 var dy=ny+mix(112,160)+sp*.1;x.strokeStyle="#EADFD8";x.lineWidth=4;x.lineCap="round";x.setLineDash([2,16]);x.beginPath();x.moveTo(m+64,dy);x.lineTo(W-m-64,dy);x.stroke();x.setLineDash([]);[m,W-m].forEach(function(o,n){x.save();rr(m,P,W-2*m,B-P,64);x.clip();x.fillStyle=g;x.beginPath();x.arc(o,dy,26,0,7);x.fill();x.restore();});
 /* الرمز ودعوة المسح */
-var ph=mix(78,92),py=B-mix(34,58)-ph-sp*.1,C=Math.min(760,py-dy-mix(124,124)),n=qr?qr.__n||37:37,Q=C*n/(n-8),qy=(dy+py)/2;x.save();x.beginPath();x.rect(M-C/2-6,qy-C/2-6,C+12,C+12);x.clip();x.imageSmoothingEnabled=false;if(qr)x.drawImage(qr,M-Q/2,qy-Q/2,Q,Q);x.restore();
+var ph=mix(78,92),py=B-mix(48,72)-ph-sp*.1,C=Math.min(790,py-dy-mix(124,124)),n=qr?qr.__n||37:37,Q=C*n/(n-8),qy=(dy+py)/2;x.save();x.beginPath();x.rect(M-C/2-6,qy-C/2-6,C+12,C+12);x.clip();x.imageSmoothingEnabled=false;if(qr)x.drawImage(qr,M-Q/2,qy-Q/2,Q,Q);x.restore();
 var cta="وجّه كاميرا هاتفك نحو الرمز",cz=mix(37,43);x.font="700 "+cz+"px "+F;x.direction="rtl";var cw=x.measureText(cta).width+mix(90,110);rr(M-cw/2,py,cw,ph,ph/2);x.fillStyle="#FDEDE9";x.fill();tx(cta,M,py+ph/2+3,cz,"700","#C42C1D");
-/* التذييل */
-var fy=(B+h)/2,a=92,ax=W-m-a;x.fillStyle="#fff";rr(ax-4,fy-a/2-4,a+8,a+8,26);x.fill();if(ap){x.save();rr(ax,fy-a/2,a,a,22);x.clip();x.drawImage(ap,ax,fy-a/2,a,a);x.restore();}tx("جملتي kr",ax-26,fy-20,40,"800","#fff","right");tx("سوق الجملة بين يديك",ax-26,fy+27,29,"500","rgba(255,255,255,.88)","right");tx(l.replace(/^https?:\/\//,""),m+4,fy+4,27,"500","rgba(255,255,255,.88)","left",540,"ltr");return c;}
+return c;}
 /* ارتفاع البطاقة من موضعها حتى أسفل الشاشة، ولا يقل عن نسبة A4 */
 function fit(){var p=document.getElementById("spcard"),y=0,n=p,w=p?p.offsetWidth:0;if(!w)return;while(n){y+=n.offsetTop;n=n.offsetParent;}var b=parseFloat(getComputedStyle(p.parentNode).paddingBottom)||0;HV=Math.round(Math.max(H,Math.min((window.innerHeight-y-b-2)/w*W,2900)));p.style.aspectRatio=W+"/"+HV;}
 var RZ=0;window.addEventListener("resize",function(){clearTimeout(RZ);RZ=setTimeout(function(){if(document.getElementById("spcard"))make(window.mgiGet());},250);});
