@@ -62,3 +62,12 @@ applicationId يُؤخذ تلقائيًا من appId = com.myompany.jumlatikr.
 ## مزامنة الصفحات من السيرفر
 
 أُضيفت طبقة `jk-page-entry-sync` لتحديث بيانات الصفحة النشطة عند الانتقال إليها، وعند تشغيل التطبيق، والعودة من الخلفية، وعودة الإنترنت. تعرض الواجهة بيانات الكاش أولاً ثم تجلب الأحدث من خلال `JKDB.refresh` وتمرر النتيجة إلى `jkApplyScope` دون إعادة تشغيل التطبيق. تحافظ على مسار العمل دون اتصال، وتمنع تكرار طلبات الصفحة نفسها خلال فترة قصيرة. لا يتطلب هذا التعديل تغيير قاعدة البيانات أو Edge Functions.
+
+## مفاتيح الميزات (v566)
+جدول `public.feature_flags` يتحكم في ظهور كل ميزة لكل دولة بدون تحديث التطبيق: `hidden` مخفية، `pilot` لمتاجر محددة، `open` للجميع. السيرفر يمنع الميزة المغلقة أيضاً. من SQL Editor:
+
+    select private.set_feature('returns','LY','open');
+    select private.set_feature('agency','LY','pilot', array[232,233]);
+    select private.set_feature('returns','ALL','hidden');
+
+أي ميزة جديدة تُضاف في ثلاثة أماكن: صف في الجدول، وtrigger في السيرفر، وسطر في `jk-ff-css` أو `jk-ff-ui`.
