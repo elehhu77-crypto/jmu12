@@ -6271,8 +6271,8 @@ x.font="700 43px "+F;var cta="وجّه كاميرا هاتفك نحو الرمز
 x.fillStyle="#F1E9E3";x.fillRect(90,1604,W-180,2);if(ap){x.save();rr(W-90-84,1634,84,84,21);x.clip();x.drawImage(ap,W-174,1634,84,84);x.restore();}tx("جملتي kr",W-196,1657,37,"800","#1F1514","right");tx("سوق الجملة بين يديك",W-196,1700,28,"500","#76635E","right");tx(l.replace(/^https?:\/\//,""),90,1677,27,"500","#76635E","left",560,"ltr");return c;}
 /* رمز بنقاط مدوّرة وشعار المتجر الدائري في وسطه. الزوايا الثلاث قليلة التدوير حتى تقرأها كل الكاميرات، والرابط الطويل يبقى بلا شعار */
 function dots(x,l,lg,X,Y,C,rr){var q=window.mkQR&&l?(lg&&mkQR(l,6)):null,hole=!!q;if(!q)q=window.mkQR&&l?mkQR(l,0):null;if(!q)return false;var n=q.length,u=C/n,c=n/2,a,b;function eye(r,k){return(r<7&&k<7)||(r<7&&k>=n-7)||(r>=n-7&&k<7);}
-x.fillStyle="#1F1514";for(a=0;a<n;a++)for(b=0;b<n;b++){if(!q[a][b]||eye(a,b)||(hole&&Math.hypot(a+.5-c,b+.5-c)<5.1))continue;x.beginPath();x.arc(X+(b+.5)*u,Y+(a+.5)*u,u*.48,0,7);x.fill();}
-[[0,0],[0,n-7],[n-7,0]].forEach(function(o){var ex=X+o[1]*u,ey=Y+o[0]*u;x.fillStyle="#1F1514";rr(ex,ey,7*u,7*u,1.4*u);x.fill();x.fillStyle="#fff";rr(ex+u,ey+u,5*u,5*u,.6*u);x.fill();x.fillStyle="#D63323";rr(ex+2*u,ey+2*u,3*u,3*u,.7*u);x.fill();});
+x.fillStyle="#7E1D13";for(a=0;a<n;a++)for(b=0;b<n;b++){if(!q[a][b]||eye(a,b)||(hole&&Math.hypot(a+.5-c,b+.5-c)<5.1))continue;x.beginPath();x.arc(X+(b+.5)*u,Y+(a+.5)*u,u*.5,0,7);x.fill();}
+[[0,0],[0,n-7],[n-7,0]].forEach(function(o){var ex=X+o[1]*u,ey=Y+o[0]*u;x.fillStyle="#C92C1D";rr(ex,ey,7*u,7*u,1.4*u);x.fill();x.fillStyle="#fff";rr(ex+u,ey+u,5*u,5*u,.6*u);x.fill();x.fillStyle="#7E1D13";rr(ex+2*u,ey+2*u,3*u,3*u,.7*u);x.fill();});
 if(hole)round(x,lg,X+C/2,Y+C/2,4.3*u);return true;}
 /* شعار داخل دائرة بإطار خفيف */
 function round(x,lg,cx,cy,R){x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle="#fff";x.fill();x.clip();var q=Math.min(2*R*.84/lg.naturalWidth,2*R*.84/lg.naturalHeight),w=lg.naturalWidth*q,h=lg.naturalHeight*q;x.drawImage(lg,cx-w/2,cy-h/2,w,h);x.restore();x.beginPath();x.arc(cx,cy,R,0,7);x.strokeStyle="#EDE6DF";x.lineWidth=3;x.stroke();}
