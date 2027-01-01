@@ -4599,7 +4599,7 @@ function nav(att,ic,t,sb){return'<button type="button" class="fx-row" '+att+'><s
 return(HD("المالية",'data-n="mgm"')+
 '<div class="fx-two" style="margin-bottom:12px"><button class="fx-btn" data-dadd="1">+ دين</button><button class="fx-btn fx-alt" data-xadd="1">+ مصروف</button></div>'+
 /* بطاقات الأقسام بلا مبالغ، والمبلغ يظهر داخل كل قسم */
-'<div class="fn-g"><button type="button" class="fx-row fn-w" data-fs="r"><span class="fx-ic">'+svg(FI.sal)+'</span><span class="fx-t"><b>المبيعات</b><small>تقرير المبيعات والأرباح</small></span><i class="fx-cv"></i></button>'+
+'<div class="fn-g"><button type="button" class="fx-row" data-fs="r"><span class="fx-ic">'+svg(FI.sal)+'</span><span class="fx-t"><b>المبيعات</b><small>تقرير المبيعات والأرباح</small></span><i class="fx-cv"></i></button>'+
 nav('data-mdb="1"',"debt","الديون",L.length+" عميل مدين")+
 nav('data-fs="x"',"exp","المصاريف","مصاريف المتجر")+
 nav('data-fs="k"',"cap","رأس المال","قيمة المخزون")+
@@ -9106,7 +9106,7 @@ html body .bz.fx .fn-g .fx-row{position:relative;display:grid;grid-template-colu
 html body .bz.fx .fn-g .fx-row .fx-ic{width:40px!important;height:40px!important;border-radius:50%}
 html body .bz.fx .fn-g .fx-row .fx-t b{font-size:14px!important;line-height:1.5}html body .bz.fx .fn-g .fx-row .fx-t small{font-size:12px!important;font-weight:500;line-height:1.5}
 html body .bz.fx .fn-g .fx-cv{position:absolute;left:16px;top:30px}
-html body .bz.fx .fn-g .fx-row .fx-t{grid-column:1/-1}html body .bz.fx .fn-g .fn-w{grid-column:1/-1;grid-template-columns:40px minmax(0,1fr) 7px}html body .bz.fx .fn-g .fn-w .fx-t{grid-column:auto}html body .bz.fx .fn-g .fn-w .fx-cv{position:static}
+html body .bz.fx .fn-g .fx-row .fx-t{grid-column:1/-1}
 </style>
 <style id="jk-ff-css">
 html[data-ffs~="wallet_pay"] [data-niy="wallet"],
