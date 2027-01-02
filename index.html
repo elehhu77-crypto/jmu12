@@ -3777,10 +3777,12 @@ var IC={plus:'<path d="M12 5v14M5 12h14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>'
 '<rect x="5" y="2.5" width="14" height="19" rx="3"/><rect x="8" y="6" width="8" height="5.5" rx="1.5"/><path d="M8.5 15h7M8.5 18h4"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>',wal:'<path d="M3 7a2 2 0 0 1 2-2h12v3M3 7v11a2 2 0 0 0 2 2h14V8H5a2 2 0 0 1-2-1zM16 14h2"/>',bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',};function sv(k){return('<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
 IC[k]+
 "</svg>");}
-var LYPM=[{id:"card",n:"تعبئة كرت من المنصة",s:"قم بتعبئة كرت الدفع المسبق",i:"ticket",fee:0},{id:"bank_card",n:"بطاقة مصرفية",s:"",i:"card",fee:2},{id:"sadad",n:"سداد",s:"",i:"wal",fee:2,g:"pay-sadad.png"},{id:"mobicash",n:"موبي كاش",s:"",i:"wal",fee:1.5,g:"pay-mobicash.png"},{id:"masrafi_pay",n:"مصرفي باي",s:"",i:"bank",fee:1.5,g:"pay-masrafi.png"},{id:"sahara_pay",n:"صحارى باي",s:"",i:"wal",fee:1.5,g:"pay-sahara.png"},{id:"evo",n:"إيڤو",s:"",i:"wal",fee:1,g:"pay-evo.png"},{id:"hawali",n:"بوابة حولي",s:"",i:"wal",fee:3,g:"pay-hawali.png"},];var GW=[],CARD=null,PMST="load";function CC(){return window.jkCountry?window.jkCountry():{code:"LY",currency_symbol:"د.ل"};}
+var LYPM=[{id:"card",n:"تعبئة كرت",s:"قم بتعبئة كرت الدفع المسبق",i:"ticket",fee:0},{id:"bank_card",n:"بطاقة مصرفية",s:"",i:"card",fee:2},{id:"sadad",n:"سداد",s:"",i:"wal",fee:2,g:"pay-sadad.png"},{id:"mobicash",n:"موبي كاش",s:"",i:"wal",fee:1.5,g:"pay-mobicash.png"},{id:"masrafi_pay",n:"مصرفي باي",s:"",i:"bank",fee:1.5,g:"pay-masrafi.png"},{id:"sahara_pay",n:"صحارى باي",s:"",i:"wal",fee:1.5,g:"pay-sahara.png"},{id:"evo",n:"إيڤو",s:"",i:"wal",fee:1,g:"pay-evo.png"},{id:"hawali",n:"بوابة حولي",s:"",i:"wal",fee:3,g:"pay-hawali.png"},];var GW=[],CARD=null,PMST="load";function CC(){return window.jkCountry?window.jkCountry():{code:"LY",currency_symbol:"د.ل"};}
 function CUR(){return cl(CC().currency_symbol||"د.ل");}
 function cl(v){return String(v==null?"":v).replace(/[<>&"']/g,"");}
-function setPM(l){CARD=
+/* الاسم المختصر حتى لو كان محفوظاً في السيرفر بالصيغة الطويلة */
+function shortN(n){return String(n||"").replace(/\s+من المنصة\s*$/,"");}
+function setPM(l){l.forEach(function(m){m.n=shortN(m.n);});CARD=
 l.filter(function(m){return m.id=="card";})[0]||null;GW=l.filter(function(m){return m.id!="card";});if(!GW.some(function(g){return g.id==SEL;}))
 SEL=GW[0]?GW[0].id:null;}
 function cached(){var cc=CC().code,l=null;try{l=JSON.parse(localStorage.getItem("jk_pm_"+cc));}catch(e){}
@@ -3790,7 +3792,7 @@ function loadPM(){var cc=CC().code;fetch(JK_BASE.url+
 encodeURIComponent(cc)+
 "&order=sort_order",{headers:{apikey:JK_BASE.key}},)
 .then(function(r){if(!r.ok)throw 0;return r.json();})
-.then(function(r){var l=r.map(function(x){return{id:cl(x.code),n:cl(x.name),s:cl(x.subtitle),i:/^(ticket|card|wal|bank)$/.test(x.icon)?x.icon:"wal",fee:+x.fee_percent||0,g:lgOk(x.logo_url)?x.logo_url:"",};});try{localStorage.setItem("jk_pm_"+cc,JSON.stringify(l));}catch(e){}
+.then(function(r){var l=r.map(function(x){return{id:cl(x.code),n:shortN(cl(x.name)),s:cl(x.subtitle),i:/^(ticket|card|wal|bank)$/.test(x.icon)?x.icon:"wal",fee:+x.fee_percent||0,g:lgOk(x.logo_url)?x.logo_url:"",};});try{localStorage.setItem("jk_pm_"+cc,JSON.stringify(l));}catch(e){}
 if(cc!=CC().code)return;var same=PMST=="ok"&&JSON.stringify(l)==JSON.stringify((CARD?[CARD]:[]).concat(GW));PMST="ok";setPM(l);lgPre();if(!same)redraw();})
 .catch(function(){if(PMST=="load"){PMST="err";redraw();}
 });}
@@ -3882,7 +3884,8 @@ back+
 ' aria-label="رجوع">'+
 sv("back")+
 "</button><b>شحن المحفظة</b></div>");}
-function closeS(){var d=document.getElementById("wsh");if(!d)return;d.classList.remove("on");setTimeout(function(){d.remove();},280);}
+/* الخروج والدخول مثل بقية الصفحات: الرأس ثابت والمحتوى يظهر بتلاشٍ */
+function closeS(){var d=document.getElementById("wsh");if(!d)return;d.remove();var v=document.getElementById("v");if(v){v.classList.remove("jk-in");void v.offsetWidth;v.classList.add("jk-in");setTimeout(function(){v.classList.remove("jk-in");},300);}}
 function openS(){if(document.getElementById("wsh"))return;var d=document.createElement("div");d.id="wsh";d.innerHTML=
 '<div class="o" data-wx="1"></div><div class="p" role="dialog" aria-label="شحن الرصيد"></div>';document.body.appendChild(d);cached();show("home");loadPM();requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add("on");});});}
 function hd(t,back){return('<div class="h">'+
@@ -3937,7 +3940,7 @@ sv("ck")+
 hd("تعبئة كرت",1)+
 '<div class="pi"><span class="ic">'+
 TKC+
-'</span><span class="x"><b>تعبئة كرت من المنصة</b><small>أدخل رقم الكرت لإضافة رصيده فوراً</small></span></div>'+
+'</span><span class="x"><b>تعبئة كرت</b><small>أدخل رقم الكرت لإضافة رصيده فوراً</small></span></div>'+
 '<div class="lb">رقم الكرت</div><div class="amt cd"><input class="in" id="wcode" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000" maxlength="19"></div>'+
 '<div class="hint">رقم الكرت من 12 إلى 16 رقماً، ويُستخدم مرة واحدة فقط</div><div class="er" id="wer"></div><button class="go2" data-ws="redeem">شحن</button>';}else if(step=="gw"){S=
 GW.filter(function(g){return g.id==arg;})[0]||GW[0];if(!S){show("home");return;}
@@ -3984,7 +3987,7 @@ _r+
 fm(W.bal)+
 "</b></div></div></div>"+
 '<button class="go2" data-wx="1">تم</button>';}
-p.innerHTML=h;p.setAttribute("data-step",step);lgShow(p);var w=document.getElementById("wsh");if(w){w.classList.add("ctr");w.classList.toggle("dn-pg",step=="done");}
+var w=document.getElementById("wsh");if(w)w.classList.toggle("ent",step!="done"&&p.getAttribute("data-step")!=step);p.innerHTML=h;p.setAttribute("data-step",step);lgShow(p);if(w){w.classList.add("ctr");w.classList.toggle("dn-pg",step=="done");}
 }
 function done(title,amt){W.bal+=amt;W.tx.unshift({t:title,a:amt,d:Date.now()});save();show("done",amt);try{if(typeof render=="function")render();}catch(e){}
 }
@@ -9401,6 +9404,34 @@ radial-gradient(circle at 80% 10%, rgba(247, 220, 111, 0.45), transparent 55%),l
 #spg .sp-sk i{display:block;background:var(--line);opacity:.6}#spg .sp-sk>div:first-child{display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--line)}#spg .sp-sk>div:first-child>i{width:50px;height:50px;border-radius:15px}#spg .sp-sk span{flex:1}#spg .sp-sk span i{width:50%;height:12px;margin-top:7px;border-radius:8px}#spg .sp-sk span i+i{width:30%;margin-top:10px}#spg .sp-sk .sp-pr i{flex:none;width:124px;height:124px;border-radius:17px}
 </style>
 <style id="jk-tap-css">a,button,input,select,textarea,label,[role="button"]{touch-action:manipulation}</style>
+<style id="jk-wsh-css">
+/* شحن المحفظة: نفس قياسات رأس الصفحات وقائمة الدفع في الطلبات (اسم 14، وصف 12، بطاقة 54، زر 46) */
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh.ctr :is(.o,.p){transition:none!important;animation:none!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh.ctr .o{opacity:1;background:var(--card)!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh.ent .p>:not(.tp-h,.h){animation:jkIn .25s ease backwards}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh.ctr .p>:is(.tp-h,.h){display:grid!important;grid-template-columns:38px 1fr 38px!important;align-items:center;gap:8px;box-sizing:border-box!important;width:calc(100% + 28px)!important;height:calc(var(--dbh,56px) + var(--sat,env(safe-area-inset-top,0px)))!important;margin:0 -14px 14px!important;padding:var(--sat,env(safe-area-inset-top,0px)) 14px 0!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh.ctr .p{padding-inline:14px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p :is(.tp-h,.h) b{font-size:15px!important;font-weight:700!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p :is(.tp-sec,.tp-sec span,.lb){font-size:14px!important;font-weight:700!important;line-height:1.5}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-sec{margin-top:0!important;margin-bottom:8px!important;padding:0 4px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p>.tp-sec.tp-s2{margin-top:14px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-op{min-height:54px;gap:12px;padding:8px 14px}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-op.on{border-color:transparent!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-op .tp-ic{width:32px!important;height:32px!important;background:none}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p :is(.tp-op,.pi) .x b{font-size:14px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p :is(.tp-op,.pi) .x small{margin-top:0!important;font-size:12px!important;font-weight:500}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-rd{width:22px;height:22px;box-sizing:border-box}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-op.on .tp-rd{border:7px solid var(--red)!important;background:#fff}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .tp-rd svg{display:none}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p>.tp-foot{padding:10px 14px calc(10px + var(--sab,env(safe-area-inset-bottom,0px)))}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p :is(.tp-next,.go2){font-size:14.5px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .amt{height:48px}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .amt .in#wcode{font-size:16px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .amt span{font-size:14px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p .chips button{font-size:14px!important}
+html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh .p :is(.hint,.er){font-size:12px!important}
+@media(prefers-reduced-motion:reduce){html body #wsh#wsh#wsh#wsh#wsh#wsh#wsh#wsh.ent .p>*{animation:none}}
+</style>
 <style id="jk-gap-css">
 html.jkg body :is(.pu,#nif,#shx,#cgx,#odw,#rtw,#dsw,#invs,#dscf,#spg,#nsw,#cuw,#dbw,#mnw,#pkm,#ptw,#pd,#wsh,#jkp,#jkpw,#xpw,#jkcs,#jkdsl,#invload,#axsw,#clcard,#jk-dc,#jk-ps,#qrs,#dw,.jk-ask):not(#_1#_2#_3#_4#_5#_6#_7#_8){top:0!important;bottom:auto!important;height:var(--jkh)!important}
 html.jkg [data-jkfix]{translate:0 var(--jkgp)}
