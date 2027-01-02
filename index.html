@@ -4765,7 +4765,7 @@ f(p.p)+
 (on&&p.ed&&p.ed<=jkDay(30)?'<em class="'+(jkEx(p)?"jpc-ou":"jpc-of")+'">'+(jkEx(p)?"⚠ انتهت الصلاحية "+jkDm(p.ed):"ينتهي "+jkDm(p.ed)+" · "+(function(n){return n==0?"اليوم آخر يوم":n==1?"باقي يوم":n==2?"باقي يومان":"باقي "+n+(n<11?" أيام":" يوماً");})(Math.round((Date.parse(p.ed)-Date.parse(jkDay()))/864e5)))+"</em>":"")+
 (on?"":"<em>مخفي عن الزبائن</em>")+
 (out
-?on&&p.id>=1000?'<button type="button" class="jpc-ou" data-pe="'+p.id+'" data-st="1">⚠ نفد المخزون، اضغط لتحديثه</button>':'<em role="alert" class="jpc-ou">⚠ نفد المخزون، لا يظهر للزبائن</em>'
+?on&&p.id>=1000?'<button type="button" class="jpc-ou" data-pe="'+p.id+'" data-st="1">⚠ نفد المخزون، اضغط لتحديثه</button>':'<em class="jpc-ou">⚠ نفد المخزون، لا يظهر للزبائن</em>'
 :on&&p.st>0&&p.st<=(p.lo!=null?p.lo:5)?'<em class="jpc-of">قرب ينفد · الباقي '+p.st+"</em>":"")+(out&&on&&window.jkWaitN(p)?'<em class="jpc-wt">'+window.jkWaitN(p)+"</em>":"")+
 "</div>"+
 '<div class="jpc-s">'+
@@ -4807,7 +4807,7 @@ GR+
 (cn?"<em>"+cn+"</em>":"")+
 "</button></div>"+
 (nOut
-?'<div role="alert" style="margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#FDECEA;color:#C62A1B;font-weight:700">⚠ منتجات نفد مخزونها: '+
+?'<div style="margin:0 0 10px;padding:12px 14px;border-radius:16px;background:#FDECEA;color:#C62A1B;font-weight:700">⚠ منتجات نفد مخزونها: '+
 nOut+
 ". حدّث المخزون لتظهر للزبائن من جديد.</div>"
 :"")+
